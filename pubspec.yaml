@@ -20,8 +20,8 @@ dependencies:
   pdfrx: ^1.0.95
   file_picker: ^8.0.5
   url_launcher: ^6.2.5
-  flutter_tts: ^4.2.0
-  home_widget: ^0.7.0
+  flutter_tts: 4.0.2
+  home_widget: 0.7.0+1
 
 dev_dependencies:
   flutter_test:
