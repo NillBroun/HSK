@@ -211,6 +211,7 @@ jobs:
           import android.content.SharedPreferences
           import android.net.Uri
           import android.widget.RemoteViews
+          import com.ahm.hsk.hsk_study_app.R
           import es.antonborri.home_widget.HomeWidgetBackgroundIntent
           import es.antonborri.home_widget.HomeWidgetLaunchIntent
           import es.antonborri.home_widget.HomeWidgetProvider
