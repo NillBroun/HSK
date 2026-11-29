@@ -1,7 +1,7 @@
 name: hsk_study_app
 description: HSK 1-6 Offline Mandarin Study Companion by AHM
 publish_to: 'none'
-version: 1.2.4+5
+version: 1.3.0+6
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -20,6 +20,8 @@ dependencies:
   pdfrx: ^1.0.95
   file_picker: ^8.0.5
   url_launcher: ^6.2.5
+  flutter_tts: ^4.2.0
+  home_widget: ^0.7.0
 
 dev_dependencies:
   flutter_test:
@@ -44,6 +46,11 @@ flutter:
     - assets/group1.jpg
     - assets/group2.jpg
     - assets/group3.jpg
+    - assets/images/onboard_welcome.png
+    - assets/images/onboard_download.png
+    - assets/images/onboard_audio.png
+    - assets/images/onboard_tts.png
+    - assets/images/onboard_widget.png
     - assets/vocab/hsk1.json
     - assets/vocab/hsk2.json
     - assets/vocab/hsk3.json
