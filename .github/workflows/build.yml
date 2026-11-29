@@ -52,7 +52,7 @@ jobs:
           '
           dart run flutter_launcher_icons
 
-      - name: Configure Android 36 SDK, Background Audio Service & Permissions
+      - name: Configure Android 36 SDK, Background Audio, TTS & Home Widget
         run: |
           sed -i -E 's/compileSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/compileSdk = 36/g' android/app/build.gradle.kts
           sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/minSdk = 24/g' android/app/build.gradle.kts
@@ -60,6 +60,10 @@ jobs:
 
           mkdir -p android/app/src/main/res/drawable
           mkdir -p android/app/src/main/res/raw
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/kotlin/com/ahm/hsk
+
           cat << 'EOF' > android/app/src/main/res/raw/keep.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources xmlns:tools="http://schemas.android.com/tools"
@@ -79,6 +83,179 @@ jobs:
           <bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@android:drawable/ic_media_next" android:tint="#D32F2F"/>
           EOF
 
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#F9F7F2" />
+              <stroke android:width="2dp" android:color="#B71C1C" />
+              <corners android:radius="16dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_badge_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#B71C1C" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/hsk_widget_layout.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:orientation="horizontal"
+              android:padding="12dp"
+              android:gravity="center_vertical">
+
+              <LinearLayout
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_weight="1"
+                  android:orientation="vertical">
+
+                  <TextView
+                      android:id="@+id/widget_level"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/widget_badge_bg"
+                      android:paddingLeft="8dp"
+                      android:paddingRight="8dp"
+                      android:paddingTop="2dp"
+                      android:paddingBottom="2dp"
+                      android:text="HSK 1"
+                      android:textColor="#FFFFFF"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/widget_hanzi"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:text="学习"
+                      android:textColor="#B71C1C"
+                      android:textSize="22sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/widget_pinyin"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="xuéxí"
+                      android:textColor="#5D4037"
+                      android:textSize="13sp"
+                      android:textStyle="italic" />
+
+                  <TextView
+                      android:id="@+id/widget_meaning"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="2dp"
+                      android:maxLines="2"
+                      android:ellipsize="end"
+                      android:text="পড়াশোনা করা / শেখা"
+                      android:textColor="#212121"
+                      android:textSize="13sp" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:gravity="center">
+
+                  <ImageButton
+                      android:id="@+id/btn_widget_speak"
+                      android:layout_width="36dp"
+                      android:layout_height="36dp"
+                      android:background="?android:attr/selectableItemBackgroundBorderless"
+                      android:src="@android:drawable/ic_lock_silent_mode_off"
+                      android:tint="#B71C1C"
+                      android:contentDescription="Speak" />
+
+                  <ImageButton
+                      android:id="@+id/btn_widget_refresh"
+                      android:layout_width="36dp"
+                      android:layout_height="36dp"
+                      android:layout_marginTop="8dp"
+                      android:background="?android:attr/selectableItemBackgroundBorderless"
+                      android:src="@android:drawable/ic_popup_sync"
+                      android:tint="#5D4037"
+                      android:contentDescription="Refresh" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/hsk_widget_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/hsk_widget_layout"
+              android:minWidth="250dp"
+              android:minHeight="110dp"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="86400000"
+              android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > android/app/src/main/kotlin/com/ahm/hsk/HskWidgetProvider.kt
+          package com.ahm.hsk
+
+          import android.appwidget.AppWidgetManager
+          import android.content.Context
+          import android.content.SharedPreferences
+          import android.net.Uri
+          import android.widget.RemoteViews
+          import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+          import es.antonborri.home_widget.HomeWidgetLaunchIntent
+          import es.antonborri.home_widget.HomeWidgetProvider
+
+          class HskWidgetProvider : HomeWidgetProvider() {
+              override fun onUpdate(
+                  context: Context,
+                  appWidgetManager: AppWidgetManager,
+                  appWidgetIds: IntArray,
+                  widgetData: SharedPreferences
+              ) {
+                  for (appWidgetId in appWidgetIds) {
+                      val views = RemoteViews(context.packageName, R.layout.hsk_widget_layout).apply {
+                          val level = widgetData.getString("widget_level", "HSK 1") ?: "HSK 1"
+                          val hanzi = widgetData.getString("widget_hanzi", "你好") ?: "你好"
+                          val pinyin = widgetData.getString("widget_pinyin", "nǐ hǎo") ?: "nǐ hǎo"
+                          val meaning = widgetData.getString("widget_meaning", "হ্যালো / কেমন আছেন") ?: "হ্যালো / কেমন আছেন"
+
+                          setTextViewText(R.id.widget_level, level)
+                          setTextViewText(R.id.widget_hanzi, hanzi)
+                          setTextViewText(R.id.widget_pinyin, pinyin)
+                          setTextViewText(R.id.widget_meaning, meaning)
+
+                          val pendingIntent = HomeWidgetLaunchIntent.getActivity(
+                              context,
+                              com.ryanheise.audioservice.AudioServiceActivity::class.java
+                          )
+                          setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                          val speakIntent = HomeWidgetBackgroundIntent.getBroadcast(
+                              context,
+                              Uri.parse("hskwidget://speak")
+                          )
+                          setOnClickPendingIntent(R.id.btn_widget_speak, speakIntent)
+
+                          val refreshIntent = HomeWidgetBackgroundIntent.getBroadcast(
+                              context,
+                              Uri.parse("hskwidget://refresh")
+                          )
+                          setOnClickPendingIntent(R.id.btn_widget_refresh, refreshIntent)
+                      }
+                      appWidgetManager.updateAppWidget(appWidgetId, views)
+                  }
+              }
+          }
+          EOF
+
           cat << 'EOF' > android/app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android"
               xmlns:tools="http://schemas.android.com/tools">
@@ -94,6 +271,9 @@ jobs:
                   <intent>
                       <action android:name="android.intent.action.VIEW" />
                       <data android:scheme="https" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.TTS_SERVICE" />
                   </intent>
               </queries>
 
@@ -139,6 +319,30 @@ jobs:
                           <action android:name="android.intent.action.MEDIA_BUTTON" />
                       </intent-filter>
                   </receiver>
+
+                  <receiver
+                      android:name=".HskWidgetProvider"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/hsk_widget_info" />
+                  </receiver>
+
+                  <receiver
+                      android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+                      </intent-filter>
+                  </receiver>
+
+                  <service
+                      android:name="es.antonborri.home_widget.HomeWidgetBackgroundService"
+                      android:permission="android.permission.BIND_JOB_SERVICE"
+                      android:exported="true"/>
 
                   <meta-data
                       android:name="flutterEmbedding"
