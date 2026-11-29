@@ -8,6 +8,8 @@ import 'package:audio_session/audio_session.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -29,8 +31,32 @@ const Color kNightCard = Color(0xFF1E1E1E);
 
 final GlobalKey<NavigatorState> kRootNavigatorKey = GlobalKey<NavigatorState>();
 
+@pragma('vm:entry-point')
+Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (uri == null) return;
+  final prefs = await SharedPreferences.getInstance();
+  final action = uri.host;
+
+  if (action == 'speak') {
+    final hanzi = prefs.getString('widget_hanzi') ?? '你好';
+    final rate = prefs.getDouble('tts_speed') ?? 0.85;
+    final tts = FlutterTts();
+    try {
+      await tts.setLanguage('zh-CN');
+      await tts.setSpeechRate((rate * 0.52).clamp(0.25, 0.85));
+      await tts.speak(hanzi);
+    } catch (_) {}
+  } else if (action == 'refresh') {
+    await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
+  } catch (_) {}
   try {
     await JustAudioBackground.init(
       androidNotificationChannelId: 'com.ahm.hsk.channel.audio',
@@ -45,6 +71,253 @@ Future<void> main() async {
 }
 
 // ============================================================================
+// 0. OFFLINE GOOGLE TTS SERVICE, POS COLOR CODING & HOME WIDGET MANAGER
+// ============================================================================
+
+class TtsService {
+  static final TtsService instance = TtsService._();
+  TtsService._();
+
+  final FlutterTts _tts = FlutterTts();
+  bool _initialized = false;
+  double speed = 0.9; // Range: 0.6x to 1.2x
+
+  Future<void> init(double initialSpeed) async {
+    speed = initialSpeed.clamp(0.6, 1.2);
+    if (_initialized) return;
+    try {
+      await _tts.setLanguage('zh-CN');
+      await _tts.setPitch(1.0);
+      await _tts.setVolume(1.0);
+      await _applyRate();
+      _initialized = true;
+    } catch (_) {}
+  }
+
+  Future<void> _applyRate() async {
+    try {
+      final mappedRate = (speed * 0.52).clamp(0.25, 0.85);
+      await _tts.setSpeechRate(mappedRate);
+    } catch (_) {}
+  }
+
+  Future<void> setSpeed(double newSpeed) async {
+    speed = newSpeed.clamp(0.6, 1.2);
+    await _applyRate();
+  }
+
+  Future<void> speak(String text) async {
+    final clean = text.trim();
+    if (clean.isEmpty) return;
+    try {
+      if (!_initialized) {
+        await init(speed);
+      }
+      await _tts.stop();
+      await _tts.setLanguage('zh-CN');
+      await _applyRate();
+      await _tts.speak(clean);
+    } catch (_) {}
+  }
+}
+
+enum ChinesePosType { verb, noun, pronoun, other }
+
+class PosColorHelper {
+  static const Set<String> _pronouns = {
+    '我', '你', '您', '他', '她', '它', '我们', '你们', '他们', '她们', '它们',
+    '这', '这儿', '这里', '那', '那儿', '那里', '哪', '哪儿', '哪里', '谁',
+    '什么', '多少', '几', '怎么', '怎么样', '大家', '自己', '别人', '每',
+  };
+
+  static const Set<String> _commonVerbs = {
+    '是', '有', '在', '去', '来', '回', '到', '看', '听', '说', '读', '写',
+    '吃', '喝', '买', '卖', '开', '关', '坐', '住', '叫', '做', '工作', '学习',
+    '学', '教', '问', '回答', '告诉', '给', '找', '用', '想', '要', '会', '能',
+    '可以', '喜欢', '爱', '认识', '知道', '觉得', '希望', '帮助', '准备', '开始',
+    '结束', '完成', '忘记', '记得', '懂', '明白', '介绍', '欢迎', '谢谢', '对不起',
+    '请', '让', '把', '被', '穿', '洗', '睡觉', '起床', '休息', '运动', '跑步',
+    '游泳', '踢足球', '打篮球', '跳舞', '唱歌', '旅游', '玩', '笑', '哭', '生气',
+    '担心', '害怕', '相信', '同意', '决定', '选择', '解决', '参加', '影响', '提高',
+    '发现', '发生', '变化', '发展', '出现', '离开', '进入', '经过', '通过', '遇到',
+    '送', '接', '拿', '带', '放', '搬', '换', '借', '还', '花', '检查', '复习',
+    '预习', '练习', '考试', '上班', '下班', '上课', '下课', '出差', '结婚', '离婚',
+  };
+
+  static ChinesePosType detectPos({
+    required String hanzi,
+    String posField = '',
+    String en = '',
+    String tag = '',
+  }) {
+    final p = posField.toLowerCase().trim();
+    final t = tag.toLowerCase().trim();
+    final e = en.toLowerCase().trim();
+
+    if (p.contains('pron') || t.contains('pron')) {
+      return ChinesePosType.pronoun;
+    }
+    if (p == 'v' ||
+        p.startsWith('v.') ||
+        p.contains('verb') ||
+        t.contains('verb')) {
+      return ChinesePosType.verb;
+    }
+    if (p == 'n' ||
+        p.startsWith('n.') ||
+        p.contains('noun') ||
+        t.contains('noun')) {
+      return ChinesePosType.noun;
+    }
+
+    if (_pronouns.contains(hanzi.trim())) {
+      return ChinesePosType.pronoun;
+    }
+    if (_commonVerbs.contains(hanzi.trim()) || e.startsWith('to ')) {
+      return ChinesePosType.verb;
+    }
+    if (hanzi.trim().length >= 2 &&
+        !e.startsWith('very') &&
+        !e.endsWith('ly')) {
+      return ChinesePosType.noun;
+    }
+    return ChinesePosType.other;
+  }
+
+  static Color getHanziColor(
+    ChinesePosType type, {
+    required bool isDark,
+    bool enableHighlight = true,
+  }) {
+    if (!enableHighlight) {
+      return isDark ? Colors.white : Colors.black87;
+    }
+    switch (type) {
+      case ChinesePosType.verb:
+        return isDark ? const Color(0xFFFF5252) : kImperialRed;
+      case ChinesePosType.pronoun:
+        return isDark ? const Color(0xFF69F0AE) : const Color(0xFF2E7D32);
+      case ChinesePosType.noun:
+        return isDark ? const Color(0xFF64B5F6) : const Color(0xFF1565C0);
+      case ChinesePosType.other:
+        return isDark ? Colors.white : Colors.black87;
+    }
+  }
+
+  static String getPosBadgeLabel(ChinesePosType type) {
+    switch (type) {
+      case ChinesePosType.verb:
+        return 'Verb';
+      case ChinesePosType.pronoun:
+        return 'Pronoun';
+      case ChinesePosType.noun:
+        return 'Noun';
+      case ChinesePosType.other:
+        return '';
+    }
+  }
+}
+
+class HskHomeWidgetManager {
+  static const List<String> allLevelIds = [
+    'hsk1',
+    'hsk2',
+    'hsk3',
+    'hsk4',
+    'hsk5',
+    'hsk6',
+  ];
+
+  static Future<Set<String>> getEnabledLevels(
+      [SharedPreferences? existingPrefs]) async {
+    final prefs = existingPrefs ?? await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('widget_enabled_levels');
+    if (saved == null || saved.isEmpty) {
+      return {'hsk1', 'hsk2'};
+    }
+    return saved.toSet();
+  }
+
+  static Future<void> setEnabledLevels(Set<String> levels) async {
+    final prefs = await SharedPreferences.getInstance();
+    final safe = levels.isEmpty ? {'hsk1'} : levels;
+    await prefs.setStringList('widget_enabled_levels', safe.toList());
+    await refreshRandomWord(prefs: prefs);
+  }
+
+  static Future<void> refreshRandomWord({SharedPreferences? prefs}) async {
+    final p = prefs ?? await SharedPreferences.getInstance();
+    final enabled = await getEnabledLevels(p);
+
+    final fileMap = <String, List<String>>{
+      'hsk1': ['assets/vocab/hsk1.json'],
+      'hsk2': ['assets/vocab/hsk2.json'],
+      'hsk3': ['assets/vocab/hsk3.json'],
+      'hsk4': ['assets/vocab/hsk4_a.json', 'assets/vocab/hsk4_b.json'],
+      'hsk5': ['assets/vocab/hsk5_a.json', 'assets/vocab/hsk5_b.json'],
+      'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
+    };
+
+    final pool = >[];
+    for (final lvl in enabled) {
+      final paths = fileMap[lvl] ?? [];
+      for (final assetPath in paths) {
+        try {
+          final raw = await rootBundle.loadString(assetPath);
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          final groups = (decoded['groups'] as List<dynamic>? ?? []);
+          for (final g in groups) {
+            final words =
+                ((g as Map<String, dynamic>)['words'] as List<dynamic>? ?? []);
+            for (final w in words) {
+              final wm = w as Map<String, dynamic>;
+              final hanzi = (wm['hanzi'] ?? '').toString().trim();
+              if (hanzi.isEmpty) continue;
+              pool.add({
+                'level': lvl.toUpperCase().replaceFirst('HSK', 'HSK '),
+                'hanzi': hanzi,
+                'pinyin': (wm['pinyin'] ?? '').toString(),
+                'meaning': (wm['bn'] ?? wm['en'] ?? '').toString(),
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    Map<String, String> picked = {
+      'level': 'HSK 1',
+      'hanzi': '学习',
+      'pinyin': 'xuéxí',
+      'meaning': 'পড়াশোনা করা / শেখা',
+    };
+
+    if (pool.isNotEmpty) {
+      final rnd = math.Random();
+      picked = pool[rnd.nextInt(pool.length)];
+    }
+
+    await p.setString('widget_level', picked['level']!);
+    await p.setString('widget_hanzi', picked['hanzi']!);
+    await p.setString('widget_pinyin', picked['pinyin']!);
+    await p.setString('widget_meaning', picked['meaning']!);
+
+    try {
+      await HomeWidget.saveWidgetData<String>('widget_level', picked['level']!);
+      await HomeWidget.saveWidgetData<String>('widget_hanzi', picked['hanzi']!);
+      await HomeWidget.saveWidgetData<String>(
+          'widget_pinyin', picked['pinyin']!);
+      await HomeWidget.saveWidgetData<String>(
+          'widget_meaning', picked['meaning']!);
+      await HomeWidget.updateWidget(
+        name: 'HskWidgetProvider',
+        androidName: 'HskWidgetProvider',
+      );
+    } catch (_) {}
+  }
+}
+
+// ============================================================================
 // 1. DATA MODELS
 // ============================================================================
 
@@ -55,6 +328,7 @@ class VocabWord {
   final String bn;
   final String pron;
   final String tag;
+  final String pos;
   final String groupId;
   final String groupTitle;
 
@@ -65,11 +339,24 @@ class VocabWord {
     required this.bn,
     required this.pron,
     required this.tag,
+    this.pos = '',
     required this.groupId,
     required this.groupTitle,
   });
 
   String get uniqueKey => '$groupId::$hanzi::$pinyin';
+
+  bool get isHsk1To3 =>
+      groupId.startsWith('hsk1') ||
+      groupId.startsWith('hsk2') ||
+      groupId.startsWith('hsk3');
+
+  ChinesePosType get posType => PosColorHelper.detectPos(
+        hanzi: hanzi,
+        posField: pos,
+        en: en,
+        tag: tag,
+      );
 
   factory VocabWord.fromJson(
     Map<String, dynamic> json,
@@ -83,6 +370,7 @@ class VocabWord {
       bn: (json['bn'] ?? '').toString(),
       pron: (json['pron'] ?? '').toString(),
       tag: (json['tag'] ?? 'All').toString(),
+      pos: (json['pos'] ?? json['partOfSpeech'] ?? '').toString(),
       groupId: groupId,
       groupTitle: groupTitle,
     );
@@ -137,14 +425,13 @@ class PinnedVocabSlice {
   });
 }
 
-// --- Dialogue Models (Supports Both Legacy HSK 1 & New HSK 2 / HSK 3 Schemas) ---
-
 class DialogueNewWord {
   final String hanzi;
   final String pinyin;
   final String pron;
   final String bn;
   final String en;
+  final String pos;
 
   const DialogueNewWord({
     required this.hanzi,
@@ -152,7 +439,14 @@ class DialogueNewWord {
     required this.pron,
     required this.bn,
     this.en = '',
+    this.pos = '',
   });
+
+  ChinesePosType get posType => PosColorHelper.detectPos(
+        hanzi: hanzi,
+        posField: pos,
+        en: en,
+      );
 
   factory DialogueNewWord.fromJson(Map<String, dynamic> json) {
     return DialogueNewWord(
@@ -161,6 +455,7 @@ class DialogueNewWord {
       pron: (json['pron'] ?? '').toString(),
       bn: (json['bn'] ?? '').toString(),
       en: (json['en'] ?? '').toString(),
+      pos: (json['pos'] ?? json['partOfSpeech'] ?? '').toString(),
     );
   }
 }
@@ -273,8 +568,6 @@ class DialogueChapter {
     );
   }
 }
-
-// --- Pinyin Chart Models ---
 
 class PinyinToneInfo {
   final String tone;
@@ -420,8 +713,6 @@ class PinyinChartData {
     );
   }
 }
-
-// --- Hanzi Course Models ---
 
 class HanziCourseChar {
   final String char;
@@ -951,10 +1242,7 @@ class GlobalAudioService extends ChangeNotifier {
   bool _waitingGap = false;
   Uri? _cachedArtUri;
 
-  /// Automatically hides global persistent player when PDF reader or full audio player is open
   bool hideGlobalMiniPlayer = false;
-
-  /// Explicitly dismissed by user via Close (×) button on global player
   bool isMiniPlayerDismissed = false;
 
   Duration position = Duration.zero;
@@ -1238,6 +1526,14 @@ class AppState extends ChangeNotifier {
   bool allLessonsContinuous = false;
   double defaultSpeed = 1.0;
   int shadowingGapSeconds = 0;
+
+  // v1.3.0 New States
+  double ttsSpeed = 0.9; // 0.6x to 1.2x
+  bool showOnboarding = false;
+  bool _initialized = false;
+  Set<String> widgetEnabledLevels = {'hsk1', 'hsk2'};
+  Map<String, Set<String>> favoriteAudioTracksByCourse = {};
+
   Set<String> favoriteSliceKeys = {};
   Set<String> favoriteWordKeys = {};
 
@@ -1249,6 +1545,8 @@ class AppState extends ChangeNotifier {
   final Map<String, DownloadTaskStatus> activeDownloads = {};
   final Map<String, String> downloadErrors = {};
   int offlineVersionCounter = 0;
+
+  bool get isInitialized => _initialized;
 
   DownloadTaskStatus getTaskStatus(String courseId, {required bool isZip}) {
     final key = '${courseId}_${isZip ? 'audio' : 'pdf'}';
@@ -1362,6 +1660,24 @@ class AppState extends ChangeNotifier {
     defaultSpeed = prefs.getDouble('default_speed') ?? 1.0;
     shadowingGapSeconds = prefs.getInt('shadowing_gap') ?? 0;
 
+    ttsSpeed = (prefs.getDouble('tts_speed') ?? 0.9).clamp(0.6, 1.2);
+    await TtsService.instance.init(ttsSpeed);
+
+    final seenOnboarding = prefs.getBool('onboarding_seen_v130') ?? false;
+    showOnboarding = !seenOnboarding;
+
+    widgetEnabledLevels = await HskHomeWidgetManager.getEnabledLevels(prefs);
+
+    final rawAudioFavs = prefs.getString('fav_audio_tracks_map');
+    if (rawAudioFavs != null) {
+      try {
+        final decoded = jsonDecode(rawAudioFavs) as Map<String, dynamic>;
+        favoriteAudioTracksByCourse = decoded.map(
+          (k, v) => MapEntry(k, (v as List<dynamic>).map((e) => '$e').toSet()),
+        );
+      } catch (_) {}
+    }
+
     final audioSvc = GlobalAudioService.instance;
     audioSvc.allLessonsContinuous = allLessonsContinuous;
     audioSvc.speed = defaultSpeed;
@@ -1377,7 +1693,64 @@ class AppState extends ChangeNotifier {
     lastStudiedCourseId = prefs.getString('last_studied_course') ?? '';
     lastStudiedType = prefs.getString('last_studied_type') ?? 'pdf';
     lastLessonIndex = prefs.getInt('last_lesson_index') ?? 0;
+
     await VocabRepository.instance.ensureLoaded();
+    if (prefs.getString('widget_hanzi') == null) {
+      await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
+    }
+
+    _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    showOnboarding = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('onboarding_seen_v130', true);
+    notifyListeners();
+  }
+
+  Future<void> setTtsSpeed(double val) async {
+    ttsSpeed = val.clamp(0.6, 1.2);
+    await TtsService.instance.setSpeed(ttsSpeed);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('tts_speed', ttsSpeed);
+    notifyListeners();
+  }
+
+  Future<void> toggleWidgetLevel(String levelId, bool enabled) async {
+    final next = Set<String>.from(widgetEnabledLevels);
+    if (enabled) {
+      next.add(levelId);
+    } else {
+      if (next.length <= 1) return; // Always keep at least 1 level active
+      next.remove(levelId);
+    }
+    widgetEnabledLevels = next;
+    await HskHomeWidgetManager.setEnabledLevels(next);
+    notifyListeners();
+  }
+
+  Set<String> getFavoriteTrackPaths(String courseId) =>
+      favoriteAudioTracksByCourse[courseId] ?? <String>{};
+
+  bool isAudioTrackFavorite(String courseId, String filePath) =>
+      getFavoriteTrackPaths(courseId).contains(filePath);
+
+  Future<void> toggleFavoriteAudioTrack(
+      String courseId, String filePath) async {
+    final current = Set<String>.from(getFavoriteTrackPaths(courseId));
+    if (current.contains(filePath)) {
+      current.remove(filePath);
+    } else {
+      current.add(filePath);
+    }
+    favoriteAudioTracksByCourse[courseId] = current;
+    final prefs = await SharedPreferences.getInstance();
+    final encodable = favoriteAudioTracksByCourse.map(
+      (k, v) => MapEntry(k, v.toList()),
+    );
+    await prefs.setString('fav_audio_tracks_map', jsonEncode(encodable));
     notifyListeners();
   }
 
@@ -1464,6 +1837,171 @@ class AppState extends ChangeNotifier {
 }
 
 // ============================================================================
+// 5B. 5-CARD VINTAGE ONBOARDING SCREEN (90% IMAGE + 10% OVERLAY FOOTER)
+// ============================================================================
+
+class OnboardingScreen extends StatefulWidget {
+  final AppState appState;
+  const OnboardingScreen({super.key, required this.appState});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  static const List<String> _onboardImages = [
+    'assets/images/onboard_welcome.png',
+    'assets/images/onboard_download.png',
+    'assets/images/onboard_audio.png',
+    'assets/images/onboard_tts.png',
+    'assets/images/onboard_widget.png',
+  ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _finishOnboarding() {
+    widget.appState.completeOnboarding();
+  }
+
+  void _nextPage() {
+    if (_currentPage < _onboardImages.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    } else {
+      _finishOnboarding();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isLast = _currentPage == _onboardImages.length - 1;
+
+    return Scaffold(
+      backgroundColor: kPorcelainWhite,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top 90% Image Section
+            Expanded(
+              flex: 9,
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: _onboardImages.length,
+                onPageChanged: (idx) => setState(() => _currentPage = idx),
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset(
+                        _onboardImages[index],
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        height: double.infinity,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: kWarmCream,
+                          alignment: Alignment.center,
+                          child: Text(
+                            'HSK Study • Slide ${index + 1}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: kImperialRed,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            // Bottom 10% Semi-Transparent Navigation Footer
+            Expanded(
+              flex: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: kPorcelainWhite.withValues(alpha: 0.92),
+                  border: Border(
+                    top: BorderSide(
+                      color: kImperialRed.withValues(alpha: 0.16),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton(
+                      onPressed: _finishOnboarding,
+                      child: Text(
+                        isLast ? '' : 'Skip',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: List.generate(
+                        _onboardImages.length,
+                        (i) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          margin: const EdgeInsets.symmetric(horizontal: 3.5),
+                          width: _currentPage == i ? 18 : 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: _currentPage == i
+                                ? kImperialRed
+                                : kImperialRed.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                      ),
+                    ),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kImperialRed,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _nextPage,
+                      child: Text(
+                        isLast ? "Let's Go!" : 'Next →',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
 // 6. ROOT APPLICATION & FULL-SIZE PERSISTENT GLOBAL AUDIO PLAYER
 // ============================================================================
 
@@ -1529,12 +2067,24 @@ class _HskAppState extends State<HskApp> {
           darkTheme: darkTheme,
           themeMode: _state.isDarkMode ? ThemeMode.dark : ThemeMode.light,
           builder: (context, child) {
+            if (_state.showOnboarding) {
+              return child ?? const SizedBox.shrink();
+            }
             return GlobalMiniAudioShell(
               appState: _state,
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: HomeScreen(appState: _state),
+          home: !_state.isInitialized
+              ? const Scaffold(
+                  backgroundColor: kPorcelainWhite,
+                  body: Center(
+                    child: CircularProgressIndicator(color: kImperialRed),
+                  ),
+                )
+              : (_state.showOnboarding
+                  ? OnboardingScreen(appState: _state)
+                  : HomeScreen(appState: _state)),
         );
       },
     );
@@ -2525,7 +3075,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Curated by AHM • v1.2.4',
+                  'Curated by AHM • v1.3.0',
                   style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ],
@@ -2803,7 +3353,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ============================================================================
-// 7B. HSK 1, HSK 2 & HSK 3 DIALOGUES SCREEN
+// 7B. HSK 1, HSK 2 & HSK 3 DIALOGUES SCREEN (WITH TTS & POS COLOR CODING)
 // ============================================================================
 
 class DialogueCourseScreen extends StatefulWidget {
@@ -2984,45 +3534,81 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'New Words (নতুন শব্দসমূহ):',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: kImperialRed,
-                                ),
+                              const Row(
+                                children: [
+                                  Icon(Icons.volume_up_rounded,
+                                      size: 15, color: kImperialRed),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'New Words (Tap any card to listen):',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: kImperialRed,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 6),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
-                                children: lesson.newWords
-                                    .map((nw) => Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 6),
-                                          decoration: BoxDecoration(
+                                children: lesson.newWords.map((nw) {
+                                  final posColor = PosColorHelper.getHanziColor(
+                                    nw.posType,
+                                    isDark: isDark,
+                                    enableHighlight: true,
+                                  );
+                                  return Material(
+                                    color:
+                                        isDark ? kNightCard : Colors.white,
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: () =>
+                                          TtsService.instance.speak(nw.hanzi),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
                                             color: isDark
-                                                ? kNightCard
-                                                : Colors.white,
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: isDark
-                                                  ? Colors.white12
-                                                  : Colors.black12,
-                                            ),
+                                                ? Colors.white12
+                                                : Colors.black12,
                                           ),
-                                          child: Text(
-                                            nw.en.isNotEmpty
-                                                ? '${nw.hanzi} (${nw.pinyin} • ${nw.pron}) — ${nw.bn} [${nw.en}]'
-                                                : '${nw.hanzi} (${nw.pinyin} • ${nw.pron}) — ${nw.bn}',
-                                            style: const TextStyle(
+                                        ),
+                                        child: RichText(
+                                          text: TextSpan(
+                                            style: TextStyle(
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w600,
+                                              color: isDark
+                                                  ? Colors.white
+                                                  : Colors.black87,
                                             ),
+                                            children: [
+                                              TextSpan(
+                                                text: nw.hanzi,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: posColor,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: nw.en.isNotEmpty
+                                                    ? ' (${nw.pinyin} • ${nw.pron}) — ${nw.bn} [${nw.en}]'
+                                                    : ' (${nw.pinyin} • ${nw.pron}) — ${nw.bn}',
+                                              ),
+                                            ],
                                           ),
-                                        ))
-                                    .toList(),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
                               ),
                             ],
                           ),
@@ -3120,6 +3706,17 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
                                     ],
                                   ),
                                 ),
+                                IconButton(
+                                  tooltip: 'Speak Dialogue Line',
+                                  visualDensity: VisualDensity.compact,
+                                  icon: const Icon(
+                                    Icons.volume_up_rounded,
+                                    color: kImperialRed,
+                                    size: 22,
+                                  ),
+                                  onPressed: () =>
+                                      TtsService.instance.speak(d.hanzi),
+                                ),
                               ],
                             ),
                           )),
@@ -3136,7 +3733,7 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
 }
 
 // ============================================================================
-// 7C. PINYIN INITIALS & FINALS COMBINATION CHART SCREEN
+// 7C. PINYIN INITIALS & FINALS COMBINATION CHART SCREEN (TAP TO SPEAK)
 // ============================================================================
 
 class PinyinChartScreen extends StatelessWidget {
@@ -3148,6 +3745,50 @@ class PinyinChartScreen extends StatelessWidget {
     required this.chartData,
     required this.appState,
   });
+
+  static const Map<String, String> _syllableToHanzi = {
+    'ba': '八', 'pa': '怕', 'ma': '妈', 'fa': '发',
+    'da': '大', 'ta': '他', 'na': '那', 'la': '拉',
+    'ga': '嘎', 'ka': '卡', 'ha': '哈',
+    'zha': '扎', 'cha': '茶', 'sha': '沙',
+    'za': '杂', 'ca': '擦', 'sa': '撒',
+    'bo': '波', 'po': '坡', 'mo': '摸', 'fo': '佛',
+    'de': '的', 'te': '特', 'ne': '呢', 'le': '乐',
+    'ge': '哥', 'ke': '科', 'he': '喝',
+    'zhe': '这', 'che': '车', 'she': '社', 're': '热',
+    'ze': '则', 'ce': '测', 'se': '色',
+    'bi': '比', 'pi': '皮', 'mi': '米',
+    'di': '地', 'ti': '体', 'ni': '你', 'li': '里',
+    'ji': '机', 'qi': '七', 'xi': '西',
+    'zhi': '知', 'chi': '吃', 'shi': '是', 'ri': '日',
+    'zi': '字', 'ci': '次', 'si': '四',
+    'bu': '不', 'pu': '普', 'mu': '木', 'fu': '父',
+    'du': '读', 'tu': '土', 'nu': '努', 'lu': '路',
+    'gu': '古', 'ku': '苦', 'hu': '湖',
+    'zhu': '住', 'chu': '出', 'shu': '书', 'ru': '入',
+    'zu': '组', 'cu': '醋', 'su': '素',
+    'ju': '居', 'qu': '去', 'xu': '需',
+    'nü': '女', 'lü': '绿',
+    'a': '啊', 'o': '哦', 'e': '饿', 'i': '衣', 'u': '五', 'ü': '鱼',
+    'ai': '爱', 'ei': '诶', 'ui': '水', 'ao': '奥', 'ou': '欧', 'iu': '六',
+    'ie': '也', 'üe': '月', 'er': '二',
+    'an': '安', 'en': '恩', 'in': '音', 'un': '文', 'ün': '云',
+    'ang': '昂', 'eng': '灯', 'ing': '英', 'ong': '中',
+    'b': '波', 'p': '坡', 'm': '摸', 'f': '佛',
+    'd': '得', 't': '特', 'n': '讷', 'l': '勒',
+    'g': '哥', 'k': '科', 'h': '喝',
+    'j': '基', 'q': '欺', 'x': '希',
+    'zh': '知', 'ch': '蚩', 'sh': '诗', 'r': '日',
+    'z': '资', 'c': '雌', 's': '思',
+    'y': '衣', 'w': '乌',
+  };
+
+  void _speakPinyin(String rawCode) {
+    final clean = stripPinyinTones(rawCode.replaceAll('ü', 'ü'));
+    final mapped =
+        _syllableToHanzi[rawCode.toLowerCase()] ?? _syllableToHanzi[clean];
+    TtsService.instance.speak(mapped ?? rawCode);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3212,25 +3853,31 @@ class PinyinChartScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: kImperialRed,
-                            foregroundColor: Colors.white,
-                            child: Text(
-                              grp.initial,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                          InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => _speakPinyin(grp.initial),
+                            child: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: kImperialRed,
+                              foregroundColor: Colors.white,
+                              child: Text(
+                                grp.initial,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Text(
-                            'Initial "${grp.initial}" (${grp.initialBn})',
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: kImperialRed,
+                          Expanded(
+                            child: Text(
+                              'Initial "${grp.initial}" (${grp.initialBn}) • Tap tiles to listen',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: kImperialRed,
+                              ),
                             ),
                           ),
                         ],
@@ -3240,24 +3887,42 @@ class PinyinChartScreen extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: grp.syllables
-                            .map((s) => Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.black26
-                                        : const Color(0xFFFDF8EE),
+                            .map((s) => Material(
+                                  color: isDark
+                                      ? Colors.black26
+                                      : const Color(0xFFFDF8EE),
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: InkWell(
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color:
-                                          kImperialGold.withValues(alpha: 0.45),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    '${s.pinyin} (${s.bnPron})',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                    onTap: () => _speakPinyin(s.pinyin),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: kImperialGold.withValues(
+                                              alpha: 0.45),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${s.pinyin} (${s.bnPron})',
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          const Icon(
+                                            Icons.volume_up_rounded,
+                                            size: 14,
+                                            color: kImperialRed,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ))
@@ -3276,6 +3941,7 @@ class PinyinChartScreen extends StatelessWidget {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
+                    onTap: () => _speakPinyin(item.code),
                     leading: CircleAvatar(
                       backgroundColor: kImperialRed,
                       foregroundColor: Colors.white,
@@ -3289,6 +3955,8 @@ class PinyinChartScreen extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(item.detail),
+                    trailing: const Icon(Icons.volume_up_rounded,
+                        color: kImperialRed),
                   ),
                 );
               },
@@ -3301,6 +3969,7 @@ class PinyinChartScreen extends StatelessWidget {
                 return Card(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
+                    onTap: () => _speakPinyin(item.code),
                     leading: CircleAvatar(
                       backgroundColor: kImperialDeepRed,
                       foregroundColor: Colors.white,
@@ -3315,6 +3984,8 @@ class PinyinChartScreen extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text('উদাহরণ: ${item.detail}'),
+                    trailing: const Icon(Icons.volume_up_rounded,
+                        color: kImperialRed),
                   ),
                 );
               },
@@ -3323,7 +3994,7 @@ class PinyinChartScreen extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               children: [
                 const Text(
-                  'Mandarin 4 Tones + Neutral Tone',
+                  'Mandarin 4 Tones + Neutral Tone (Tap to listen)',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -3334,11 +4005,14 @@ class PinyinChartScreen extends StatelessWidget {
                 ...data.tones.map((t) => Card(
                       margin: const EdgeInsets.only(bottom: 8),
                       child: ListTile(
+                        onTap: () => TtsService.instance.speak(t.example),
                         title: Text(
                           '${t.tone}: ${t.example} — ${t.bnMeaning}',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(t.pitch),
+                        trailing: const Icon(Icons.volume_up_rounded,
+                            color: kImperialRed),
                       ),
                     )),
                 const SizedBox(height: 14),
@@ -3646,10 +4320,17 @@ class VocabCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = appState.isDarkMode;
     final isSaved = appState.favoriteWordKeys.contains(word.uniqueKey);
+    final posType = word.posType;
+    final hanziColor = PosColorHelper.getHanziColor(
+      posType,
+      isDark: isDark,
+      enableHighlight: word.isHsk1To3,
+    );
+    final posLabel =
+        word.isHsk1To3 ? PosColorHelper.getPosBadgeLabel(posType) : '';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isDark ? kNightCard : Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -3657,92 +4338,134 @@ class VocabCardWidget extends StatelessWidget {
           color: isDark ? Colors.white12 : const Color(0xFFE8DFD3),
         ),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (showSourceBadge)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      '${word.groupTitle} • ${word.tag}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white54 : Colors.black45,
-                      ),
-                    ),
-                  ),
-                Text(
-                  word.hanzi,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  word.pinyin,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  word.en,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  word.pron.isNotEmpty
-                      ? '${word.bn} (${word.pron})'
-                      : word.bn,
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => TtsService.instance.speak(word.hanzi),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconButton(
-                tooltip: 'Save Word',
-                icon: Icon(
-                  isSaved ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: isSaved ? Colors.amber : Colors.grey,
-                ),
-                onPressed: () => appState.toggleFavoriteWord(word.uniqueKey),
-              ),
-              if (showWriteButton)
-                IconButton(
-                  tooltip: 'Write Hanzi Full-Screen',
-                  icon: const Icon(Icons.brush_rounded, color: kImperialRed),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => FullScreenFavoriteWritingScreen(
-                          word: word,
-                          isDark: isDark,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (showSourceBadge)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          '${word.groupTitle} • ${word.tag}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white54 : Colors.black45,
+                          ),
                         ),
                       ),
-                    );
-                  },
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            word.hanzi,
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                              color: hanziColor,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.volume_up_rounded,
+                          size: 18,
+                          color: kImperialRed.withValues(alpha: 0.75),
+                        ),
+                        if (posLabel.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: hanziColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              posLabel,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                                color: hanziColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      word.pinyin,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      word.en,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      word.pron.isNotEmpty
+                          ? '${word.bn} (${word.pron})'
+                          : word.bn,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white : Colors.black,
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              Column(
+                children: [
+                  IconButton(
+                    tooltip: 'Save Word',
+                    icon: Icon(
+                      isSaved ? Icons.star_rounded : Icons.star_border_rounded,
+                      color: isSaved ? Colors.amber : Colors.grey,
+                    ),
+                    onPressed: () =>
+                        appState.toggleFavoriteWord(word.uniqueKey),
+                  ),
+                  if (showWriteButton)
+                    IconButton(
+                      tooltip: 'Write Hanzi Full-Screen',
+                      icon:
+                          const Icon(Icons.brush_rounded, color: kImperialRed),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FullScreenFavoriteWritingScreen(
+                              word: word,
+                              isDark: isDark,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -4138,6 +4861,10 @@ class _FlashcardPracticeScreenState extends State<FlashcardPracticeScreen>
             ],
           ),
         ),
+        IconButton(
+          icon: const Icon(Icons.volume_up_rounded, color: kImperialRed),
+          onPressed: () => TtsService.instance.speak(w.hanzi),
+        ),
       ],
     );
   }
@@ -4151,7 +4878,13 @@ class _FlashcardPracticeScreenState extends State<FlashcardPracticeScreen>
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 8),
+        IconButton(
+          icon: const Icon(Icons.volume_up_rounded,
+              color: kImperialRed, size: 30),
+          onPressed: () => TtsService.instance.speak(w.hanzi),
+        ),
+        const SizedBox(height: 10),
         const Text(
           'Tap card to reveal meaning',
           style: TextStyle(fontSize: 12, color: Colors.grey),
@@ -4168,7 +4901,11 @@ class _FlashcardPracticeScreenState extends State<FlashcardPracticeScreen>
           w.hanzi,
           style: const TextStyle(fontSize: 38, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 6),
+        IconButton(
+          icon: const Icon(Icons.volume_up_rounded, color: kImperialRed),
+          onPressed: () => TtsService.instance.speak(w.hanzi),
+        ),
+        const SizedBox(height: 4),
         Text(
           w.pinyin,
           style: TextStyle(
@@ -4661,23 +5398,27 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: kImperialRed.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: kImperialRed.withValues(alpha: 0.35),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => TtsService.instance.speak(currentChar.char),
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: kImperialRed.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: kImperialRed.withValues(alpha: 0.35),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        currentChar.char,
-                        style: const TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.bold,
-                          color: kImperialRed,
+                        child: Text(
+                          currentChar.char,
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            color: kImperialRed,
+                          ),
                         ),
                       ),
                     ),
@@ -4706,6 +5447,13 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Listen Pronunciation',
+                      icon: const Icon(Icons.volume_up_rounded,
+                          color: kImperialRed),
+                      onPressed: () =>
+                          TtsService.instance.speak(currentChar.char),
                     ),
                   ],
                 ),
@@ -4891,8 +5639,9 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                   flex: 3,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor:
-                          _isSelfTestMode ? kImperialRed : const Color(0xFF2E7D32),
+                      foregroundColor: _isSelfTestMode
+                          ? kImperialRed
+                          : const Color(0xFF2E7D32),
                       side: BorderSide(
                         color: _isSelfTestMode
                             ? kImperialRed
@@ -5438,7 +6187,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 }
 
 // ============================================================================
-// 12B. COURSE AUDIO LESSONS FOLDER SCREEN
+// 12B. COURSE AUDIO LESSONS FOLDER SCREEN (WITH LEVEL FAVORITES BAR)
 // ============================================================================
 
 class CourseAudioFolderScreen extends StatelessWidget {
@@ -5455,49 +6204,175 @@ class CourseAudioFolderScreen extends StatelessWidget {
     required this.appState,
   });
 
+  List<File> _collectFavoriteFiles() {
+    final favPaths = appState.getFavoriteTrackPaths(course.id);
+    if (favPaths.isEmpty) return [];
+    final matched = <File>[];
+    for (final lesson in lessonNames) {
+      for (final f in lessonTracks[lesson] ?? const <File>[]) {
+        if (favPaths.contains(f.path)) {
+          matched.add(f);
+        }
+      }
+    }
+    return matched;
+  }
+
+  void _openFavoritesPlaylist(BuildContext context, List<File> favFiles) {
+    const favLessonKey = '❤️ Favorites';
+    final mergedNames = [favLessonKey, ...lessonNames];
+    final mergedTracks = <String, List<File>>{
+      favLessonKey: favFiles,
+      ...lessonTracks,
+    };
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LessonAudioPlayerScreen(
+          courseId: course.id,
+          courseTitle: course.title,
+          allLessonNames: mergedNames,
+          allLessonTracks: mergedTracks,
+          initialLessonIndex: 0,
+          appState: appState,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('${course.title} • Audio Lessons')),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(14),
-        itemCount: lessonNames.length,
-        itemBuilder: (context, idx) {
-          final lessonTitle = lessonNames[idx];
-          final count = lessonTracks[lessonTitle]?.length ?? 0;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: kImperialRed,
-                foregroundColor: Colors.white,
-                child: Text('${idx + 1}'),
-              ),
-              title: Text(
-                '${course.title} • $lessonTitle',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text('$count Tracks'),
-              trailing: const Icon(Icons.play_arrow_rounded),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => LessonAudioPlayerScreen(
-                      courseId: course.id,
-                      courseTitle: course.title,
-                      allLessonNames: lessonNames,
-                      allLessonTracks: lessonTracks,
-                      initialLessonIndex: idx,
-                      appState: appState,
+    return AnimatedBuilder(
+      animation: appState,
+      builder: (context, _) {
+        final favFiles = _collectFavoriteFiles();
+        final isDark = appState.isDarkMode;
+
+        return Scaffold(
+          appBar: AppBar(title: Text('${course.title} • Audio Lessons')),
+          body: Column(
+            children: [
+              // Level-based ❤️ Favorites Playlist Bar at Top
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                decoration: BoxDecoration(
+                  gradient: isDark
+                      ? null
+                      : const LinearGradient(
+                          colors: [Color(0xFFFFF5F5), Color(0xFFFFE5E5)],
+                        ),
+                  color: isDark ? const Color(0xFF2B1919) : null,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: kImperialRed.withValues(alpha: 0.45),
+                    width: 1.3,
+                  ),
+                ),
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: kImperialRed,
+                    foregroundColor: Colors.white,
+                    child: Icon(Icons.favorite_rounded, size: 20),
+                  ),
+                  title: Text(
+                    '❤️ Favorites (${course.title})',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: kImperialRed,
                     ),
                   ),
-                );
-              },
-            ),
-          );
-        },
-      ),
+                  subtitle: Text(
+                    favFiles.isEmpty
+                        ? 'Tap ❤️ inside any lesson to add tracks here'
+                        : '${favFiles.length} Favorite Tracks • Tap to play with full controls',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  trailing: favFiles.isNotEmpty
+                      ? FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kImperialRed,
+                          ),
+                          onPressed: () =>
+                              _openFavoritesPlaylist(context, favFiles),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: const Text('Play'),
+                        )
+                      : null,
+                  onTap: favFiles.isNotEmpty
+                      ? () => _openFavoritesPlaylist(context, favFiles)
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(14),
+                  itemCount: lessonNames.length,
+                  itemBuilder: (context, idx) {
+                    final lessonTitle = lessonNames[idx];
+                    final count = lessonTracks[lessonTitle]?.length ?? 0;
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: kImperialRed,
+                          foregroundColor: Colors.white,
+                          child: Text('${idx + 1}'),
+                        ),
+                        title: Text(
+                          '${course.title} • $lessonTitle',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text('$count Tracks'),
+                        trailing: const Icon(Icons.play_arrow_rounded),
+                        onTap: () {
+                          final favs = _collectFavoriteFiles();
+                          if (favs.isNotEmpty) {
+                            const favLessonKey = '❤️ Favorites';
+                            final mergedNames = [favLessonKey, ...lessonNames];
+                            final mergedTracks = <String, List<File>>{
+                              favLessonKey: favs,
+                              ...lessonTracks,
+                            };
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => LessonAudioPlayerScreen(
+                                  courseId: course.id,
+                                  courseTitle: course.title,
+                                  allLessonNames: mergedNames,
+                                  allLessonTracks: mergedTracks,
+                                  initialLessonIndex: idx + 1,
+                                  appState: appState,
+                                ),
+                              ),
+                            );
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => LessonAudioPlayerScreen(
+                                  courseId: course.id,
+                                  courseTitle: course.title,
+                                  allLessonNames: lessonNames,
+                                  allLessonTracks: lessonTracks,
+                                  initialLessonIndex: idx,
+                                  appState: appState,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -5549,8 +6424,6 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   @override
   void initState() {
     super.initState();
-    // Hide global mini player ONLY when this PDF has its own built-in lesson audio bar.
-    // For Grammar & Notes PDFs (_hasAudio == false), keep the global audio bar visible!
     if (_hasAudio) {
       Future.microtask(() => _audio.setHideGlobalMiniPlayer(true));
     }
@@ -5649,7 +6522,10 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
             style: FilledButton.styleFrom(backgroundColor: kImperialRed),
             onPressed: () {
               final p = int.tryParse(ctrl.text.trim());
-              if (p != null && p >= 1 && p <= _totalPages && _pdfController.isReady) {
+              if (p != null &&
+                  p >= 1 &&
+                  p <= _totalPages &&
+                  _pdfController.isReady) {
                 _pdfController.goToPage(pageNumber: p);
               }
               Navigator.pop(ctx);
@@ -5840,9 +6716,11 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                         isDense: true,
                                         isExpanded: true,
                                         underline: const SizedBox(),
-                                        iconEnabledColor:
-                                            isDark ? Colors.white : kImperialRed,
-                                        alignment: AlignmentDirectional.centerEnd,
+                                        iconEnabledColor: isDark
+                                            ? Colors.white
+                                            : kImperialRed,
+                                        alignment:
+                                            AlignmentDirectional.centerEnd,
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
@@ -5861,8 +6739,8 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                                 .replaceAll('.m4a', '');
                                             return DropdownMenuItem(
                                               value: i,
-                                              alignment:
-                                                  AlignmentDirectional.centerEnd,
+                                              alignment: AlignmentDirectional
+                                                  .centerEnd,
                                               child: Text(
                                                 'Track ${i + 1}/${activeTracks.length} ($name)',
                                                 maxLines: 1,
@@ -6008,7 +6886,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
 }
 
 // ============================================================================
-// 14. GLOBAL BACKGROUND AUDIO PLAYER SCREEN (LOCK-SCREEN & BLUETOOTH)
+// 14. GLOBAL BACKGROUND AUDIO PLAYER SCREEN (WITH ❤️ FAVORITE TRACKS BAR)
 // ============================================================================
 
 class LessonAudioPlayerScreen extends StatefulWidget {
@@ -6070,6 +6948,42 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
     return '$m:$s';
   }
 
+  List<File> _getCourseFavorites() {
+    final favPaths = widget.appState.getFavoriteTrackPaths(widget.courseId);
+    if (favPaths.isEmpty) return [];
+    final list = <File>[];
+    for (final entry in widget.allLessonTracks.entries) {
+      if (entry.key == '❤️ Favorites') continue;
+      for (final f in entry.value) {
+        if (favPaths.contains(f.path)) {
+          list.add(f);
+        }
+      }
+    }
+    return list;
+  }
+
+  void _playFavoritesFromBar(List<File> favFiles) {
+    const favKey = '❤️ Favorites';
+    final baseNames = widget.allLessonNames
+        .where((n) => n != favKey)
+        .toList();
+    final updatedNames = [favKey, ...baseNames];
+    final updatedTracks = <String, List<File>>{
+      favKey: favFiles,
+      for (final n in baseNames) n: widget.allLessonTracks[n] ?? [],
+    };
+    _audio.loadLessonAndPlay(
+      courseId: widget.courseId,
+      courseTitle: widget.courseTitle,
+      allLessonNames: updatedNames,
+      allLessonTracks: updatedTracks,
+      lessonIndex: 0,
+      initialTrackIndex: 0,
+      autoPlay: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
@@ -6082,6 +6996,7 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
         final activeLessonName = _audio.currentLessonName.isNotEmpty
             ? _audio.currentLessonName
             : widget.allLessonNames[widget.initialLessonIndex];
+        final favFiles = _getCourseFavorites();
 
         return Scaffold(
           appBar: AppBar(
@@ -6089,6 +7004,55 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
           ),
           body: Column(
             children: [
+              // Level-specific ❤️ Favorites Playlist Bar at Top
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF251515)
+                      : const Color(0xFFFFF8F6),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: kImperialRed.withValues(alpha: 0.2),
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.favorite_rounded,
+                        size: 17, color: kImperialRed),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        favFiles.isEmpty
+                            ? '❤️ Favorites: Tap heart on any track to build playlist'
+                            : '❤️ Favorites (${favFiles.length} tracks)',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: kImperialRed,
+                        ),
+                      ),
+                    ),
+                    if (favFiles.isNotEmpty)
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: kImperialRed,
+                          foregroundColor: Colors.white,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: () => _playFavoritesFromBar(favFiles),
+                        icon: const Icon(Icons.play_arrow_rounded, size: 17),
+                        label: const Text(
+                          'Play Favorites',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               InkWell(
                 onTap: () {
                   widget.appState.setAllLessonsContinuous(!isAllMode);
@@ -6137,6 +7101,9 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
                         .replaceAll('.mp3', '')
                         .replaceAll('.m4a', '');
                     final active = i == _audio.trackIndex;
+                    final isFav = widget.appState
+                        .isAudioTrackFavorite(widget.courseId, f.path);
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 8),
                       decoration: BoxDecoration(
@@ -6177,6 +7144,21 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
                                 active ? FontWeight.bold : FontWeight.w600,
                             color: active ? kImperialRed : null,
                           ),
+                        ),
+                        trailing: IconButton(
+                          tooltip: isFav
+                              ? 'Remove from Favorites'
+                              : 'Add to Favorites',
+                          icon: Icon(
+                            isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFav ? kImperialRed : Colors.grey,
+                            size: 21,
+                          ),
+                          onPressed: () => widget.appState
+                              .toggleFavoriteAudioTrack(
+                                  widget.courseId, f.path),
                         ),
                         onTap: () => _audio.playTrackAt(i),
                       ),
@@ -6798,7 +7780,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS & ABOUT SCREEN
+// 17. SETTINGS & ABOUT SCREEN (TTS SPEED, WIDGET TOGGLES & ENGLISH NOTES)
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -6859,6 +7841,111 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Switch between Porcelain White and Dark Theme'),
                 value: widget.appState.isDarkMode,
                 onChanged: widget.appState.toggleDarkMode,
+              ),
+              const Divider(),
+              const SizedBox(height: 6),
+              Text(
+                'OFFLINE GOOGLE TTS PRONUNCIATION',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('TTS Speech Speed', style: optionTitleStyle),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: kImperialRed.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${widget.appState.ttsSpeed.toStringAsFixed(1)}x',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: kImperialRed,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Slider(
+                activeColor: kImperialRed,
+                min: 0.6,
+                max: 1.2,
+                divisions: 6,
+                value: widget.appState.ttsSpeed.clamp(0.6, 1.2),
+                label: '${widget.appState.ttsSpeed.toStringAsFixed(1)}x',
+                onChanged: (v) => widget.appState.setTtsSpeed(v),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Range: 0.6x (Slow) to 1.2x (Fast)',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        TtsService.instance.speak('你好，欢迎学习汉语'),
+                    icon: const Icon(Icons.volume_up_rounded,
+                        size: 18, color: kImperialRed),
+                    label: const Text(
+                      'Test Voice',
+                      style: TextStyle(
+                        color: kImperialRed,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(),
+              const SizedBox(height: 6),
+              Text(
+                'ANDROID HOME SCREEN WIDGET',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Select which HSK levels appear randomly on your home screen widget:',
+                style: TextStyle(fontSize: 12.5, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: HskHomeWidgetManager.allLevelIds.map((lvlId) {
+                  final label =
+                      lvlId.toUpperCase().replaceFirst('HSK', 'HSK ');
+                  final active =
+                      widget.appState.widgetEnabledLevels.contains(lvlId);
+                  return FilterChip(
+                    label: Text(
+                      label,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: active ? Colors.white : null,
+                      ),
+                    ),
+                    selected: active,
+                    selectedColor: kImperialRed,
+                    checkmarkColor: Colors.white,
+                    onSelected: (val) =>
+                        widget.appState.toggleWidgetLevel(lvlId, val),
+                  );
+                }).toList(),
               ),
               const Divider(),
               const SizedBox(height: 6),
@@ -6970,6 +8057,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 },
               ),
               const SizedBox(height: 12),
+
+              // 1. QUICK USER GUIDE (ENGLISH - TOP OF ABOUT)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -6983,7 +8072,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'About HSK',
+                      'How to Use HSK Study (Quick Guide)',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -6992,16 +8081,141 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'The first step to mastering Mandarin Chinese is tuning your ear to authentic native pronunciation, tones, and natural speech rhythm. HSK is designed as a clean, distraction-free companion for learners around the world—bringing structured HSK 1–6 textbook lessons, continuous chapter-by-chapter audio playback, and the ability to add your own personal grammar PDFs in one place.',
+                      '• Offline Books & Audio: Select any HSK level (1–6) on the Home screen and download its Textbook PDF and Audio ZIP once to study anytime without internet.\n'
+                      '• Shadowing & Favorites: Inside Audio Lessons, tap ❤️ on any track to build a level-wise Favorites playlist, and adjust playback speed (0.75x–1.25x) or shadowing pause gaps.\n'
+                      '• Tap-to-Speak & Colors: Tap any Vocabulary card, Pinyin tile, or Dialogue line to hear clear Mandarin pronunciation. In HSK 1–3, Verbs are highlighted in Red, Nouns in Blue, and Pronouns in Green.\n'
+                      '• Home Screen Widget: Long-press your phone home screen, add the HSK Study widget, and choose your preferred HSK levels above.',
                       style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.45,
+                        fontSize: 13.2,
+                        height: 1.5,
                         color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 2. GOOGLE TTS PRONUNCIATION REQUIREMENT NOTE (ENGLISH)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark ? kNightCard : const Color(0xFFFFF8EE),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: kImperialGold.withValues(alpha: 0.65),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.record_voice_over_rounded,
+                            color: kImperialRed, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Offline Google TTS Pronunciation Note',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? const Color(0xFFEF5350)
+                                  : kImperialRed,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Vocabulary cards, Pinyin chart tiles, and dialogue pronunciation rely on your device’s built-in Google Text-to-Speech (TTS) engine. For offline Mandarin audio, please ensure "Speech Recognition & Synthesis from Google" is enabled in your Android Settings with the Chinese (China / zh-CN) voice pack downloaded.',
+                      style: TextStyle(
+                        fontSize: 13.2,
+                        height: 1.48,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // 3. DEVELOPER'S HUMBLE REQUEST & PRAYER NOTE (ENGLISH)
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF261717)
+                      : const Color(0xFFFFF2F2),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: kImperialRed.withValues(alpha: 0.45),
+                    width: 1.3,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.volunteer_activism_rounded,
+                            color: kImperialRed, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            "Developer's Note & Humble Request",
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? const Color(0xFFEF5350)
+                                  : kImperialRed,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Since I am not a native Chinese speaker, there may be unintentional mistakes in the Bengali pronunciations or meanings written alongside the Mandarin words. While Bengali transliterations are included to assist beginners, please rely on the built-in native audio and Google TTS voice for accurate pronunciation.\n\n'
+                      'Please forgive any unintentional errors, and kindly keep me (AHM) in your prayers so that Allah grants me the strength and wisdom to build even better tools for learners.',
+                      style: TextStyle(
+                        fontSize: 13.2,
+                        height: 1.5,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 4. ABOUT AHM & CREDITS
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark ? kNightCard : kWarmCream,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'About HSK Study',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
                       ),
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Study at your own pace, repeat difficult dialogues effortlessly, and build real listening confidence.',
+                      'The first step to mastering Mandarin Chinese is tuning your ear to authentic native pronunciation, tones, and natural speech rhythm. HSK Study is designed as a clean, distraction-free companion for learners around the world—bringing structured HSK 1–6 textbook lessons, continuous chapter-by-chapter audio playback, and the ability to add your own personal grammar PDFs in one place.',
                       style: TextStyle(
                         fontSize: 13.5,
                         height: 1.45,
@@ -7036,6 +8250,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // 5. MENTORS & CHINESE HATEKHARI COMMUNITY
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -7140,7 +8356,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         onPressed: () async {
                           final uri = Uri.parse(
-                              'https://www.facebook.com/chinesehatekhari');
+                              'https://www.facebook.com/profile.php?id=61581738629512');
                           await launchUrl(uri,
                               mode: LaunchMode.externalApplication);
                         },
