@@ -258,7 +258,7 @@ class HskHomeWidgetManager {
       'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
     };
 
-    final pool = >[];
+    final List pool = [];
     for (final lvl in enabled) {
       final paths = fileMap[lvl] ?? [];
       for (final assetPath in paths) {
