@@ -40,10 +40,12 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
 
   if (action == 'speak') {
     final hanzi = prefs.getString('widget_hanzi') ?? '你好';
-    final rate = prefs.getDouble('tts_speed') ?? 0.85;
+    final rate = prefs.getDouble('tts_speed') ?? 0.9;
+    final gender = prefs.getString('tts_voice_gender') ?? 'female';
     final tts = FlutterTts();
     try {
       await tts.setLanguage('zh-CN');
+      await tts.setPitch(gender == 'male' ? 0.78 : 1.05);
       await tts.setSpeechRate((rate * 0.52).clamp(0.25, 0.85));
       await tts.speak(hanzi);
     } catch (_) {}
@@ -81,16 +83,58 @@ class TtsService {
   final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
   double speed = 0.9; // Range: 0.6x to 1.2x
+  String voiceGender = 'female'; // 'female' or 'male'
 
-  Future<void> init(double initialSpeed) async {
+  Future<void> init(double initialSpeed, {String? gender}) async {
     speed = initialSpeed.clamp(0.6, 1.2);
-    if (_initialized) return;
+    if (gender != null) {
+      voiceGender = gender;
+    } else {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        voiceGender = prefs.getString('tts_voice_gender') ?? 'female';
+      } catch (_) {}
+    }
     try {
       await _tts.setLanguage('zh-CN');
-      await _tts.setPitch(1.0);
       await _tts.setVolume(1.0);
+      await _applyVoiceAndPitch();
       await _applyRate();
       _initialized = true;
+    } catch (_) {}
+  }
+
+  Future<void> _applyVoiceAndPitch() async {
+    try {
+      final isMale = voiceGender == 'male';
+      await _tts.setPitch(isMale ? 0.78 : 1.05);
+      final voices = await _tts.getVoices;
+      if (voices is List) {
+        final zhVoices = voices.where((v) {
+          final locale = (v['locale'] ?? '').toString().toLowerCase();
+          return locale.contains('zh') || locale.contains('cmn');
+        }).toList();
+
+        if (zhVoices.isNotEmpty) {
+          dynamic chosen;
+          for (final v in zhVoices) {
+            final name = (v['name'] ?? '').toString().toLowerCase();
+            if (isMale && (name.contains('male') || name.contains('xdd') || name.contains('ydf'))) {
+              chosen = v;
+              break;
+            }
+            if (!isMale && (name.contains('female') || name.contains('xdf') || name.contains('ydd'))) {
+              chosen = v;
+              break;
+            }
+          }
+          chosen ??= isMale && zhVoices.length > 1 ? zhVoices.last : zhVoices.first;
+          await _tts.setVoice({
+            'name': chosen['name'].toString(),
+            'locale': chosen['locale'].toString(),
+          });
+        }
+      }
     } catch (_) {}
   }
 
@@ -106,6 +150,15 @@ class TtsService {
     await _applyRate();
   }
 
+  Future<void> setVoiceGender(String gender) async {
+    voiceGender = gender == 'male' ? 'male' : 'female';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('tts_voice_gender', voiceGender);
+    } catch (_) {}
+    await _applyVoiceAndPitch();
+  }
+
   Future<void> speak(String text) async {
     final clean = text.trim();
     if (clean.isEmpty) return;
@@ -115,6 +168,7 @@ class TtsService {
       }
       await _tts.stop();
       await _tts.setLanguage('zh-CN');
+      await _applyVoiceAndPitch();
       await _applyRate();
       await _tts.speak(clean);
     } catch (_) {}
@@ -249,7 +303,7 @@ class HskHomeWidgetManager {
     final p = prefs ?? await SharedPreferences.getInstance();
     final enabled = await getEnabledLevels(p);
 
-    final fileMap = <String, List<String>>{
+    final fileMap = {
       'hsk1': ['assets/vocab/hsk1.json'],
       'hsk2': ['assets/vocab/hsk2.json'],
       'hsk3': ['assets/vocab/hsk3.json'],
@@ -273,11 +327,18 @@ class HskHomeWidgetManager {
               final wm = w as Map<String, dynamic>;
               final hanzi = (wm['hanzi'] ?? '').toString().trim();
               if (hanzi.isEmpty) continue;
+              final bn = (wm['bn'] ?? '').toString().trim();
+              final pron = (wm['pron'] ?? '').toString().trim();
+              final en = (wm['en'] ?? '').toString().trim();
+              final combinedMeaning = pron.isNotEmpty
+                  ? '$bn ($pron)'
+                  : (bn.isNotEmpty ? bn : en);
+
               pool.add({
                 'level': lvl.toUpperCase().replaceFirst('HSK', 'HSK '),
                 'hanzi': hanzi,
                 'pinyin': (wm['pinyin'] ?? '').toString(),
-                'meaning': (wm['bn'] ?? wm['en'] ?? '').toString(),
+                'meaning': combinedMeaning,
               });
             }
           }
@@ -289,26 +350,31 @@ class HskHomeWidgetManager {
       'level': 'HSK 1',
       'hanzi': '学习',
       'pinyin': 'xuéxí',
-      'meaning': 'পড়াশোনা করা / শেখা',
+      'meaning': 'পড়াশোনা করা / শেখা (শুয়ে-শি)',
     };
 
     if (pool.isNotEmpty) {
       final rnd = math.Random();
-      picked = pool[rnd.nextInt(pool.length)];
+      final item = pool[rnd.nextInt(pool.length)] as Map;
+      picked = {
+        'level': item['level'].toString(),
+        'hanzi': item['hanzi'].toString(),
+        'pinyin': item['pinyin'].toString(),
+        'meaning': item['meaning'].toString(),
+      };
     }
 
     await p.setString('widget_level', picked['level']!);
     await p.setString('widget_hanzi', picked['hanzi']!);
     await p.setString('widget_pinyin', picked['pinyin']!);
     await p.setString('widget_meaning', picked['meaning']!);
+    await p.setString('widget_word_pool_json', jsonEncode(pool));
 
     try {
-      await HomeWidget.saveWidgetData<String>('widget_level', picked['level']!);
-      await HomeWidget.saveWidgetData<String>('widget_hanzi', picked['hanzi']!);
-      await HomeWidget.saveWidgetData<String>(
-          'widget_pinyin', picked['pinyin']!);
-      await HomeWidget.saveWidgetData<String>(
-          'widget_meaning', picked['meaning']!);
+      await HomeWidget.saveWidgetData('widget_level', picked['level']!);
+      await HomeWidget.saveWidgetData('widget_hanzi', picked['hanzi']!);
+      await HomeWidget.saveWidgetData('widget_pinyin', picked['pinyin']!);
+      await HomeWidget.saveWidgetData('widget_meaning', picked['meaning']!);
       await HomeWidget.updateWidget(
         name: 'HskWidgetProvider',
         androidName: 'HskWidgetProvider',
@@ -7780,7 +7846,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS & ABOUT SCREEN (TTS SPEED, WIDGET TOGGLES & ENGLISH NOTES)
+// 17. SETTINGS & ABOUT SCREEN (TTS SPEED, VOICE GENDER, WIDGET & NOTES)
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -7819,6 +7885,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
+        final isMaleVoice = TtsService.instance.voiceGender == 'male';
         return Scaffold(
           appBar: AppBar(title: const Text('Settings & About')),
           body: ListView(
@@ -7884,6 +7951,59 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: '${widget.appState.ttsSpeed.toStringAsFixed(1)}x',
                 onChanged: (v) => widget.appState.setTtsSpeed(v),
               ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      avatar: Icon(
+                        Icons.face_3_rounded,
+                        size: 18,
+                        color: !isMaleVoice ? Colors.white : kImperialRed,
+                      ),
+                      label: Text(
+                        'Female Voice',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: !isMaleVoice ? Colors.white : null,
+                        ),
+                      ),
+                      selected: !isMaleVoice,
+                      selectedColor: kImperialRed,
+                      showCheckmark: false,
+                      onSelected: (_) async {
+                        await TtsService.instance.setVoiceGender('female');
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ChoiceChip(
+                      avatar: Icon(
+                        Icons.face_6_rounded,
+                        size: 18,
+                        color: isMaleVoice ? Colors.white : kImperialRed,
+                      ),
+                      label: Text(
+                        'Male Voice',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: isMaleVoice ? Colors.white : null,
+                        ),
+                      ),
+                      selected: isMaleVoice,
+                      selectedColor: kImperialRed,
+                      showCheckmark: false,
+                      onSelected: (_) async {
+                        await TtsService.instance.setVoiceGender('male');
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
