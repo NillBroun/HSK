@@ -464,7 +464,7 @@ class HskHomeWidgetManager {
 
     if (pool.isNotEmpty) {
       final rnd = math.Random();
-      final item = pool[rnd.nextInt(pool.length)];
+      final item = pool[rnd.nextInt(pool.length)] as Map;
       picked = {
         'level': item['level']!,
         'hanzi': item['hanzi']!,
