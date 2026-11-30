@@ -398,7 +398,7 @@ class HskHomeWidgetManager {
       'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
     };
 
-    final List> pool = [];
+    final List pool = [];
 
     for (final key in enabled) {
       if (key.startsWith('grp:')) {
