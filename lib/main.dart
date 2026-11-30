@@ -1612,11 +1612,47 @@ class AppState extends ChangeNotifier {
   final Map<String, String> downloadErrors = {};
   int offlineVersionCounter = 0;
 
+  // Instant In-Memory + Persistent Cache to prevent UI flicker on CourseDetailScreen
+  final Set<String> cachedPdfReady = {};
+  final Set<String> cachedAudioReady = {};
+  final Map<String, Map<String, List<File>>> cachedLessonTracks = {};
+
   bool get isInitialized => _initialized;
 
   DownloadTaskStatus getTaskStatus(String courseId, {required bool isZip}) {
     final key = '${courseId}_${isZip ? 'audio' : 'pdf'}';
     return activeDownloads[key] ?? const DownloadTaskStatus();
+  }
+
+  Future<void> syncCourseOfflineCache({
+    required String courseId,
+    required bool pdfExists,
+    required Map<String, List<File>> lessonTracks,
+  }) async {
+    final audioExists = lessonTracks.isNotEmpty;
+    bool changed = false;
+
+    if (pdfExists) {
+      if (cachedPdfReady.add(courseId)) changed = true;
+    } else {
+      if (cachedPdfReady.remove(courseId)) changed = true;
+    }
+
+    if (audioExists) {
+      if (cachedAudioReady.add(courseId)) changed = true;
+      cachedLessonTracks[courseId] = lessonTracks;
+    } else {
+      if (cachedAudioReady.remove(courseId)) changed = true;
+      cachedLessonTracks.remove(courseId);
+    }
+
+    if (changed) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('cached_pdf_ready', cachedPdfReady.toList());
+      await prefs.setStringList(
+          'cached_audio_ready', cachedAudioReady.toList());
+      notifyListeners();
+    }
   }
 
   Future<void> startBackgroundDownload({
@@ -1683,6 +1719,8 @@ class AppState extends ChangeNotifier {
         }
       }
 
+      final prefs = await SharedPreferences.getInstance();
+
       if (isZip) {
         activeDownloads[key] = const DownloadTaskStatus(
           isDownloading: true,
@@ -1702,9 +1740,18 @@ class AppState extends ChangeNotifier {
             await outFile.writeAsBytes(item.content as List<int>);
           }
         }
+        final grouped = await scanCourseAudioTracks(course.id);
+        if (grouped.isNotEmpty) {
+          cachedAudioReady.add(course.id);
+          cachedLessonTracks[course.id] = grouped;
+          await prefs.setStringList(
+              'cached_audio_ready', cachedAudioReady.toList());
+        }
       } else {
         final outFile = File('${dir.path}/${course.primaryPdfName}');
         await outFile.writeAsBytes(bytes);
+        cachedPdfReady.add(course.id);
+        await prefs.setStringList('cached_pdf_ready', cachedPdfReady.toList());
       }
 
       activeDownloads.remove(key);
@@ -1725,6 +1772,13 @@ class AppState extends ChangeNotifier {
     allLessonsContinuous = prefs.getBool('all_lessons_continuous') ?? false;
     defaultSpeed = prefs.getDouble('default_speed') ?? 1.0;
     shadowingGapSeconds = prefs.getInt('shadowing_gap') ?? 0;
+
+    cachedPdfReady
+      ..clear()
+      ..addAll(prefs.getStringList('cached_pdf_ready') ?? const []);
+    cachedAudioReady
+      ..clear()
+      ..addAll(prefs.getStringList('cached_audio_ready') ?? const []);
 
     ttsSpeed = (prefs.getDouble('tts_speed') ?? 0.9).clamp(0.6, 1.2);
     await TtsService.instance.init(ttsSpeed);
@@ -6022,14 +6076,21 @@ class CourseDetailScreen extends StatefulWidget {
 }
 
 class _CourseDetailScreenState extends State<CourseDetailScreen> {
-  bool _pdfReady = false;
-  bool _audioReady = false;
-  Map<String, List<File>> _lessonTracks = {};
+  late bool _pdfReady;
+  late bool _audioReady;
+  late Map<String, List<File>> _lessonTracks;
   int _lastKnownVersion = -1;
 
   @override
   void initState() {
     super.initState();
+    // Instant initialization from AppState memory cache (zero lag / zero flicker)
+    _pdfReady = widget.appState.cachedPdfReady.contains(widget.course.id);
+    _audioReady = widget.appState.cachedAudioReady.contains(widget.course.id);
+    _lessonTracks = Map<String, List<File>>.from(
+      widget.appState.cachedLessonTracks[widget.course.id] ?? const {},
+    );
+    _lastKnownVersion = widget.appState.offlineVersionCounter;
     _checkLocalFiles();
   }
 
@@ -6044,11 +6105,19 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final dir = await _courseDir();
     final pdfFile = File('${dir.path}/${widget.course.primaryPdfName}');
     final grouped = await scanCourseAudioTracks(widget.course.id);
+    final pdfExists = pdfFile.existsSync();
+    final audioExists = grouped.isNotEmpty;
+
+    await widget.appState.syncCourseOfflineCache(
+      courseId: widget.course.id,
+      pdfExists: pdfExists,
+      lessonTracks: grouped,
+    );
 
     if (!mounted) return;
     setState(() {
-      _pdfReady = pdfFile.existsSync();
-      _audioReady = grouped.isNotEmpty;
+      _pdfReady = pdfExists;
+      _audioReady = audioExists;
       _lessonTracks = grouped;
     });
   }
@@ -6073,6 +6142,15 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             widget.appState.downloadErrors['${widget.course.id}_audio'];
 
         final lessonNames = _lessonTracks.keys.toList()..sort();
+        final audioSubtitle = audioTask.isDownloading
+            ? audioTask.statusText
+            : (_audioReady
+                ? (lessonNames.isNotEmpty
+                    ? '${lessonNames.length} Lessons inside • Tap to open folder'
+                    : 'Ready offline • Tap to open folder')
+                : (audioErr != null
+                    ? 'Failed: $audioErr'
+                    : 'Download native audio pack (ZIP)'));
 
         return Scaffold(
           appBar: AppBar(title: Text(widget.course.title)),
@@ -6161,24 +6239,23 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                           '${widget.course.title} Audio Lessons',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle: Text(
-                          audioTask.isDownloading
-                              ? audioTask.statusText
-                              : (_audioReady
-                                  ? '${lessonNames.length} Lessons inside • Tap to open folder'
-                                  : (audioErr != null
-                                      ? 'Failed: $audioErr'
-                                      : 'Download native audio pack (ZIP)')),
-                        ),
+                        subtitle: Text(audioSubtitle),
                         onTap: _audioReady && !audioTask.isDownloading
-                            ? () {
+                            ? () async {
+                                var tracks = _lessonTracks;
+                                if (tracks.isEmpty) {
+                                  tracks = await scanCourseAudioTracks(
+                                      widget.course.id);
+                                }
+                                final names = tracks.keys.toList()..sort();
+                                if (!context.mounted) return;
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => CourseAudioFolderScreen(
                                       course: widget.course,
-                                      lessonNames: lessonNames,
-                                      lessonTracks: _lessonTracks,
+                                      lessonNames: names,
+                                      lessonTracks: tracks,
                                       appState: widget.appState,
                                     ),
                                   ),
@@ -6189,14 +6266,21 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                             ? FilledButton.icon(
                                 style: FilledButton.styleFrom(
                                     backgroundColor: kImperialRed),
-                                onPressed: () {
+                                onPressed: () async {
+                                  var tracks = _lessonTracks;
+                                  if (tracks.isEmpty) {
+                                    tracks = await scanCourseAudioTracks(
+                                        widget.course.id);
+                                  }
+                                  final names = tracks.keys.toList()..sort();
+                                  if (!context.mounted) return;
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => CourseAudioFolderScreen(
                                         course: widget.course,
-                                        lessonNames: lessonNames,
-                                        lessonTracks: _lessonTracks,
+                                        lessonNames: names,
+                                        lessonTracks: tracks,
                                         appState: widget.appState,
                                       ),
                                     ),
