@@ -119,16 +119,23 @@ class TtsService {
           dynamic chosen;
           for (final v in zhVoices) {
             final name = (v['name'] ?? '').toString().toLowerCase();
-            if (isMale && (name.contains('male') || name.contains('xdd') || name.contains('ydf'))) {
+            if (isMale &&
+                (name.contains('male') ||
+                    name.contains('xdd') ||
+                    name.contains('ydf'))) {
               chosen = v;
               break;
             }
-            if (!isMale && (name.contains('female') || name.contains('xdf') || name.contains('ydd'))) {
+            if (!isMale &&
+                (name.contains('female') ||
+                    name.contains('xdf') ||
+                    name.contains('ydd'))) {
               chosen = v;
               break;
             }
           }
-          chosen ??= isMale && zhVoices.length > 1 ? zhVoices.last : zhVoices.first;
+          chosen ??=
+              isMale && zhVoices.length > 1 ? zhVoices.last : zhVoices.first;
           await _tts.setVoice({
             'name': chosen['name'].toString(),
             'locale': chosen['locale'].toString(),
@@ -272,6 +279,20 @@ class PosColorHelper {
   }
 }
 
+class WidgetTopicOption {
+  final String id;
+  final String chipLabel;
+  final String badgeLabel;
+  final bool isCoreHsk;
+
+  const WidgetTopicOption({
+    required this.id,
+    required this.chipLabel,
+    required this.badgeLabel,
+    required this.isCoreHsk,
+  });
+}
+
 class HskHomeWidgetManager {
   static const List<String> allLevelIds = [
     'hsk1',
@@ -281,6 +302,70 @@ class HskHomeWidgetManager {
     'hsk5',
     'hsk6',
   ];
+
+  static const List<WidgetTopicOption> coreHskOptions = [
+    WidgetTopicOption(
+        id: 'hsk1', chipLabel: 'HSK 1', badgeLabel: 'HSK 1', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk2', chipLabel: 'HSK 2', badgeLabel: 'HSK 2', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk3', chipLabel: 'HSK 3', badgeLabel: 'HSK 3', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk4', chipLabel: 'HSK 4', badgeLabel: 'HSK 4', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk5', chipLabel: 'HSK 5', badgeLabel: 'HSK 5', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk6', chipLabel: 'HSK 6', badgeLabel: 'HSK 6', isCoreHsk: true),
+  ];
+
+  static String _buildShortBadge(String groupId, String title) {
+    final lower = '${groupId}_$title'.toLowerCase();
+    if (lower.contains('garment') ||
+        lower.contains('textile') ||
+        lower.contains('fabric') ||
+        lower.contains('sewing') ||
+        lower.contains('qc')) {
+      return 'GARMENTS';
+    }
+    if (lower.contains('office') || lower.contains('business')) {
+      return 'OFFICE';
+    }
+    if (lower.contains('factory') || lower.contains('machine')) {
+      return 'FACTORY';
+    }
+    if (lower.contains('travel') || lower.contains('transport')) {
+      return 'TRAVEL';
+    }
+    if (lower.contains('medical') || lower.contains('hospital')) {
+      return 'MEDICAL';
+    }
+    if (lower.contains('food') || lower.contains('restaurant')) {
+      return 'FOOD';
+    }
+    if (lower.contains('nature') || lower.contains('daily')) {
+      return 'DAILY';
+    }
+    final clean = title.replaceAll(RegExp(r'[^A-Za-z0-9 ]'), '').trim();
+    if (clean.isEmpty) return 'WORK';
+    final firstWord = clean.split(RegExp(r'\s+')).first.toUpperCase();
+    return firstWord.length > 9 ? firstWord.substring(0, 9) : firstWord;
+  }
+
+  static List<WidgetTopicOption> getProfessionalTopicOptions() {
+    final repo = VocabRepository.instance;
+    final extraGroups = [
+      ...repo.bySection('department'),
+      ...repo.bySection('daily_nature'),
+    ];
+    return extraGroups
+        .map((g) => WidgetTopicOption(
+              id: 'grp:${g.id}',
+              chipLabel: g.title,
+              badgeLabel: _buildShortBadge(g.id, g.title),
+              isCoreHsk: false,
+            ))
+        .toList();
+  }
 
   static Future<Set<String>> getEnabledLevels(
       [SharedPreferences? existingPrefs]) async {
@@ -302,6 +387,7 @@ class HskHomeWidgetManager {
   static Future<void> refreshRandomWord({SharedPreferences? prefs}) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     final enabled = await getEnabledLevels(p);
+    await VocabRepository.instance.ensureLoaded();
 
     final fileMap = {
       'hsk1': ['assets/vocab/hsk1.json'],
@@ -312,9 +398,32 @@ class HskHomeWidgetManager {
       'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
     };
 
-    final List pool = [];
-    for (final lvl in enabled) {
-      final paths = fileMap[lvl] ?? [];
+    final List> pool = [];
+
+    for (final key in enabled) {
+      if (key.startsWith('grp:')) {
+        final grpId = key.substring(4);
+        final grp = VocabRepository.instance.byId(grpId);
+        if (grp != null) {
+          final badge = _buildShortBadge(grp.id, grp.title);
+          for (final w in grp.words) {
+            final hanzi = w.hanzi.trim();
+            if (hanzi.isEmpty) continue;
+            final combinedMeaning = w.pron.trim().isNotEmpty
+                ? '${w.bn.trim()} (${w.pron.trim()})'
+                : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+            pool.add({
+              'level': badge,
+              'hanzi': hanzi,
+              'pinyin': w.pinyin,
+              'meaning': combinedMeaning,
+            });
+          }
+        }
+        continue;
+      }
+
+      final paths = fileMap[key] ?? [];
       for (final assetPath in paths) {
         try {
           final raw = await rootBundle.loadString(assetPath);
@@ -335,7 +444,7 @@ class HskHomeWidgetManager {
                   : (bn.isNotEmpty ? bn : en);
 
               pool.add({
-                'level': lvl.toUpperCase().replaceFirst('HSK', 'HSK '),
+                'level': key.toUpperCase().replaceFirst('HSK', 'HSK '),
                 'hanzi': hanzi,
                 'pinyin': (wm['pinyin'] ?? '').toString(),
                 'meaning': combinedMeaning,
@@ -355,12 +464,12 @@ class HskHomeWidgetManager {
 
     if (pool.isNotEmpty) {
       final rnd = math.Random();
-      final item = pool[rnd.nextInt(pool.length)] as Map;
+      final item = pool[rnd.nextInt(pool.length)];
       picked = {
-        'level': item['level'].toString(),
-        'hanzi': item['hanzi'].toString(),
-        'pinyin': item['pinyin'].toString(),
-        'meaning': item['meaning'].toString(),
+        'level': item['level']!,
+        'hanzi': item['hanzi']!,
+        'pinyin': item['pinyin']!,
+        'meaning': item['meaning']!,
       };
     }
 
@@ -3454,14 +3563,29 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const Divider(),
           ListTile(
-            leading: const Icon(Icons.settings_rounded),
-            title: const Text('Settings & About', style: boldDrawerTitle),
+            leading: const Icon(Icons.settings_rounded, color: kImperialRed),
+            title: const Text('Settings', style: boldDrawerTitle),
+            subtitle: const Text('Voice, Widget Topics, Theme & Storage'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (_) => SettingsScreen(appState: widget.appState),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline_rounded, color: kImperialRed),
+            title: const Text('About', style: boldDrawerTitle),
+            subtitle: const Text('How to Use, Mentors & Developer Note'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AboutScreen(appState: widget.appState),
                 ),
               );
             },
@@ -6618,9 +6742,47 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     );
   }
 
+  String _normalizeDigits(String raw) {
+    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    var out = raw.trim();
+    for (int i = 0; i < 10; i++) {
+      out = out.replaceAll(bnDigits[i], '$i');
+    }
+    return out;
+  }
+
+  Future<void> _jumpToTargetPage(int targetPage) async {
+    if (_totalPages <= 0) return;
+    final clamped = targetPage.clamp(1, _totalPages);
+    setState(() {
+      _currentPage = clamped;
+    });
+    await _savePage(clamped);
+    if (_pdfController.isReady) {
+      await _pdfController.goToPage(
+        pageNumber: clamped,
+        anchor: PdfPageAnchor.top,
+      );
+    }
+  }
+
   void _showJumpDialog() {
     if (_totalPages <= 0) return;
-    final ctrl = TextEditingController(text: '$_currentPage');
+    final ctrl = TextEditingController();
+
+    void submitJump(BuildContext dialogCtx) {
+      final normalized = _normalizeDigits(ctrl.text);
+      final parsed = int.tryParse(normalized);
+      Navigator.pop(dialogCtx);
+      if (parsed != null && parsed >= 1 && parsed <= _totalPages) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _jumpToTargetPage(parsed);
+          }
+        });
+      }
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -6653,9 +6815,11 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
               controller: ctrl,
               autofocus: true,
               keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.go,
+              onSubmitted: (_) => submitJump(ctx),
               decoration: InputDecoration(
                 labelText: 'Enter page number (1 – $_totalPages)',
-                hintText: '1 – $_totalPages',
+                hintText: 'e.g. 55',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -6670,16 +6834,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: kImperialRed),
-            onPressed: () {
-              final p = int.tryParse(ctrl.text.trim());
-              if (p != null &&
-                  p >= 1 &&
-                  p <= _totalPages &&
-                  _pdfController.isReady) {
-                _pdfController.goToPage(pageNumber: p);
-              }
-              Navigator.pop(ctx);
-            },
+            onPressed: () => submitJump(ctx),
             child: const Text('Go'),
           ),
         ],
@@ -7930,7 +8085,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS & ABOUT SCREEN (TTS SPEED, VOICE GENDER, WIDGET & NOTES)
+// 17. SETTINGS SCREEN (PURE CONTROLS + WIDGET TOPICS) & SEPARATE ABOUT SCREEN
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -7942,21 +8097,6 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final PageController _photoController = PageController();
-  int _photoIndex = 0;
-
-  static const List<String> _groupPhotos = [
-    'assets/group1.jpg',
-    'assets/group2.jpg',
-    'assets/group3.jpg',
-  ];
-
-  @override
-  void dispose() {
-    _photoController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
@@ -7965,16 +8105,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       fontSize: 15,
       color: isDark ? Colors.white : const Color(0xFF1F1F1F),
     );
+    final profTopics = HskHomeWidgetManager.getProfessionalTopicOptions();
 
     return AnimatedBuilder(
       animation: widget.appState,
       builder: (context, _) {
         final isMaleVoice = TtsService.instance.voiceGender == 'male';
         return Scaffold(
-          appBar: AppBar(title: const Text('Settings & About')),
+          appBar: AppBar(title: const Text('Settings')),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // 1. APPEARANCE
               Text(
                 'APPEARANCE',
                 style: TextStyle(
@@ -7995,6 +8137,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(),
               const SizedBox(height: 6),
+
+              // 2. OFFLINE GOOGLE TTS PRONUNCIATION
               Text(
                 'OFFLINE GOOGLE TTS PRONUNCIATION',
                 style: TextStyle(
@@ -8112,6 +8256,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(),
               const SizedBox(height: 6),
+
+              // 3. ANDROID HOME SCREEN WIDGET (HSK 1–6 + GARMENTS/WORK SUB-CHIPS)
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
@@ -8123,21 +8269,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Select which HSK levels appear randomly on your home screen widget:',
+                'Select which HSK levels and specific work fields appear randomly on your home screen widget:',
                 style: TextStyle(fontSize: 12.5, color: Colors.grey),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+              const Text(
+                'Core HSK Levels:',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
               Wrap(
                 spacing: 8,
                 runSpacing: 6,
-                children: HskHomeWidgetManager.allLevelIds.map((lvlId) {
-                  final label =
-                      lvlId.toUpperCase().replaceFirst('HSK', 'HSK ');
+                children: HskHomeWidgetManager.coreHskOptions.map((opt) {
                   final active =
-                      widget.appState.widgetEnabledLevels.contains(lvlId);
+                      widget.appState.widgetEnabledLevels.contains(opt.id);
                   return FilterChip(
                     label: Text(
-                      label,
+                      opt.chipLabel,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: active ? Colors.white : null,
@@ -8147,12 +8296,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     selectedColor: kImperialRed,
                     checkmarkColor: Colors.white,
                     onSelected: (val) =>
-                        widget.appState.toggleWidgetLevel(lvlId, val),
+                        widget.appState.toggleWidgetLevel(opt.id, val),
                   );
                 }).toList(),
               ),
+              if (profTopics.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text(
+                  'Professional & Work Topics (Select your specific field):',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: profTopics.map((opt) {
+                    final active =
+                        widget.appState.widgetEnabledLevels.contains(opt.id);
+                    return FilterChip(
+                      label: Text(
+                        opt.chipLabel,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.5,
+                          color: active ? Colors.white : null,
+                        ),
+                      ),
+                      selected: active,
+                      selectedColor: kImperialRed,
+                      checkmarkColor: Colors.white,
+                      onSelected: (val) =>
+                          widget.appState.toggleWidgetLevel(opt.id, val),
+                    );
+                  }).toList(),
+                ),
+              ],
               const Divider(),
               const SizedBox(height: 6),
+
+              // 4. AUDIO STUDY PREFERENCES
               Text(
                 'AUDIO STUDY PREFERENCES',
                 style: TextStyle(
@@ -8235,6 +8417,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(),
               const SizedBox(height: 6),
+
+              // 5. OFFLINE STORAGE
               Text(
                 'OFFLINE STORAGE',
                 style: TextStyle(
@@ -8260,321 +8444,362 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 12),
-
-              // 1. QUICK USER GUIDE (ENGLISH - TOP OF ABOUT)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? kNightCard : kWarmCream,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'How to Use HSK Study (Quick Guide)',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '• Offline Books & Audio: Select any HSK level (1–6) on the Home screen and download its Textbook PDF and Audio ZIP once to study anytime without internet.\n'
-                      '• Shadowing & Favorites: Inside Audio Lessons, tap ❤️ on any track to build a level-wise Favorites playlist, and adjust playback speed (0.75x–1.25x) or shadowing pause gaps.\n'
-                      '• Tap-to-Speak & Colors: Tap any Vocabulary card, Pinyin tile, or Dialogue line to hear clear Mandarin pronunciation. In HSK 1–3, Verbs are highlighted in Red, Nouns in Blue, and Pronouns in Green.\n'
-                      '• Home Screen Widget: Long-press your phone home screen, add the HSK Study widget, and choose your preferred HSK levels above.',
-                      style: TextStyle(
-                        fontSize: 13.2,
-                        height: 1.5,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // 2. GOOGLE TTS PRONUNCIATION REQUIREMENT NOTE (ENGLISH)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? kNightCard : const Color(0xFFFFF8EE),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: kImperialGold.withValues(alpha: 0.65),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.record_voice_over_rounded,
-                            color: kImperialRed, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Offline Google TTS Pronunciation Note',
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? const Color(0xFFEF5350)
-                                  : kImperialRed,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Vocabulary cards, Pinyin chart tiles, and dialogue pronunciation rely on your device’s built-in Google Text-to-Speech (TTS) engine. For offline Mandarin audio, please ensure "Speech Recognition & Synthesis from Google" is enabled in your Android Settings with the Chinese (China / zh-CN) voice pack downloaded.',
-                      style: TextStyle(
-                        fontSize: 13.2,
-                        height: 1.48,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // 3. DEVELOPER'S HUMBLE REQUEST & PRAYER NOTE (ENGLISH)
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF261717)
-                      : const Color(0xFFFFF2F2),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: kImperialRed.withValues(alpha: 0.45),
-                    width: 1.3,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.volunteer_activism_rounded,
-                            color: kImperialRed, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            "Developer's Note & Humble Request",
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? const Color(0xFFEF5350)
-                                  : kImperialRed,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Since I am not a native Chinese speaker, there may be unintentional mistakes in the Bengali pronunciations or meanings written alongside the Mandarin words. While Bengali transliterations are included to assist beginners, please rely on the built-in native audio and Google TTS voice for accurate pronunciation.\n\n'
-                      'Please forgive any unintentional errors, and kindly keep me (AHM) in your prayers so that Allah grants me the strength and wisdom to build even better tools for learners.',
-                      style: TextStyle(
-                        fontSize: 13.2,
-                        height: 1.5,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 4. ABOUT AHM & CREDITS
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? kNightCard : kWarmCream,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'About HSK Study',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'The first step to mastering Mandarin Chinese is tuning your ear to authentic native pronunciation, tones, and natural speech rhythm. HSK Study is designed as a clean, distraction-free companion for learners around the world—bringing structured HSK 1–6 textbook lessons, continuous chapter-by-chapter audio playback, and the ability to add your own personal grammar PDFs in one place.',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.45,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Curated & Initiated by: AHM',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: kImperialRed,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: () async {
-                          final uri =
-                              Uri.parse('https://www.facebook.com/ahm.79316');
-                          await launchUrl(uri,
-                              mode: LaunchMode.externalApplication);
-                        },
-                        icon: const Icon(Icons.facebook_rounded),
-                        label: const Text('Follow AHM on Facebook'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // 5. MENTORS & CHINESE HATEKHARI COMMUNITY
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? kNightCard : kWarmCream,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Mentors & Learning Community',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: SizedBox(
-                        height: 185,
-                        width: double.infinity,
-                        child: PageView.builder(
-                          controller: _photoController,
-                          itemCount: _groupPhotos.length,
-                          onPageChanged: (i) => setState(() => _photoIndex = i),
-                          itemBuilder: (_, i) {
-                            return Image.asset(
-                              _groupPhotos[i],
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: Colors.black12,
-                                alignment: Alignment.center,
-                                child: const Text('Chinese Hatekhari Class'),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        _groupPhotos.length,
-                        (i) => Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: _photoIndex == i ? 16 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: _photoIndex == i
-                                ? kImperialRed
-                                : Colors.grey.shade400,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Guided & Mentored by:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white60 : Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Mr. Jaman & Mr. Mahabub',
-                      style:
-                          TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      'Chinese Hatekhari',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Heartfelt gratitude to our respected teachers, Mr. Jaman and Mr. Mahabub, and the Chinese Hatekhari community, whose dedicated guidance, patience, and inspiration made our Mandarin learning journey possible.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.45,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: kImperialRed,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onPressed: () async {
-                          final uri = Uri.parse(
-                              'https://www.facebook.com/profile.php?id=61581738629512');
-                          await launchUrl(uri,
-                              mode: LaunchMode.externalApplication);
-                        },
-                        icon: const Icon(Icons.facebook_rounded),
-                        label: const Text('Visit Chinese Hatekhari on Facebook'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+// ============================================================================
+// 17B. SEPARATE ABOUT SCREEN (HOW TO USE, HUMBLE REQUEST & MENTORS)
+// ============================================================================
+
+class AboutScreen extends StatefulWidget {
+  final AppState appState;
+  const AboutScreen({super.key, required this.appState});
+
+  @override
+  State<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends State<AboutScreen> {
+  final PageController _photoController = PageController();
+  int _photoIndex = 0;
+
+  static const List<String> _groupPhotos = [
+    'assets/group1.jpg',
+    'assets/group2.jpg',
+    'assets/group3.jpg',
+  ];
+
+  @override
+  void dispose() {
+    _photoController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('About')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // 1. QUICK USER GUIDE (ENGLISH - TOP OF ABOUT)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : kWarmCream,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'How to Use HSK Study (Quick Guide)',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '• Offline Books & Audio: Select any HSK level (1–6) on the Home screen and download its Textbook PDF and Audio ZIP once to study anytime without internet.\n'
+                  '• Shadowing & Favorites: Inside Audio Lessons, tap ❤️ on any track to build a level-wise Favorites playlist, and adjust playback speed (0.75x–1.25x) or shadowing pause gaps.\n'
+                  '• Tap-to-Speak & Colors: Tap any Vocabulary card, Pinyin tile, or Dialogue line to hear clear Mandarin pronunciation. In HSK 1–3, Verbs are highlighted in Red, Nouns in Blue, and Pronouns in Green.\n'
+                  '• Home Screen Widget: Long-press your phone home screen, add the HSK Study widget, and choose your preferred HSK levels or work topics in Settings.',
+                  style: TextStyle(
+                    fontSize: 13.2,
+                    height: 1.5,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 2. GOOGLE TTS PRONUNCIATION REQUIREMENT NOTE (ENGLISH)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : const Color(0xFFFFF8EE),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: kImperialGold.withValues(alpha: 0.65),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.record_voice_over_rounded,
+                        color: kImperialRed, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Offline Google TTS Pronunciation Note',
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.bold,
+                          color: isDark
+                              ? const Color(0xFFEF5350)
+                              : kImperialRed,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Vocabulary cards, Pinyin chart tiles, and dialogue pronunciation rely on your device’s built-in Google Text-to-Speech (TTS) engine. For offline Mandarin audio, please ensure "Speech Recognition & Synthesis from Google" is enabled in your Android Settings with the Chinese (China / zh-CN) voice pack downloaded.',
+                  style: TextStyle(
+                    fontSize: 13.2,
+                    height: 1.48,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 3. DEVELOPER'S HUMBLE REQUEST & PRAYER NOTE (ENGLISH)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? const Color(0xFF261717)
+                  : const Color(0xFFFFF2F2),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: kImperialRed.withValues(alpha: 0.45),
+                width: 1.3,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.volunteer_activism_rounded,
+                        color: kImperialRed, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        "Developer's Note & Humble Request",
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.bold,
+                          color: isDark
+                              ? const Color(0xFFEF5350)
+                              : kImperialRed,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Since I am not a native Chinese speaker, there may be unintentional mistakes in the Bengali pronunciations or meanings written alongside the Mandarin words. While Bengali transliterations are included to assist beginners, please rely on the built-in native audio and Google TTS voice for accurate pronunciation.\n\n'
+                  'Please forgive any unintentional errors, and kindly keep me (AHM) in your prayers so that Allah grants me the strength and wisdom to build even better tools for learners.',
+                  style: TextStyle(
+                    fontSize: 13.2,
+                    height: 1.5,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 4. ABOUT AHM & CREDITS
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : kWarmCream,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'About HSK Study',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'The first step to mastering Mandarin Chinese is tuning your ear to authentic native pronunciation, tones, and natural speech rhythm. HSK Study is designed as a clean, distraction-free companion for learners around the world—bringing structured HSK 1–6 textbook lessons, continuous chapter-by-chapter audio playback, and the ability to add your own personal grammar PDFs in one place.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Curated & Initiated by: AHM',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kImperialRed,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () async {
+                      final uri =
+                          Uri.parse('https://www.facebook.com/ahm.79316');
+                      await launchUrl(uri,
+                          mode: LaunchMode.externalApplication);
+                    },
+                    icon: const Icon(Icons.facebook_rounded),
+                    label: const Text('Follow AHM on Facebook'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 5. MENTORS & CHINESE HATEKHARI COMMUNITY
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : kWarmCream,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Mentors & Learning Community',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    height: 185,
+                    width: double.infinity,
+                    child: PageView.builder(
+                      controller: _photoController,
+                      itemCount: _groupPhotos.length,
+                      onPageChanged: (i) => setState(() => _photoIndex = i),
+                      itemBuilder: (_, i) {
+                        return Image.asset(
+                          _groupPhotos[i],
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            color: Colors.black12,
+                            alignment: Alignment.center,
+                            child: const Text('Chinese Hatekhari Class'),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    _groupPhotos.length,
+                    (i) => Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      width: _photoIndex == i ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: _photoIndex == i
+                            ? kImperialRed
+                            : Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Guided & Mentored by:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.white60 : Colors.black54,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'Mr. Jaman & Mr. Mahabub',
+                  style:
+                      TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'Chinese Hatekhari',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Heartfelt gratitude to our respected teachers, Mr. Jaman and Mr. Mahabub, and the Chinese Hatekhari community, whose dedicated guidance, patience, and inspiration made our Mandarin learning journey possible.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kImperialRed,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onPressed: () async {
+                      final uri = Uri.parse(
+                          'https://www.facebook.com/profile.php?id=61581738629512');
+                      await launchUrl(uri,
+                          mode: LaunchMode.externalApplication);
+                    },
+                    icon: const Icon(Icons.facebook_rounded),
+                    label: const Text('Visit Chinese Hatekhari on Facebook'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
