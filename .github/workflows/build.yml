@@ -128,7 +128,7 @@ jobs:
                   android:layout_width="0dp"
                   android:layout_height="wrap_content"
                   android:layout_weight="1"
-                  :orientation="vertical">
+                  android:orientation="vertical">
 
                   <LinearLayout
                       android:layout_width="match_parent"
@@ -255,6 +255,8 @@ jobs:
                               ?: flutterPrefs.getString("flutter.widget_hanzi", "学习")
                               ?: "学习"
                           val speed = flutterPrefs.getFloat("flutter.tts_speed", 0.9f)
+                          val gender = flutterPrefs.getString("flutter.tts_voice_gender", "female") ?: "female"
+                          val pitch = if (gender == "male") 0.78f else 1.05f
 
                           try {
                               tts?.stop()
@@ -264,6 +266,7 @@ jobs:
                           tts = TextToSpeech(context.applicationContext) { status ->
                               if (status == TextToSpeech.SUCCESS) {
                                   tts?.language = Locale.SIMPLIFIED_CHINESE
+                                  tts?.setPitch(pitch)
                                   tts?.setSpeechRate((speed * 0.85f).coerceIn(0.4f, 1.3f))
                                   tts?.speak(hanzi, TextToSpeech.QUEUE_FLUSH, null, "hsk_widget_tts")
                               }
