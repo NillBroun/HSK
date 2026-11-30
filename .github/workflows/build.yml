@@ -254,7 +254,14 @@ jobs:
                           val hanzi = prefs.getString("widget_hanzi", null)
                               ?: flutterPrefs.getString("flutter.widget_hanzi", "学习")
                               ?: "学习"
-                          val speed = flutterPrefs.getFloat("flutter.tts_speed", 0.9f)
+                          val rawSpeed = flutterPrefs.all["flutter.tts_speed"]
+                          val speed = when (rawSpeed) {
+                              is Float -> rawSpeed
+                              is Double -> rawSpeed.toFloat()
+                              is Number -> rawSpeed.toFloat()
+                              is String -> rawSpeed.toFloatOrNull() ?: 0.9f
+                              else -> 0.9f
+                          }
                           val gender = flutterPrefs.getString("flutter.tts_voice_gender", "female") ?: "female"
                           val pitch = if (gender == "male") 0.78f else 1.05f
 
