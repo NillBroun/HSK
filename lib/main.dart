@@ -294,6 +294,8 @@ class WidgetTopicOption {
 }
 
 class HskHomeWidgetManager {
+  static const String favoritesTopicId = 'favorites';
+
   static const List<String> allLevelIds = [
     'hsk1',
     'hsk2',
@@ -384,11 +386,111 @@ class HskHomeWidgetManager {
     await refreshRandomWord(prefs: prefs);
   }
 
+  static List<DialogueLine> _collectAllDialogueLines() {
+    final repo = VocabRepository.instance;
+    final lines = <DialogueLine>[];
+    for (final ch in [
+      ...repo.hsk1DialogueChapters,
+      ...repo.hsk2DialogueChapters,
+      ...repo.hsk3DialogueChapters,
+    ]) {
+      for (final lesson in ch.lessons) {
+        lines.addAll(lesson.dialogues);
+      }
+    }
+    return lines;
+  }
+
+  static Map<String, String> _findRandomDialogueSentence(
+    String hanzi,
+    List<DialogueLine> allLines,
+    math.Random rnd,
+  ) {
+    final cleanWord = hanzi.trim();
+    if (cleanWord.isEmpty || allLines.isEmpty) {
+      return {'ex_hanzi': '', 'ex_pinyin': '', 'ex_meaning': ''};
+    }
+
+    final matches = allLines.where((l) {
+      final h = l.hanzi.trim();
+      return h.contains(cleanWord) &&
+          h.length > cleanWord.length &&
+          h.length <= 36;
+    }).toList();
+
+    if (matches.isEmpty) {
+      return {'ex_hanzi': '', 'ex_pinyin': '', 'ex_meaning': ''};
+    }
+
+    final chosen = matches[rnd.nextInt(matches.length)];
+    final meaning = chosen.bn.trim().isNotEmpty
+        ? chosen.bn.trim()
+        : chosen.en.trim();
+
+    return {
+      'ex_hanzi': chosen.hanzi.trim(),
+      'ex_pinyin': chosen.pinyin.trim(),
+      'ex_meaning': meaning,
+    };
+  }
+
   static Future<void> refreshRandomWord({SharedPreferences? prefs}) async {
     final p = prefs ?? await SharedPreferences.getInstance();
     final enabled = await getEnabledLevels(p);
     await VocabRepository.instance.ensureLoaded();
 
+    final allDialogueLines = _collectAllDialogueLines();
+    final rnd = math.Random();
+    final List pool = [];
+    final Set<String> addedHanzi = {};
+
+    // 1. If "My Favorites" is enabled, collect starred words from fav_words
+    if (enabled.contains(favoritesTopicId)) {
+      final favKeys = (p.getStringList('fav_words') ?? []).toSet();
+      if (favKeys.isNotEmpty) {
+        final favHanziTokens = <String>{};
+        for (final fk in favKeys) {
+          for (final part in fk.split(RegExp(r'[:|_|\-]+'))) {
+            final t = part.trim();
+            if (t.isNotEmpty) favHanziTokens.add(t);
+          }
+          favHanziTokens.add(fk.trim());
+        }
+
+        for (final g in VocabRepository.instance.allGroups) {
+          for (final w in g.words) {
+            final hanzi = w.hanzi.trim();
+            if (hanzi.isEmpty) continue;
+            final isFav = favKeys.contains(hanzi) ||
+                favKeys.contains('${g.id}:$hanzi') ||
+                favKeys.contains('${g.id}_$hanzi') ||
+                favHanziTokens.contains(hanzi);
+            if (!isFav) continue;
+
+            final uniqueId = 'FAV_$hanzi';
+            if (addedHanzi.contains(uniqueId)) continue;
+            addedHanzi.add(uniqueId);
+
+            final combinedMeaning = w.pron.trim().isNotEmpty
+                ? '${w.bn.trim()} (${w.pron.trim()})'
+                : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+            final ex =
+                _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+            pool.add({
+              'level': 'FAVORITE',
+              'hanzi': hanzi,
+              'pinyin': w.pinyin,
+              'meaning': combinedMeaning,
+              'ex_hanzi': ex['ex_hanzi']!,
+              'ex_pinyin': ex['ex_pinyin']!,
+              'ex_meaning': ex['ex_meaning']!,
+            });
+          }
+        }
+      }
+    }
+
+    // 2. Collect words from enabled Core HSK & Professional/Garments topics
     final fileMap = {
       'hsk1': ['assets/vocab/hsk1.json'],
       'hsk2': ['assets/vocab/hsk2.json'],
@@ -398,9 +500,9 @@ class HskHomeWidgetManager {
       'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
     };
 
-    final List pool = [];
-
     for (final key in enabled) {
+      if (key == favoritesTopicId) continue;
+
       if (key.startsWith('grp:')) {
         final grpId = key.substring(4);
         final grp = VocabRepository.instance.byId(grpId);
@@ -412,11 +514,16 @@ class HskHomeWidgetManager {
             final combinedMeaning = w.pron.trim().isNotEmpty
                 ? '${w.bn.trim()} (${w.pron.trim()})'
                 : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+            final ex =
+                _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
             pool.add({
               'level': badge,
               'hanzi': hanzi,
               'pinyin': w.pinyin,
               'meaning': combinedMeaning,
+              'ex_hanzi': ex['ex_hanzi']!,
+              'ex_pinyin': ex['ex_pinyin']!,
+              'ex_meaning': ex['ex_meaning']!,
             });
           }
         }
@@ -442,12 +549,17 @@ class HskHomeWidgetManager {
               final combinedMeaning = pron.isNotEmpty
                   ? '$bn ($pron)'
                   : (bn.isNotEmpty ? bn : en);
+              final ex =
+                  _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
 
               pool.add({
                 'level': key.toUpperCase().replaceFirst('HSK', 'HSK '),
                 'hanzi': hanzi,
                 'pinyin': (wm['pinyin'] ?? '').toString(),
                 'meaning': combinedMeaning,
+                'ex_hanzi': ex['ex_hanzi']!,
+                'ex_pinyin': ex['ex_pinyin']!,
+                'ex_meaning': ex['ex_meaning']!,
               });
             }
           }
@@ -460,16 +572,21 @@ class HskHomeWidgetManager {
       'hanzi': '学习',
       'pinyin': 'xuéxí',
       'meaning': 'পড়াশোনা করা / শেখা (শুয়ে-শি)',
+      'ex_hanzi': '我喜欢学习汉语。',
+      'ex_pinyin': 'Wǒ xǐhuān xuéxí Hànyǔ.',
+      'ex_meaning': 'আমি চাইনিজ ভাষা শিখতে পছন্দ করি।',
     };
 
     if (pool.isNotEmpty) {
-      final rnd = math.Random();
       final item = pool[rnd.nextInt(pool.length)] as Map;
       picked = {
-        'level': item['level']!,
-        'hanzi': item['hanzi']!,
-        'pinyin': item['pinyin']!,
-        'meaning': item['meaning']!,
+        'level': item['level'].toString(),
+        'hanzi': item['hanzi'].toString(),
+        'pinyin': item['pinyin'].toString(),
+        'meaning': item['meaning'].toString(),
+        'ex_hanzi': (item['ex_hanzi'] ?? '').toString(),
+        'ex_pinyin': (item['ex_pinyin'] ?? '').toString(),
+        'ex_meaning': (item['ex_meaning'] ?? '').toString(),
       };
     }
 
@@ -477,6 +594,9 @@ class HskHomeWidgetManager {
     await p.setString('widget_hanzi', picked['hanzi']!);
     await p.setString('widget_pinyin', picked['pinyin']!);
     await p.setString('widget_meaning', picked['meaning']!);
+    await p.setString('widget_ex_hanzi', picked['ex_hanzi']!);
+    await p.setString('widget_ex_pinyin', picked['ex_pinyin']!);
+    await p.setString('widget_ex_meaning', picked['ex_meaning']!);
     await p.setString('widget_word_pool_json', jsonEncode(pool));
 
     try {
@@ -484,6 +604,10 @@ class HskHomeWidgetManager {
       await HomeWidget.saveWidgetData('widget_hanzi', picked['hanzi']!);
       await HomeWidget.saveWidgetData('widget_pinyin', picked['pinyin']!);
       await HomeWidget.saveWidgetData('widget_meaning', picked['meaning']!);
+      await HomeWidget.saveWidgetData('widget_ex_hanzi', picked['ex_hanzi']!);
+      await HomeWidget.saveWidgetData('widget_ex_pinyin', picked['ex_pinyin']!);
+      await HomeWidget.saveWidgetData(
+          'widget_ex_meaning', picked['ex_meaning']!);
       await HomeWidget.updateWidget(
         name: 'HskWidgetProvider',
         androidName: 'HskWidgetProvider',
@@ -1924,9 +2048,7 @@ class AppState extends ChangeNotifier {
     lastLessonIndex = prefs.getInt('last_lesson_index') ?? 0;
 
     await VocabRepository.instance.ensureLoaded();
-    if (prefs.getString('widget_hanzi') == null) {
-      await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
-    }
+    await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
 
     _initialized = true;
     notifyListeners();
@@ -2043,6 +2165,9 @@ class AppState extends ChangeNotifier {
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('fav_words', favoriteWordKeys.toList());
+    if (widgetEnabledLevels.contains(HskHomeWidgetManager.favoritesTopicId)) {
+      await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
+    }
     notifyListeners();
   }
 
@@ -8257,7 +8382,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 3. ANDROID HOME SCREEN WIDGET (HSK 1–6 + GARMENTS/WORK SUB-CHIPS)
+              // 3. ANDROID HOME SCREEN WIDGET (FAVORITES + HSK 1–6 + GARMENTS/WORK SUB-CHIPS)
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
@@ -8269,8 +8394,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Select which HSK levels and specific work fields appear randomly on your home screen widget:',
+                'Select which HSK levels, starred favorites, or specific work fields appear randomly on your home screen widget:',
                 style: TextStyle(fontSize: 12.5, color: Colors.grey),
+              ),
+              const SizedBox(height: 10),
+              FilterChip(
+                avatar: Icon(
+                  Icons.star_rounded,
+                  size: 18,
+                  color: widget.appState.widgetEnabledLevels
+                          .contains(HskHomeWidgetManager.favoritesTopicId)
+                      ? Colors.white
+                      : const Color(0xFFD4AF37),
+                ),
+                label: Text(
+                  'My Favorites (${widget.appState.favoriteWordKeys.length} Starred Words)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: widget.appState.widgetEnabledLevels
+                            .contains(HskHomeWidgetManager.favoritesTopicId)
+                        ? Colors.white
+                        : null,
+                  ),
+                ),
+                selected: widget.appState.widgetEnabledLevels
+                    .contains(HskHomeWidgetManager.favoritesTopicId),
+                selectedColor: kImperialRed,
+                checkmarkColor: Colors.white,
+                onSelected: (val) => widget.appState.toggleWidgetLevel(
+                    HskHomeWidgetManager.favoritesTopicId, val),
               ),
               const SizedBox(height: 10),
               const Text(
