@@ -442,7 +442,16 @@ class HskHomeWidgetManager {
     final allDialogueLines = _collectAllDialogueLines();
     final rnd = math.Random();
     final List pool = [];
-    final Set<String> addedHanzi = {};
+    final Set<String> addedFavHanzi = {};
+
+    final fileMap = {
+      'hsk1': ['assets/vocab/hsk1.json'],
+      'hsk2': ['assets/vocab/hsk2.json'],
+      'hsk3': ['assets/vocab/hsk3.json'],
+      'hsk4': ['assets/vocab/hsk4_a.json', 'assets/vocab/hsk4_b.json'],
+      'hsk5': ['assets/vocab/hsk5_a.json', 'assets/vocab/hsk5_b.json'],
+      'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
+    };
 
     // 1. If "My Favorites" is enabled, collect starred words from fav_words
     if (enabled.contains(favoritesTopicId)) {
@@ -457,19 +466,25 @@ class HskHomeWidgetManager {
           favHanziTokens.add(fk.trim());
         }
 
-        for (final g in VocabRepository.instance.allGroups) {
+        bool matchesFav(String groupId, String hanzi) {
+          return favKeys.contains(hanzi) ||
+              favKeys.contains('$groupId:$hanzi') ||
+              favKeys.contains('${groupId}_$hanzi') ||
+              favKeys.contains('$groupId::$hanzi') ||
+              favHanziTokens.contains(hanzi);
+        }
+
+        // Check department & daily_nature groups in VocabRepository
+        final repoGroups = [
+          ...VocabRepository.instance.bySection('department'),
+          ...VocabRepository.instance.bySection('daily_nature'),
+        ];
+        for (final g in repoGroups) {
           for (final w in g.words) {
             final hanzi = w.hanzi.trim();
-            if (hanzi.isEmpty) continue;
-            final isFav = favKeys.contains(hanzi) ||
-                favKeys.contains('${g.id}:$hanzi') ||
-                favKeys.contains('${g.id}_$hanzi') ||
-                favHanziTokens.contains(hanzi);
-            if (!isFav) continue;
-
-            final uniqueId = 'FAV_$hanzi';
-            if (addedHanzi.contains(uniqueId)) continue;
-            addedHanzi.add(uniqueId);
+            if (hanzi.isEmpty || addedFavHanzi.contains(hanzi)) continue;
+            if (!matchesFav(g.id, hanzi)) continue;
+            addedFavHanzi.add(hanzi);
 
             final combinedMeaning = w.pron.trim().isNotEmpty
                 ? '${w.bn.trim()} (${w.pron.trim()})'
@@ -487,19 +502,52 @@ class HskHomeWidgetManager {
             });
           }
         }
+
+        // Check all HSK 1-6 JSON assets for starred words
+        for (final paths in fileMap.values) {
+          for (final assetPath in paths) {
+            try {
+              final raw = await rootBundle.loadString(assetPath);
+              final decoded = jsonDecode(raw) as Map<String, dynamic>;
+              final groups = (decoded['groups'] as List<dynamic>? ?? []);
+              for (final g in groups) {
+                final gm = g as Map<String, dynamic>;
+                final grpId = (gm['id'] ?? '').toString();
+                final words = (gm['words'] as List<dynamic>? ?? []);
+                for (final w in words) {
+                  final wm = w as Map<String, dynamic>;
+                  final hanzi = (wm['hanzi'] ?? '').toString().trim();
+                  if (hanzi.isEmpty || addedFavHanzi.contains(hanzi)) continue;
+                  if (!matchesFav(grpId, hanzi)) continue;
+                  addedFavHanzi.add(hanzi);
+
+                  final bn = (wm['bn'] ?? '').toString().trim();
+                  final pron = (wm['pron'] ?? '').toString().trim();
+                  final en = (wm['en'] ?? '').toString().trim();
+                  final combinedMeaning = pron.isNotEmpty
+                      ? '$bn ($pron)'
+                      : (bn.isNotEmpty ? bn : en);
+                  final ex =
+                      _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+
+                  pool.add({
+                    'level': 'FAVORITE',
+                    'hanzi': hanzi,
+                    'pinyin': (wm['pinyin'] ?? '').toString(),
+                    'meaning': combinedMeaning,
+                    'ex_hanzi': ex['ex_hanzi']!,
+                    'ex_pinyin': ex['ex_pinyin']!,
+                    'ex_meaning': ex['ex_meaning']!,
+                  });
+                }
+              }
+            } catch (_) {}
+          }
+        }
       }
     }
 
     // 2. Collect words from enabled Core HSK & Professional/Garments topics
-    final fileMap = {
-      'hsk1': ['assets/vocab/hsk1.json'],
-      'hsk2': ['assets/vocab/hsk2.json'],
-      'hsk3': ['assets/vocab/hsk3.json'],
-      'hsk4': ['assets/vocab/hsk4_a.json', 'assets/vocab/hsk4_b.json'],
-      'hsk5': ['assets/vocab/hsk5_a.json', 'assets/vocab/hsk5_b.json'],
-      'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
-    };
-
     for (final key in enabled) {
       if (key == favoritesTopicId) continue;
 
