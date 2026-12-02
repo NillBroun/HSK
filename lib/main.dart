@@ -16,6 +16,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 import 'package:url_launcher/url_launcher.dart';
 
 const String kGithubReleaseBaseUrl =
@@ -70,6 +71,877 @@ Future<void> main() async {
     );
   } catch (_) {}
   runApp(const HskApp());
+}
+
+// ============================================================================
+// 0. OFFLINE NATIVE SHERPA-ONNX + GOOGLE TTS SERVICE, POS COLOR & WIDGET MGR
+// ============================================================================
+
+class SherpaNativeTtsEngine {
+  static final SherpaNativeTtsEngine instance = SherpaNativeTtsEngine._();
+  SherpaNativeTtsEngine._();
+
+  // Official k2-fsa Multi-Speaker Chinese VITS Model (174 native Male & Female speakers)
+  static const String modelArchiveUrl =
+      'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-icefall-zh-aishell3.tar.bz2';
+  static const String modelFolderName = 'vits-icefall-zh-aishell3';
+
+  static const int femaleSpeakerId = 10; // Clear natural Mandarin female voice
+  static const int maleSpeakerId = 25;   // Clear natural Mandarin male voice
+
+  sherpa_onnx.OfflineTts? _offlineTts;
+  final AudioPlayer _wavPlayer = AudioPlayer();
+  bool _bindingsInitialized = false;
+  bool _engineReady = false;
+  String? _modelDirPath;
+
+  bool isDownloading = false;
+  double downloadProgress = 0.0;
+  String statusMessage = '';
+
+  bool get isEngineReady => _engineReady && _offlineTts != null;
+
+  Future<Directory> _getBaseModelDir() async {
+    final docDir = await getApplicationDocumentsDirectory();
+    return Directory('${docDir.path}/sherpa_tts/$modelFolderName');
+  }
+
+  Future<bool> isModelInstalled() async {
+    try {
+      final dir = await _getBaseModelDir();
+      if (!await dir.exists()) return false;
+      final modelFile = File('${dir.path}/model.onnx');
+      final tokensFile = File('${dir.path}/tokens.txt');
+      final lexiconFile = File('${dir.path}/lexicon.txt');
+      return await modelFile.exists() &&
+          await tokensFile.exists() &&
+          await lexiconFile.exists();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> ensureEngineInitialized() async {
+    if (_engineReady && _offlineTts != null) return true;
+    try {
+      if (!await isModelInstalled()) return false;
+      final dir = await _getBaseModelDir();
+      _modelDirPath = dir.path;
+
+      if (!_bindingsInitialized) {
+        sherpa_onnx.initBindings();
+        _bindingsInitialized = true;
+      }
+
+      // Collect optional rule FST files if extracted in the directory
+      final ruleFstsList = <String>[];
+      for (final fstName in ['phone.fst', 'date.fst', 'number.fst']) {
+        final f = File('${dir.path}/$fstName');
+        if (await f.exists()) {
+          ruleFstsList.add(f.path);
+        }
+      }
+
+      final vitsConfig = sherpa_onnx.OfflineTtsVitsModelConfig(
+        model: '${dir.path}/model.onnx',
+        lexicon: '${dir.path}/lexicon.txt',
+        tokens: '${dir.path}/tokens.txt',
+        noiseScale: 0.667,
+        noiseScaleW: 0.8,
+        lengthScale: 1.0,
+      );
+
+      final modelConfig = sherpa_onnx.OfflineTtsModelConfig(
+        vits: vitsConfig,
+        numThreads: 2,
+        debug: false,
+        provider: 'cpu',
+      );
+
+      final ttsConfig = sherpa_onnx.OfflineTtsConfig(
+        model: modelConfig,
+        ruleFsts: ruleFstsList.join(','),
+        maxNumSenetences: 1,
+      );
+
+      _offlineTts?.free();
+      _offlineTts = sherpa_onnx.OfflineTts(ttsConfig);
+      _engineReady = true;
+      return true;
+    } catch (_) {
+      _engineReady = false;
+      return false;
+    }
+  }
+
+  Future<void> downloadAndInstallModel({
+    required VoidCallback onProgress,
+  }) async {
+    if (isDownloading) return;
+    isDownloading = true;
+    downloadProgress = 0.0;
+    statusMessage = 'Connecting to Sherpa-ONNX server...';
+    onProgress();
+
+    final client = http.Client();
+    try {
+      final req = http.Request('GET', Uri.parse(modelArchiveUrl));
+      final resp = await client.send(req);
+      if (resp.statusCode != 200) {
+        throw Exception('Server returned HTTP ${resp.statusCode}');
+      }
+
+      final total = resp.contentLength ?? 0;
+      final compressedBytes = <int>[];
+      int received = 0;
+      int lastUiMs = 0;
+
+      await for (final chunk in resp.stream) {
+        compressedBytes.addAll(chunk);
+        received += chunk.length;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        if (now - lastUiMs > 180) {
+          lastUiMs = now;
+          downloadProgress = total > 0 ? (received / total) * 0.85 : 0.3;
+          final mb = (received / (1024 * 1024)).toStringAsFixed(1);
+          final totalMb = total > 0
+              ? ' / ${(total / (1024 * 1024)).toStringAsFixed(1)} MB'
+              : ' MB';
+          statusMessage = 'Downloading native Chinese voice ($mb$totalMb)...';
+          onProgress();
+        }
+      }
+
+      downloadProgress = 0.88;
+      statusMessage = 'Decompressing BZip2 voice archive...';
+      onProgress();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final tarBytes = BZip2Decoder().decodeBytes(compressedBytes);
+
+      downloadProgress = 0.94;
+      statusMessage = 'Extracting neural voice model files...';
+      onProgress();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final archive = TarDecoder().decodeBytes(tarBytes);
+      final targetDir = await _getBaseModelDir();
+      if (await targetDir.exists()) {
+        await targetDir.delete(recursive: true);
+      }
+      await targetDir.create(recursive: true);
+
+      for (final file in archive) {
+        if (!file.isFile) continue;
+        final baseName = file.name.split('/').last;
+        if (baseName.isEmpty || baseName.startsWith('.')) continue;
+        final outFile = File('${targetDir.path}/$baseName');
+        await outFile.writeAsBytes(file.content as List<int>);
+      }
+
+      downloadProgress = 0.98;
+      statusMessage = 'Initializing Male & Female Mandarin voices...';
+      onProgress();
+
+      final ok = await ensureEngineInitialized();
+      if (!ok) {
+        throw Exception('Model extracted, but engine failed to initialize.');
+      }
+
+      isDownloading = false;
+      downloadProgress = 1.0;
+      statusMessage = 'Native Mandarin voice ready!';
+      onProgress();
+    } catch (e) {
+      isDownloading = false;
+      downloadProgress = 0.0;
+      statusMessage = 'Download failed: $e';
+      onProgress();
+      rethrow;
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<void> deleteModel() async {
+    try {
+      await _wavPlayer.stop();
+      _offlineTts?.free();
+      _offlineTts = null;
+      _engineReady = false;
+      final dir = await _getBaseModelDir();
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    } catch (_) {}
+  }
+
+  Future<bool> speak({
+    required String text,
+    required bool isMale,
+    required double speed,
+  }) async {
+    try {
+      if (!await ensureEngineInitialized() || _offlineTts == null) {
+        return false;
+      }
+
+      final sid = isMale ? maleSpeakerId : femaleSpeakerId;
+      final clampedSpeed = speed.clamp(0.6, 1.3);
+
+      final generated = _offlineTts!.generate(
+        text: text,
+        sid: sid,
+        speed: clampedSpeed,
+      );
+
+      if (generated.samples.isEmpty || generated.sampleRate <= 0) {
+        return false;
+      }
+
+      final tempDir = await getTemporaryDirectory();
+      final wavPath = '${tempDir.path}/sherpa_tts_out.wav';
+      sherpa_onnx.writeWave(
+        filename: wavPath,
+        samples: generated.samples,
+        sampleRate: generated.sampleRate,
+      );
+
+      await _wavPlayer.stop();
+      await _wavPlayer.setFilePath(wavPath);
+      await _wavPlayer.play();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> stop() async {
+    try {
+      await _wavPlayer.stop();
+    } catch (_) {}
+  }
+}
+
+class TtsService {
+  static final TtsService instance = TtsService._();
+  TtsService._();
+
+  final FlutterTts _tts = FlutterTts();
+  bool _initialized = false;
+  double speed = 0.9; // Range: 0.6x to 1.2x
+  String voiceGender = 'female'; // 'female' or 'male'
+  bool useNativeSherpa = true;
+
+  Future<void> init(
+    double initialSpeed, {
+    String? gender,
+    bool? preferNativeSherpa,
+  }) async {
+    speed = initialSpeed.clamp(0.6, 1.2);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      voiceGender = gender ?? (prefs.getString('tts_voice_gender') ?? 'female');
+      useNativeSherpa = preferNativeSherpa ??
+          (prefs.getBool('use_native_sherpa_tts') ?? true);
+    } catch (_) {
+      if (gender != null) voiceGender = gender;
+      if (preferNativeSherpa != null) useNativeSherpa = preferNativeSherpa;
+    }
+
+    // Pre-warm Sherpa-ONNX engine in background if model is already installed
+    if (useNativeSherpa) {
+      unawaited(SherpaNativeTtsEngine.instance.ensureEngineInitialized());
+    }
+
+    try {
+      await _tts.setLanguage('zh-CN');
+      await _tts.setVolume(1.0);
+      await _applyVoiceAndPitch();
+      await _applyRate();
+      _initialized = true;
+    } catch (_) {}
+  }
+
+  Future<void> setUseNativeSherpa(bool enabled) async {
+    useNativeSherpa = enabled;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('use_native_sherpa_tts', enabled);
+    } catch (_) {}
+    if (enabled) {
+      await SherpaNativeTtsEngine.instance.ensureEngineInitialized();
+    }
+  }
+
+  Future<void> _applyVoiceAndPitch() async {
+    try {
+      final isMale = voiceGender == 'male';
+      await _tts.setPitch(isMale ? 0.78 : 1.05);
+      final voices = await _tts.getVoices;
+      if (voices is List) {
+        final zhVoices = voices.where((v) {
+          final locale = (v['locale'] ?? '').toString().toLowerCase();
+          return locale.contains('zh') || locale.contains('cmn');
+        }).toList();
+
+        if (zhVoices.isNotEmpty) {
+          dynamic chosen;
+          for (final v in zhVoices) {
+            final name = (v['name'] ?? '').toString().toLowerCase();
+            if (isMale &&
+                (name.contains('male') ||
+                    name.contains('xdd') ||
+                    name.contains('ydf'))) {
+              chosen = v;
+              break;
+            }
+            if (!isMale &&
+                (name.contains('female') ||
+                    name.contains('xdf') ||
+                    name.contains('ydd'))) {
+              chosen = v;
+              break;
+            }
+          }
+          chosen ??=
+              isMale && zhVoices.length > 1 ? zhVoices.last : zhVoices.first;
+          await _tts.setVoice({
+            'name': chosen['name'].toString(),
+            'locale': chosen['locale'].toString(),
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _applyRate() async {
+    try {
+      final mappedRate = (speed * 0.52).clamp(0.25, 0.85);
+      await _tts.setSpeechRate(mappedRate);
+    } catch (_) {}
+  }
+
+  Future<void> setSpeed(double newSpeed) async {
+    speed = newSpeed.clamp(0.6, 1.2);
+    await _applyRate();
+  }
+
+  Future<void> setVoiceGender(String gender) async {
+    voiceGender = gender == 'male' ? 'male' : 'female';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('tts_voice_gender', voiceGender);
+    } catch (_) {}
+    await _applyVoiceAndPitch();
+  }
+
+  Future<void> speak(String text) async {
+    final clean = text.trim();
+    if (clean.isEmpty) return;
+    if (!_initialized) {
+      await init(speed);
+    }
+
+    await _tts.stop();
+    await SherpaNativeTtsEngine.instance.stop();
+
+    // 1. Try Native Sherpa-ONNX Offline Voice first if enabled & downloaded
+    if (useNativeSherpa) {
+      final playedNative = await SherpaNativeTtsEngine.instance.speak(
+        text: clean,
+        isMale: voiceGender == 'male',
+        speed: speed,
+      );
+      if (playedNative) return;
+    }
+
+    // 2. Smart fallback to Google / System TTS
+    try {
+      await _tts.setLanguage('zh-CN');
+      await _applyVoiceAndPitch();
+      await _applyRate();
+      await _tts.speak(clean);
+    } catch (_) {}
+  }
+}
+
+enum ChinesePosType { verb, noun, pronoun, other }
+
+class PosColorHelper {
+  static const Set<String> _pronouns = {
+    '我', '你', '您', '他', '她', '它', '我们', '你们', '他们', '她们', '它们',
+    '这', '这儿', '这里', '那', '那儿', '那里', '哪', '哪儿', '哪里', '谁',
+    '什么', '多少', '几', '怎么', '怎么样', '大家', '自己', '别人', '每',
+  };
+
+  static const Set<String> _commonVerbs = {
+    '是', '有', '在', '去', '来', '回', '到', '看', '听', '说', '读', '写',
+    '吃', '喝', '买', '卖', '开', '关', '坐', '住', '叫', '做', '工作', '学习',
+    '学', '教', '问', '回答', '告诉', '给', '找', '用', '想', '要', '会', '能',
+    '可以', '喜欢', '爱', '认识', '知道', '觉得', '希望', '帮助', '准备', '开始',
+    '结束', '完成', '忘记', '记得', '懂', '明白', '介绍', '欢迎', '谢谢', '对不起',
+    '请', '让', '把', '被', '穿', '洗', '睡觉', '起床', '休息', '运动', '跑步',
+    '游泳', '踢足球', '打篮球', '跳舞', '唱歌', '旅游', '玩', '笑', '哭', '生气',
+    '担心', '害怕', '相信', '同意', '决定', '选择', '解决', '参加', '影响', '提高',
+    '发现', '发生', '变化', '发展', '出现', '离开', '进入', '经过', '通过', '遇到',
+    '送', '接', '拿', '带', '放', '搬', '换', '借', '还', '花', '检查', '复习',
+    '预习', '练习', '考试', '上班', '下班', '上课', '下课', '出差', '结婚', '离婚',
+  };
+
+  static ChinesePosType detectPos({
+    required String hanzi,
+    String posField = '',
+    String en = '',
+    String tag = '',
+  }) {
+    final p = posField.toLowerCase().trim();
+    final t = tag.toLowerCase().trim();
+    final e = en.toLowerCase().trim();
+
+    if (p.contains('pron') || t.contains('pron')) {
+      return ChinesePosType.pronoun;
+    }
+    if (p == 'v' ||
+        p.startsWith('v.') ||
+        p.contains('verb') ||
+        t.contains('verb')) {
+      return ChinesePosType.verb;
+    }
+    if (p == 'n' ||
+        p.startsWith('n.') ||
+        p.contains('noun') ||
+        t.contains('noun')) {
+      return ChinesePosType.noun;
+    }
+
+    if (_pronouns.contains(hanzi.trim())) {
+      return ChinesePosType.pronoun;
+    }
+    if (_commonVerbs.contains(hanzi.trim()) || e.startsWith('to ')) {
+      return ChinesePosType.verb;
+    }
+    if (hanzi.trim().length >= 2 &&
+        !e.startsWith('very') &&
+        !e.endsWith('ly')) {
+      return ChinesePosType.noun;
+    }
+    return ChinesePosType.other;
+  }
+
+  static Color getHanziColor(
+    ChinesePosType type, {
+    required bool isDark,
+    bool enableHighlight = true,
+  }) {
+    if (!enableHighlight) {
+      return isDark ? Colors.white : Colors.black87;
+    }
+    switch (type) {
+      case ChinesePosType.verb:
+        return isDark ? const Color(0xFFFF5252) : kImperialRed;
+      case ChinesePosType.pronoun:
+        return isDark ? const Color(0xFF69F0AE) : const Color(0xFF2E7D32);
+      case ChinesePosType.noun:
+        return isDark ? const Color(0xFF64B5F6) : const Color(0xFF1565C0);
+      case ChinesePosType.other:
+        return isDark ? Colors.white : Colors.black87;
+    }
+  }
+
+  static String getPosBadgeLabel(ChinesePosType type) {
+    switch (type) {
+      case ChinesePosType.verb:
+        return 'Verb';
+      case ChinesePosType.pronoun:
+        return 'Pronoun';
+      case ChinesePosType.noun:
+        return 'Noun';
+      case ChinesePosType.other:
+        return '';
+    }
+  }
+}
+
+class WidgetTopicOption {
+  final String id;
+  final String chipLabel;
+  final String badgeLabel;
+  final bool isCoreHsk;
+
+  const WidgetTopicOption({
+    required this.id,
+    required this.chipLabel,
+    required this.badgeLabel,
+    required this.isCoreHsk,
+  });
+}
+
+class HskHomeWidgetManager {
+  static const String favoritesTopicId = 'favorites';
+
+  static const List<String> allLevelIds = [
+    'hsk1',
+    'hsk2',
+    'hsk3',
+    'hsk4',
+    'hsk5',
+    'hsk6',
+  ];
+
+  static const List<WidgetTopicOption> coreHskOptions = [
+    WidgetTopicOption(
+        id: 'hsk1', chipLabel: 'HSK 1', badgeLabel: 'HSK 1', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk2', chipLabel: 'HSK 2', badgeLabel: 'HSK 2', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk3', chipLabel: 'HSK 3', badgeLabel: 'HSK 3', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk4', chipLabel: 'HSK 4', badgeLabel: 'HSK 4', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk5', chipLabel: 'HSK 5', badgeLabel: 'HSK 5', isCoreHsk: true),
+    WidgetTopicOption(
+        id: 'hsk6', chipLabel: 'HSK 6', badgeLabel: 'HSK 6', isCoreHsk: true),
+  ];
+
+  static String _buildShortBadge(String groupId, String title) {
+    final lower = '${groupId}_$title'.toLowerCase();
+    if (lower.contains('garment') ||
+        lower.contains('textile') ||
+        lower.contains('fabric') ||
+        lower.contains('sewing') ||
+        lower.contains('qc')) {
+      return 'GARMENTS';
+    }
+    if (lower.contains('office') || lower.contains('business')) {
+      return 'OFFICE';
+    }
+    if (lower.contains('factory') || lower.contains('machine')) {
+      return 'FACTORY';
+    }
+    if (lower.contains('travel') || lower.contains('transport')) {
+      return 'TRAVEL';
+    }
+    if (lower.contains('medical') || lower.contains('hospital')) {
+      return 'MEDICAL';
+    }
+    if (lower.contains('food') || lower.contains('restaurant')) {
+      return 'FOOD';
+    }
+    if (lower.contains('nature') || lower.contains('daily')) {
+      return 'DAILY';
+    }
+    final clean = title.replaceAll(RegExp(r'[^A-Za-z0-9 ]'), '').trim();
+    if (clean.isEmpty) return 'WORK';
+    final firstWord = clean.split(RegExp(r'\s+')).first.toUpperCase();
+    return firstWord.length > 9 ? firstWord.substring(0, 9) : firstWord;
+  }
+
+  static List<WidgetTopicOption> getProfessionalTopicOptions() {
+    final repo = VocabRepository.instance;
+    final extraGroups = [
+      ...repo.bySection('department'),
+      ...repo.bySection('daily_nature'),
+    ];
+    return extraGroups
+        .map((g) => WidgetTopicOption(
+              id: 'grp:${g.id}',
+              chipLabel: g.title,
+              badgeLabel: _buildShortBadge(g.id, g.title),
+              isCoreHsk: false,
+            ))
+        .toList();
+  }
+
+  static Future<Set<String>> getEnabledLevels(
+      [SharedPreferences? existingPrefs]) async {
+    final prefs = existingPrefs ?? await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('widget_enabled_levels');
+    if (saved == null || saved.isEmpty) {
+      return {'hsk1', 'hsk2'};
+    }
+    return saved.toSet();
+  }
+
+  static Future<void> setEnabledLevels(Set<String> levels) async {
+    final prefs = await SharedPreferences.getInstance();
+    final safe = levels.isEmpty ? {'hsk1'} : levels;
+    await prefs.setStringList('widget_enabled_levels', safe.toList());
+    await refreshRandomWord(prefs: prefs);
+  }
+
+  static List<DialogueLine> _collectAllDialogueLines() {
+    final repo = VocabRepository.instance;
+    final lines = <DialogueLine>[];
+    for (final ch in [
+      ...repo.hsk1DialogueChapters,
+      ...repo.hsk2DialogueChapters,
+      ...repo.hsk3DialogueChapters,
+    ]) {
+      for (final lesson in ch.lessons) {
+        lines.addAll(lesson.dialogues);
+      }
+    }
+    return lines;
+  }
+
+  static Map<String, String> _findRandomDialogueSentence(
+    String hanzi,
+    List<DialogueLine> allLines,
+    math.Random rnd,
+  ) {
+    final cleanWord = hanzi.trim();
+    if (cleanWord.isEmpty || allLines.isEmpty) {
+      return {'ex_hanzi': '', 'ex_pinyin': '', 'ex_meaning': ''};
+    }
+
+    final matches = allLines.where((l) {
+      final h = l.hanzi.trim();
+      return h.contains(cleanWord) &&
+          h.length > cleanWord.length &&
+          h.length <= 36;
+    }).toList();
+
+    if (matches.isEmpty) {
+      return {'ex_hanzi': '', 'ex_pinyin': '', 'ex_meaning': ''};
+    }
+
+    final chosen = matches[rnd.nextInt(matches.length)];
+    final meaning = chosen.bn.trim().isNotEmpty
+        ? chosen.bn.trim()
+        : chosen.en.trim();
+
+    return {
+      'ex_hanzi': chosen.hanzi.trim(),
+      'ex_pinyin': chosen.pinyin.trim(),
+      'ex_meaning': meaning,
+    };
+  }
+
+  static Future<void> refreshRandomWord({SharedPreferences? prefs}) async {
+    final p = prefs ?? await SharedPreferences.getInstance();
+    final enabled = await getEnabledLevels(p);
+    await VocabRepository.instance.ensureLoaded();
+
+    final allDialogueLines = _collectAllDialogueLines();
+    final rnd = math.Random();
+    final List pool = [];
+    final Set<String> addedFavHanzi = {};
+
+    final fileMap = {
+      'hsk1': ['assets/vocab/hsk1.json'],
+      'hsk2': ['assets/vocab/hsk2.json'],
+      'hsk3': ['assets/vocab/hsk3.json'],
+      'hsk4': ['assets/vocab/hsk4_a.json', 'assets/vocab/hsk4_b.json'],
+      'hsk5': ['assets/vocab/hsk5_a.json', 'assets/vocab/hsk5_b.json'],
+      'hsk6': ['assets/vocab/hsk6_a.json', 'assets/vocab/hsk6_b.json'],
+    };
+
+    if (enabled.contains(favoritesTopicId)) {
+      final favKeys = (p.getStringList('fav_words') ?? []).toSet();
+      if (favKeys.isNotEmpty) {
+        final favHanziTokens = <String>{};
+        for (final fk in favKeys) {
+          for (final part in fk.split(RegExp(r'[:|_|\-]+'))) {
+            final t = part.trim();
+            if (t.isNotEmpty) favHanziTokens.add(t);
+          }
+          favHanziTokens.add(fk.trim());
+        }
+
+        bool matchesFav(String groupId, String hanzi) {
+          return favKeys.contains(hanzi) ||
+              favKeys.contains('$groupId:$hanzi') ||
+              favKeys.contains('${groupId}_$hanzi') ||
+              favKeys.contains('$groupId::$hanzi') ||
+              favHanziTokens.contains(hanzi);
+        }
+
+        final repoGroups = [
+          ...VocabRepository.instance.bySection('department'),
+          ...VocabRepository.instance.bySection('daily_nature'),
+        ];
+        for (final g in repoGroups) {
+          for (final w in g.words) {
+            final hanzi = w.hanzi.trim();
+            if (hanzi.isEmpty || addedFavHanzi.contains(hanzi)) continue;
+            if (!matchesFav(g.id, hanzi)) continue;
+            addedFavHanzi.add(hanzi);
+
+            final combinedMeaning = w.pron.trim().isNotEmpty
+                ? '${w.bn.trim()} (${w.pron.trim()})'
+                : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+            final ex =
+                _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+            pool.add({
+              'level': 'FAVORITE',
+              'hanzi': hanzi,
+              'pinyin': w.pinyin,
+              'meaning': combinedMeaning,
+              'ex_hanzi': ex['ex_hanzi']!,
+              'ex_pinyin': ex['ex_pinyin']!,
+              'ex_meaning': ex['ex_meaning']!,
+            });
+          }
+        }
+
+        for (final paths in fileMap.values) {
+          for (final assetPath in paths) {
+            try {
+              final raw = await rootBundle.loadString(assetPath);
+              final decoded = jsonDecode(raw) as Map<String, dynamic>;
+              final groups = (decoded['groups'] as List<dynamic>? ?? []);
+              for (final g in groups) {
+                final gm = g as Map<String, dynamic>;
+                final grpId = (gm['id'] ?? '').toString();
+                final words = (gm['words'] as List<dynamic>? ?? []);
+                for (final w in words) {
+                  final wm = w as Map<String, dynamic>;
+                  final hanzi = (wm['hanzi'] ?? '').toString().trim();
+                  if (hanzi.isEmpty || addedFavHanzi.contains(hanzi)) continue;
+                  if (!matchesFav(grpId, hanzi)) continue;
+                  addedFavHanzi.add(hanzi);
+
+                  final bn = (wm['bn'] ?? '').toString().trim();
+                  final pron = (wm['pron'] ?? '').toString().trim();
+                  final en = (wm['en'] ?? '').toString().trim();
+                  final combinedMeaning = pron.isNotEmpty
+                      ? '$bn ($pron)'
+                      : (bn.isNotEmpty ? bn : en);
+                  final ex =
+                      _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+
+                  pool.add({
+                    'level': 'FAVORITE',
+                    'hanzi': hanzi,
+                    'pinyin': (wm['pinyin'] ?? '').toString(),
+                    'meaning': combinedMeaning,
+                    'ex_hanzi': ex['ex_hanzi']!,
+                    'ex_pinyin': ex['ex_pinyin']!,
+                    'ex_meaning': ex['ex_meaning']!,
+                  });
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      }
+    }
+
+    for (final key in enabled) {
+      if (key == favoritesTopicId) continue;
+
+      if (key.startsWith('grp:')) {
+        final grpId = key.substring(4);
+        final grp = VocabRepository.instance.byId(grpId);
+        if (grp != null) {
+          final badge = _buildShortBadge(grp.id, grp.title);
+          for (final w in grp.words) {
+            final hanzi = w.hanzi.trim();
+            if (hanzi.isEmpty) continue;
+            final combinedMeaning = w.pron.trim().isNotEmpty
+                ? '${w.bn.trim()} (${w.pron.trim()})'
+                : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+            final ex =
+                _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+            pool.add({
+              'level': badge,
+              'hanzi': hanzi,
+              'pinyin': w.pinyin,
+              'meaning': combinedMeaning,
+              'ex_hanzi': ex['ex_hanzi']!,
+              'ex_pinyin': ex['ex_pinyin']!,
+              'ex_meaning': ex['ex_meaning']!,
+            });
+          }
+        }
+        continue;
+      }
+
+      final paths = fileMap[key] ?? [];
+      for (final assetPath in paths) {
+        try {
+          final raw = await rootBundle.loadString(assetPath);
+          final decoded = jsonDecode(raw) as Map<String, dynamic>;
+          final groups = (decoded['groups'] as List<dynamic>? ?? []);
+          for (final g in groups) {
+            final words =
+                ((g as Map<String, dynamic>)['words'] as List<dynamic>? ?? []);
+            for (final w in words) {
+              final wm = w as Map<String, dynamic>;
+              final hanzi = (wm['hanzi'] ?? '').toString().trim();
+              if (hanzi.isEmpty) continue;
+              final bn = (wm['bn'] ?? '').toString().trim();
+              final pron = (wm['pron'] ?? '').toString().trim();
+              final en = (wm['en'] ?? '').toString().trim();
+              final combinedMeaning = pron.isNotEmpty
+                  ? '$bn ($pron)'
+                  : (bn.isNotEmpty ? bn : en);
+              final ex =
+                  _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+
+              pool.add({
+                'level': key.toUpperCase().replaceFirst('HSK', 'HSK '),
+                'hanzi': hanzi,
+                'pinyin': (wm['pinyin'] ?? '').toString(),
+                'meaning': combinedMeaning,
+                'ex_hanzi': ex['ex_hanzi']!,
+                'ex_pinyin': ex['ex_pinyin']!,
+                'ex_meaning': ex['ex_meaning']!,
+              });
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    Map<String, String> picked = {
+      'level': 'HSK 1',
+      'hanzi': '学习',
+      'pinyin': 'xuéxí',
+      'meaning': 'পড়াশোনা করা / শেখা (শুয়ে-শি)',
+      'ex_hanzi': '我喜欢学习汉语。',
+      'ex_pinyin': 'Wǒ xǐhuān xuéxí Hànyǔ.',
+      'ex_meaning': 'আমি চাইনিজ ভাষা শিখতে পছন্দ করি।',
+    };
+
+    if (pool.isNotEmpty) {
+      final item = pool[rnd.nextInt(pool.length)] as Map;
+      picked = {
+        'level': item['level'].toString(),
+        'hanzi': item['hanzi'].toString(),
+        'pinyin': item['pinyin'].toString(),
+        'meaning': item['meaning'].toString(),
+        'ex_hanzi': (item['ex_hanzi'] ?? '').toString(),
+        'ex_pinyin': (item['ex_pinyin'] ?? '').toString(),
+        'ex_meaning': (item['ex_meaning'] ?? '').toString(),
+      };
+    }
+
+    await p.setString('widget_level', picked['level']!);
+    await p.setString('widget_hanzi', picked['hanzi']!);
+    await p.setString('widget_pinyin', picked['pinyin']!);
+    await p.setString('widget_meaning', picked['meaning']!);
+    await p.setString('widget_ex_hanzi', picked['ex_hanzi']!);
+    await p.setString('widget_ex_pinyin', picked['ex_pinyin']!);
+    await p.setString('widget_ex_meaning', picked['ex_meaning']!);
+    await p.setString('widget_word_pool_json', jsonEncode(pool));
+
+    try {
+      await HomeWidget.saveWidgetData('widget_level', picked['level']!);
+      await HomeWidget.saveWidgetData('widget_hanzi', picked['hanzi']!);
+      await HomeWidget.saveWidgetData('widget_pinyin', picked['pinyin']!);
+      await HomeWidget.saveWidgetData('widget_meaning', picked['meaning']!);
+      await HomeWidget.saveWidgetData('widget_ex_hanzi', picked['ex_hanzi']!);
+      await HomeWidget.saveWidgetData('widget_ex_pinyin', picked['ex_pinyin']!);
+      await HomeWidget.saveWidgetData(
+          'widget_ex_meaning', picked['ex_meaning']!);
+      await HomeWidget.updateWidget(
+        name: 'HskWidgetProvider',
+        androidName: 'HskWidgetProvider',
+      );
+    } catch (_) {}
+  }
 }
 
 // ============================================================================
