@@ -9142,6 +9142,81 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  bool _nativeModelInstalled = false;
+  bool _checkingModel = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshNativeModelStatus();
+  }
+
+  Future<void> _refreshNativeModelStatus() async {
+    final installed = await SherpaNativeTtsEngine.instance.isModelInstalled();
+    if (mounted) {
+      setState(() {
+        _nativeModelInstalled = installed;
+        _checkingModel = false;
+      });
+    }
+  }
+
+  Future<void> _startNativeVoiceDownload() async {
+    try {
+      await SherpaNativeTtsEngine.instance.downloadAndInstallModel(
+        onProgress: () {
+          if (mounted) setState(() {});
+        },
+      );
+      await _refreshNativeModelStatus();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Native Chinese Male & Female offline voices installed!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Voice download error: $e'),
+            backgroundColor: kImperialRed,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteNativeVoice() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Remove Native Offline Voice?'),
+        content: const Text(
+          'This will delete the downloaded Sherpa-ONNX Mandarin voice model (~35 MB) and switch back to Google TTS.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: kImperialRed),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      await SherpaNativeTtsEngine.instance.deleteModel();
+      await _refreshNativeModelStatus();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
@@ -9151,6 +9226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       color: isDark ? Colors.white : const Color(0xFF1F1F1F),
     );
     final profTopics = HskHomeWidgetManager.getProfessionalTopicOptions();
+    final sherpa = SherpaNativeTtsEngine.instance;
 
     return AnimatedBuilder(
       animation: widget.appState,
@@ -9183,9 +9259,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 2. OFFLINE GOOGLE TTS PRONUNCIATION
+              // 2. OFFLINE MANDARIN PRONUNCIATION (SHERPA-ONNX + GOOGLE TTS)
               Text(
-                'OFFLINE GOOGLE TTS PRONUNCIATION',
+                'OFFLINE MANDARIN PRONUNCIATION (TTS)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
@@ -9193,7 +9269,152 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   color: isDark ? const Color(0xFFEF5350) : kImperialRed,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
+
+              // Native Sherpa-ONNX Voice Pack Card
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isDark ? kNightCard : kWarmCream,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: _nativeModelInstalled
+                        ? Colors.green.withValues(alpha: 0.55)
+                        : kImperialGold.withValues(alpha: 0.65),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          _nativeModelInstalled
+                              ? Icons.verified_rounded
+                              : Icons.record_voice_over_rounded,
+                          color: _nativeModelInstalled
+                              ? Colors.green
+                              : kImperialRed,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Native Chinese Voice Pack (Sherpa-ONNX)',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                        ),
+                        if (_nativeModelInstalled)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Installed',
+                              style: TextStyle(
+                                color: Colors.green,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _nativeModelInstalled
+                          ? 'Natural offline Mandarin Male & Female neural voices are active. Automatic fallback to Google TTS if disabled.'
+                          : 'Download once (~35 MB) for crystal-clear offline native Chinese Male & Female voices without needing Google TTS packs.',
+                      style: TextStyle(
+                        fontSize: 12.2,
+                        height: 1.4,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    if (sherpa.isDownloading) ...[
+                      LinearProgressIndicator(
+                        value: sherpa.downloadProgress > 0
+                            ? sherpa.downloadProgress
+                            : null,
+                        color: kImperialRed,
+                        backgroundColor: kImperialRed.withValues(alpha: 0.15),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        sherpa.statusMessage,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: kImperialRed,
+                        ),
+                      ),
+                    ] else if (_checkingModel) ...[
+                      const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ] else if (!_nativeModelInstalled) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kImperialRed,
+                            foregroundColor: Colors.white,
+                          ),
+                          onPressed: _startNativeVoiceDownload,
+                          icon: const Icon(Icons.download_rounded, size: 19),
+                          label: const Text(
+                            'Download Native Male & Female Voice (~35 MB)',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              title: const Text(
+                                'Use Native Sherpa Voice',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              value: TtsService.instance.useNativeSherpa,
+                              activeColor: kImperialRed,
+                              onChanged: (v) async {
+                                await TtsService.instance
+                                    .setUseNativeSherpa(v);
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete Native Voice Pack',
+                            onPressed: _confirmDeleteNativeVoice,
+                            icon: const Icon(Icons.delete_outline_rounded,
+                                color: kImperialRed),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -9302,7 +9523,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 3. ANDROID HOME SCREEN WIDGET (FAVORITES + HSK 1–6 + GARMENTS/WORK SUB-CHIPS)
+              // 3. ANDROID HOME SCREEN WIDGET
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
