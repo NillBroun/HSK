@@ -168,7 +168,7 @@ jobs:
               android:background="@drawable/widget_bg"
               android:orientation="vertical"
               android:paddingLeft="11dp"
-              android:paddingRight="9dp"
+              android:paddingRight="10dp"
               android:paddingTop="4dp"
               android:paddingBottom="5dp">
 
@@ -184,8 +184,8 @@ jobs:
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:background="@drawable/widget_badge_bg"
-                      android:paddingLeft="7dp"
-                      android:paddingRight="7dp"
+                      android:paddingLeft="8dp"
+                      android:paddingRight="8dp"
                       android:paddingTop="1dp"
                       android:paddingBottom="1dp"
                       android:text="HSK 1"
@@ -194,7 +194,7 @@ jobs:
                       android:textStyle="bold" />
               </LinearLayout>
 
-              <!-- MIDDLE ROW: Primary Word (Left) + Vertical Speaker/Refresh Column (Right) -->
+              <!-- MIDDLE ROW: Primary Word (Left) + Side-by-Side Speaker & Refresh with Gap (Right) -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="0dp"
@@ -206,6 +206,7 @@ jobs:
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
                       android:layout_weight="1"
+                      android:paddingRight="8dp"
                       android:orientation="vertical">
 
                       <LinearLayout
@@ -220,7 +221,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:text="学习"
                               android:textColor="#FFD54F"
-                              android:textSize="18sp"
+                              android:textSize="20sp"
                               android:textStyle="bold"
                               android:maxLines="1" />
 
@@ -228,10 +229,10 @@ jobs:
                               android:id="@+id/widget_pinyin"
                               android:layout_width="wrap_content"
                               android:layout_height="wrap_content"
-                              android:layout_marginLeft="7dp"
+                              android:layout_marginLeft="8dp"
                               android:text="xuéxí"
                               android:textColor="#FFAB91"
-                              android:textSize="12sp"
+                              android:textSize="13sp"
                               android:textStyle="bold|italic"
                               android:maxLines="1"
                               android:ellipsize="end" />
@@ -246,36 +247,30 @@ jobs:
                           android:ellipsize="end"
                           android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
                           android:textColor="#FAFAFA"
-                          android:textSize="11sp" />
+                          android:textSize="11.5sp" />
                   </LinearLayout>
 
-                  <!-- Right Column: Top Speaker, Space (TextView), Bottom Refresh -->
+                  <!-- Right Side-by-Side Buttons with Clean 8dp Gap -->
                   <LinearLayout
                       android:layout_width="wrap_content"
-                      android:layout_height="match_parent"
-                      android:layout_marginLeft="6dp"
-                      android:orientation="vertical"
-                      android:gravity="center_horizontal">
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
 
                       <ImageButton
                           android:id="@+id/btn_widget_speak"
-                          android:layout_width="26dp"
-                          android:layout_height="26dp"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
                           android:background="@drawable/widget_btn_bg"
                           android:src="@drawable/ic_speaker_gold"
                           android:scaleType="centerInside"
                           android:contentDescription="Speak Word" />
 
-                      <TextView
-                          android:layout_width="1dp"
-                          android:layout_height="0dp"
-                          android:layout_weight="1"
-                          android:text="" />
-
                       <ImageButton
                           android:id="@+id/btn_widget_refresh"
-                          android:layout_width="26dp"
-                          android:layout_height="26dp"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
+                          android:layout_marginLeft="8dp"
                           android:background="@drawable/widget_btn_bg"
                           android:src="@drawable/ic_refresh_gold"
                           android:scaleType="centerInside"
@@ -319,7 +314,7 @@ jobs:
                           android:layout_height="wrap_content"
                           android:text="Wǒ xǐhuān xuéxí Hànyǔ."
                           android:textColor="#FFE082"
-                          android:textSize="10sp"
+                          android:textSize="10.5sp"
                           android:textStyle="bold|italic"
                           android:maxLines="1"
                           android:ellipsize="end" />
