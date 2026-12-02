@@ -19,6 +19,16 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
+      - name: Cache Gradle Dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -52,13 +62,18 @@ jobs:
           '
           dart run flutter_launcher_icons
 
-      - name: Configure Android 36 SDK, Background Audio, TTS & Home Widget
+      - name: Configure Android 36 SDK, Sherpa-ONNX, Background Audio & Home Widget
         run: |
           sed -i -E 's/compileSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/compileSdk = 36/g' android/app/build.gradle.kts
           sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/minSdk = 24/g' android/app/build.gradle.kts
           sed -i -E 's/targetSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/targetSdk = 34/g' android/app/build.gradle.kts
           sed -i -E 's/ndkVersion[[:space:]]*=[[:space:]]*[^\n]+/ndkVersion = "27.0.12077973"/g' android/app/build.gradle.kts
           sed -i -E 's/"org.jetbrains.kotlin.android"[[:space:]]+version[[:space:]]+"[^"]+"/"org.jetbrains.kotlin.android" version "2.1.0"/g' android/settings.gradle.kts
+
+          cat << 'EOF' > android/app/proguard-rules.pro
+          -keep class com.k2fsa.sherpa.onnx.** { *; }
+          -dontwarn com.k2fsa.sherpa.onnx.**
+          EOF
 
           mkdir -p android/app/src/main/res/drawable
           mkdir -p android/app/src/main/res/raw
