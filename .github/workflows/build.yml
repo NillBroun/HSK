@@ -94,7 +94,7 @@ jobs:
                   android:centerColor="#EE181316"
                   android:endColor="#F2101014"
                   android:type="linear" />
-              <stroke android:width="1.5dp" android:color="#E5C158" />
+              <stroke android:width="2dp" android:color="#E5C158" />
               <corners android:radius="16dp" />
           </shape>
           EOF
@@ -103,7 +103,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#22FFFFFF" />
-              <stroke android:width="0.8dp" android:color="#4DE5C158" />
+              <stroke android:width="1dp" android:color="#4DE5C158" />
               <corners android:radius="10dp" />
           </shape>
           EOF
@@ -116,7 +116,7 @@ jobs:
                   android:startColor="#D32F2F"
                   android:endColor="#8E0000"
                   android:type="linear" />
-              <stroke android:width="0.8dp" android:color="#F6E27A" />
+              <stroke android:width="1dp" android:color="#F6E27A" />
               <corners android:radius="6dp" />
           </shape>
           EOF
@@ -186,8 +186,8 @@ jobs:
                       android:background="@drawable/widget_badge_bg"
                       android:paddingLeft="7dp"
                       android:paddingRight="7dp"
-                      android:paddingTop="0.5dp"
-                      android:paddingBottom="0.5dp"
+                      android:paddingTop="1dp"
+                      android:paddingBottom="1dp"
                       android:text="HSK 1"
                       android:textColor="#FFF8E1"
                       android:textSize="8sp"
@@ -206,8 +206,7 @@ jobs:
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
                       android:layout_weight="1"
-                      android:orientation="vertical"
-                      android:gravity="top">
+                      android:orientation="vertical">
 
                       <LinearLayout
                           android:layout_width="match_parent"
@@ -247,10 +246,10 @@ jobs:
                           android:ellipsize="end"
                           android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
                           android:textColor="#FAFAFA"
-                          android:textSize="11.5sp" />
+                          android:textSize="11sp" />
                   </LinearLayout>
 
-                  <!-- Right Column: Top Speaker, Space, Bottom Refresh -->
+                  <!-- Right Column: Top Speaker, Space (TextView), Bottom Refresh -->
                   <LinearLayout
                       android:layout_width="wrap_content"
                       android:layout_height="match_parent"
@@ -267,10 +266,11 @@ jobs:
                           android:scaleType="centerInside"
                           android:contentDescription="Speak Word" />
 
-                      <View
+                      <TextView
                           android:layout_width="1dp"
                           android:layout_height="0dp"
-                          android:layout_weight="1" />
+                          android:layout_weight="1"
+                          android:text="" />
 
                       <ImageButton
                           android:id="@+id/btn_widget_refresh"
@@ -319,7 +319,7 @@ jobs:
                           android:layout_height="wrap_content"
                           android:text="Wǒ xǐhuān xuéxí Hànyǔ."
                           android:textColor="#FFE082"
-                          android:textSize="10.5sp"
+                          android:textSize="10sp"
                           android:textStyle="bold|italic"
                           android:maxLines="1"
                           android:ellipsize="end" />
@@ -531,64 +531,66 @@ jobs:
                   }
 
                   for (appWidgetId in appWidgetIds) {
-                      val views = RemoteViews(context.packageName, R.layout.hsk_widget_layout).apply {
-                          val level = widgetData.getString("widget_level", null)
-                              ?: flutterPrefs.getString("flutter.widget_level", "HSK 1") ?: "HSK 1"
-                          val hanzi = widgetData.getString("widget_hanzi", null)
-                              ?: flutterPrefs.getString("flutter.widget_hanzi", "学习") ?: "学习"
-                          val pinyin = widgetData.getString("widget_pinyin", null)
-                              ?: flutterPrefs.getString("flutter.widget_pinyin", "xuéxí") ?: "xuéxí"
-                          val meaning = widgetData.getString("widget_meaning", null)
-                              ?: flutterPrefs.getString("flutter.widget_meaning", "পড়াশোনা করা / শেখা (শুয়ে-শি)") ?: "পড়াশোনা করা / শেখা (শুয়ে-শি)"
+                      try {
+                          val views = RemoteViews(context.packageName, R.layout.hsk_widget_layout).apply {
+                              val level = widgetData.getString("widget_level", null)
+                                  ?: flutterPrefs.getString("flutter.widget_level", "HSK 1") ?: "HSK 1"
+                              val hanzi = widgetData.getString("widget_hanzi", null)
+                                  ?: flutterPrefs.getString("flutter.widget_hanzi", "学习") ?: "学习"
+                              val pinyin = widgetData.getString("widget_pinyin", null)
+                                  ?: flutterPrefs.getString("flutter.widget_pinyin", "xuéxí") ?: "xuéxí"
+                              val meaning = widgetData.getString("widget_meaning", null)
+                                  ?: flutterPrefs.getString("flutter.widget_meaning", "পড়াশোনা করা / শেখা (শুয়ে-শি)") ?: "পড়াশোনা করা / শেখা (শুয়ে-শি)"
 
-                          val exHanzi = widgetData.getString("widget_ex_hanzi", null)
-                              ?: flutterPrefs.getString("flutter.widget_ex_hanzi", "") ?: ""
-                          val exPinyin = widgetData.getString("widget_ex_pinyin", null)
-                              ?: flutterPrefs.getString("flutter.widget_ex_pinyin", "") ?: ""
-                          val exMeaning = widgetData.getString("widget_ex_meaning", null)
-                              ?: flutterPrefs.getString("flutter.widget_ex_meaning", "") ?: ""
+                              val exHanzi = widgetData.getString("widget_ex_hanzi", null)
+                                  ?: flutterPrefs.getString("flutter.widget_ex_hanzi", "") ?: ""
+                              val exPinyin = widgetData.getString("widget_ex_pinyin", null)
+                                  ?: flutterPrefs.getString("flutter.widget_ex_pinyin", "") ?: ""
+                              val exMeaning = widgetData.getString("widget_ex_meaning", null)
+                                  ?: flutterPrefs.getString("flutter.widget_ex_meaning", "") ?: ""
 
-                          setTextViewText(R.id.widget_level, level)
-                          setTextViewText(R.id.widget_hanzi, hanzi)
-                          setTextViewText(R.id.widget_pinyin, pinyin)
-                          setTextViewText(R.id.widget_meaning, meaning)
+                              setTextViewText(R.id.widget_level, level)
+                              setTextViewText(R.id.widget_hanzi, hanzi)
+                              setTextViewText(R.id.widget_pinyin, pinyin)
+                              setTextViewText(R.id.widget_meaning, meaning)
 
-                          if (exPinyin.isNotEmpty() || exMeaning.isNotEmpty() || exHanzi.isNotEmpty()) {
-                              setViewVisibility(R.id.widget_example_container, View.VISIBLE)
-                              setTextViewText(
-                                  R.id.widget_example_pinyin,
-                                  if (exPinyin.isNotEmpty()) exPinyin else exHanzi
+                              if (exPinyin.isNotEmpty() || exMeaning.isNotEmpty() || exHanzi.isNotEmpty()) {
+                                  setViewVisibility(R.id.widget_example_container, View.VISIBLE)
+                                  setTextViewText(
+                                      R.id.widget_example_pinyin,
+                                      if (exPinyin.isNotEmpty()) exPinyin else exHanzi
+                                  )
+                                  setTextViewText(R.id.widget_example_meaning, exMeaning)
+                              } else {
+                                  setViewVisibility(R.id.widget_example_container, View.GONE)
+                              }
+
+                              val speakIntent = Intent(context, HskWidgetProvider::class.java).apply {
+                                  action = ACTION_SPEAK
+                              }
+                              setOnClickPendingIntent(
+                                  R.id.btn_widget_speak,
+                                  PendingIntent.getBroadcast(context, 101, speakIntent, flags)
                               )
-                              setTextViewText(R.id.widget_example_meaning, exMeaning)
-                          } else {
-                              setViewVisibility(R.id.widget_example_container, View.GONE)
-                          }
 
-                          val speakIntent = Intent(context, HskWidgetProvider::class.java).apply {
-                              action = ACTION_SPEAK
-                          }
-                          setOnClickPendingIntent(
-                              R.id.btn_widget_speak,
-                              PendingIntent.getBroadcast(context, 101, speakIntent, flags)
-                          )
+                              val speakExampleIntent = Intent(context, HskWidgetProvider::class.java).apply {
+                                  action = ACTION_SPEAK_EXAMPLE
+                              }
+                              setOnClickPendingIntent(
+                                  R.id.btn_widget_speak_example,
+                                  PendingIntent.getBroadcast(context, 103, speakExampleIntent, flags)
+                              )
 
-                          val speakExampleIntent = Intent(context, HskWidgetProvider::class.java).apply {
-                              action = ACTION_SPEAK_EXAMPLE
+                              val refreshIntent = Intent(context, HskWidgetProvider::class.java).apply {
+                                  action = ACTION_REFRESH
+                              }
+                              setOnClickPendingIntent(
+                                  R.id.btn_widget_refresh,
+                                  PendingIntent.getBroadcast(context, 102, refreshIntent, flags)
+                              )
                           }
-                          setOnClickPendingIntent(
-                              R.id.btn_widget_speak_example,
-                              PendingIntent.getBroadcast(context, 103, speakExampleIntent, flags)
-                          )
-
-                          val refreshIntent = Intent(context, HskWidgetProvider::class.java).apply {
-                              action = ACTION_REFRESH
-                          }
-                          setOnClickPendingIntent(
-                              R.id.btn_widget_refresh,
-                              PendingIntent.getBroadcast(context, 102, refreshIntent, flags)
-                          )
-                      }
-                      appWidgetManager.updateAppWidget(appWidgetId, views)
+                          appWidgetManager.updateAppWidget(appWidgetId, views)
+                      } catch (_: Exception) {}
                   }
               }
           }
