@@ -1,0 +1,502 @@
+{
+  "title": "Pinyin Tones & Pitch Mastery",
+  "bnTitle": "পিনইন টোন ও পিচ মাস্টারি",
+  "pitchChart": [
+    {
+      "tone": 1,
+      "name": "First Tone (High Level)",
+      "bnName": "১ম টোন (উচ্চ ও সমতল)",
+      "mark": "ˉ",
+      "pitchContour": "55",
+      "description": "কণ্ঠস্বর স্বাভাবিকের চেয়ে কিছুটা উঁচুতে তুলে একটানা সমতল রাখুন—উপরেও উঠবে না, নিচেও নামবে না। অনেকটা গান গাওয়ার মতো স্থির সুর।",
+      "examples": [
+        { "hanzi": "妈", "pinyin": "mā", "pron": "মা", "bn": "মা", "en": "mother" },
+        { "hanzi": "书", "pinyin": "shū", "pron": "শু", "bn": "বই", "en": "book" },
+        { "hanzi": "喝", "pinyin": "hē", "pron": "হ্য", "bn": "পান করা", "en": "to drink" },
+        { "hanzi": "吃", "pinyin": "chī", "pron": "ছি", "bn": "খাওয়া", "en": "to eat" },
+        { "hanzi": "今天", "pinyin": "jīntiān", "pron": "চিনথিয়েন", "bn": "আজ", "en": "today" },
+        { "hanzi": "工作", "pinyin": "gōngzuò", "pron": "কুংজুয়ো", "bn": "কাজ", "en": "work, job" },
+        { "hanzi": "医生", "pinyin": "yīshēng", "pron": "ইশেং", "bn": "ডাক্তার", "en": "doctor" },
+        { "hanzi": "飞机", "pinyin": "fēijī", "pron": "ফেইচি", "bn": "উড়োজাহাজ", "en": "airplane" }
+      ]
+    },
+    {
+      "tone": 2,
+      "name": "Second Tone (Rising)",
+      "bnName": "২য় টোন (ঊর্ধ্বমুখী)",
+      "mark": "ˊ",
+      "pitchContour": "35",
+      "description": "কণ্ঠস্বর মাঝারি উচ্চতা থেকে শুরু করে দ্রুত উপরের দিকে তুলুন—অনেকটা বাংলায় অবাক হয়ে 'কী?!' বা 'হ্যাঁ?!' প্রশ্ন করার মতো সুর।",
+      "examples": [
+        { "hanzi": "麻", "pinyin": "má", "pron": "মা", "bn": "শণ, অবশ হওয়া", "en": "hemp, numb" },
+        { "hanzi": "茶", "pinyin": "chá", "pron": "ছা", "bn": "চা", "en": "tea" },
+        { "hanzi": "人", "pinyin": "rén", "pron": "রেন", "bn": "মানুষ", "en": "person" },
+        { "hanzi": "学", "pinyin": "xué", "pron": "সুয়ে", "bn": "শেখা", "en": "to study, to learn" },
+        { "hanzi": "明年", "pinyin": "míngnián", "pron": "মিংনিয়েন", "bn": "আগামী বছর", "en": "next year" },
+        { "hanzi": "银行", "pinyin": "yínháng", "pron": "ইনহাং", "bn": "ব্যাংক", "en": "bank" },
+        { "hanzi": "学习", "pinyin": "xuéxí", "pron": "সুয়েসি", "bn": "পড়াশোনা করা", "en": "to study" },
+        { "hanzi": "什么", "pinyin": "shénme", "pron": "শেনম্য", "bn": "কী", "en": "what" }
+      ]
+    },
+    {
+      "tone": 3,
+      "name": "Third Tone (Falling-Rising)",
+      "bnName": "৩য় টোন (নিম্নগামী ও ঊর্ধ্বমুখী)",
+      "mark": "ˇ",
+      "pitchContour": "214",
+      "description": "কণ্ঠস্বর নিচের দিকে নামিয়ে গলার ভেতর একটু চেপে ধরে তারপর হালকা উপরে তুলুন—অনেকটা ভাবুক ভঙ্গিতে 'আচ্ছা...' বলার মতো।",
+      "examples": [
+        { "hanzi": "马", "pinyin": "mǎ", "pron": "মা", "bn": "ঘোড়া", "en": "horse" },
+        { "hanzi": "我", "pinyin": "wǒ", "pron": "ও", "bn": "আমি", "en": "I, me" },
+        { "hanzi": "你", "pinyin": "nǐ", "pron": "নি", "bn": "তুমি", "en": "you" },
+        { "hanzi": "好", "pinyin": "hǎo", "pron": "হাও", "bn": "ভালো", "en": "good" },
+        { "hanzi": "水", "pinyin": "shuǐ", "pron": "শুই", "bn": "পানি", "en": "water" },
+        { "hanzi": "买", "pinyin": "mǎi", "pron": "মাই", "bn": "কেনা", "en": "to buy" },
+        { "hanzi": "老师", "pinyin": "lǎoshī", "pron": "লাওশি", "bn": "শিক্ষক", "en": "teacher" },
+        { "hanzi": "水果", "pinyin": "shuǐguǒ", "pron": "শুইকুয়ো", "bn": "ফলমূল", "en": "fruit" }
+      ]
+    },
+    {
+      "tone": 4,
+      "name": "Fourth Tone (Falling)",
+      "bnName": "৪র্থ টোন (দ্রুত নিম্নগামী)",
+      "mark": "ˋ",
+      "pitchContour": "51",
+      "description": "সবচেয়ে উঁচু থেকে একদম নিচে দ্রুত ও দৃঢ়ভাবে নামিয়ে আনুন—অনেকটা রেগে গিয়ে বা দৃঢ় আদেশ দিয়ে 'না!' বা 'যাও!' বলার মতো।",
+      "examples": [
+        { "hanzi": "骂", "pinyin": "mà", "pron": "মা", "bn": "বকা দেওয়া", "en": "to scold" },
+        { "hanzi": "去", "pinyin": "qù", "pron": "ছ্যু", "bn": "যাওয়া", "en": "to go" },
+        { "hanzi": "看", "pinyin": "kàn", "pron": "খান", "bn": "দেখা", "en": "to look, to watch" },
+        { "hanzi": "大", "pinyin": "dà", "pron": "তা", "bn": "বড়", "en": "big" },
+        { "hanzi": "谢谢", "pinyin": "xièxie", "pron": "সিয়েসিয়ে", "bn": "ধন্যবাদ", "en": "thank you" },
+        { "hanzi": "再见", "pinyin": "zàijiàn", "pron": "জাইচিয়ান", "bn": "বিদায়, আবার দেখা হবে", "en": "goodbye" },
+        { "hanzi": "现在", "pinyin": "xiànzài", "pron": "সিয়ানজাই", "bn": "এখন", "en": "now" },
+        { "hanzi": "漂亮", "pinyin": "piàoliang", "pron": "ফিয়াওলিয়াং", "bn": "সুন্দর", "en": "pretty, beautiful" }
+      ]
+    },
+    {
+      "tone": 0,
+      "name": "Neutral Tone (Light & Short)",
+      "bnName": "নিউট্রাল টোন (হালকা ও সংক্ষিপ্ত)",
+      "mark": "",
+      "pitchContour": "0",
+      "description": "এর ওপরে কোনো টোন চিহ্ন থাকে না। আগের অক্ষরের ওপর ভর দিয়ে খুব হালকা, নরম ও সংক্ষিপ্তভাবে উচ্চারণ করতে হয়।",
+      "examples": [
+        { "hanzi": "吗", "pinyin": "ma", "pron": "মা", "bn": "প্রশ্নবোধক অব্যয় (কি?)", "en": "question particle" },
+        { "hanzi": "妈妈", "pinyin": "māma", "pron": "মামা", "bn": "মা", "en": "mom" },
+        { "hanzi": "爸爸", "pinyin": "bàba", "pron": "পাপা", "bn": "বাবা", "en": "dad" },
+        { "hanzi": "我的", "pinyin": "wǒ de", "pron": "ও দ্য", "bn": "আমার", "en": "my, mine" },
+        { "hanzi": "好了", "pinyin": "hǎo le", "pron": "হাও লা", "bn": "হয়ে গেছে, ঠিক আছে", "en": "done, okay" },
+        { "hanzi": "桌子", "pinyin": "zhuōzi", "pron": "ঝুয়োঝি", "bn": "টেবিল", "en": "table, desk" },
+        { "hanzi": "朋友", "pinyin": "péngyou", "pron": "ফেংইয়ৌ", "bn": "বন্ধু", "en": "friend" },
+        { "hanzi": "喜欢", "pinyin": "xǐhuan", "pron": "সিহুয়ান", "bn": "পছন্দ করা", "en": "to like" }
+      ]
+    }
+  ],
+  "toneSandhi": [
+    {
+      "id": "sandhi_3_3",
+      "title": "দুটি ৩য় টোন পাশাপাশি বসলে (3rd + 3rd → 2nd + 3rd)",
+      "rule": "যখন দুটি ৩য় টোনের শব্দ পরপর বসে, তখন উচ্চারণের সুবিধার জন্য প্রথম শব্দটি ২য় টোনে (ঊর্ধ্বমুখী) পরিবর্তিত হয়ে যায়, তবে লেখার সময় পিনইনে ৩য় টোনই লেখা থাকে।",
+      "examples": [
+        { "hanzi": "你好", "writtenPinyin": "nǐ hǎo", "spokenPinyin": "ní hǎo", "pron": "নি হাও", "bn": "হ্যালো, কেমন আছেন", "en": "hello" },
+        { "hanzi": "可以", "writtenPinyin": "kěyǐ", "spokenPinyin": "kéyǐ", "pron": "খ্যই", "bn": "পারা, অনুমতি আছে", "en": "can, may" },
+        { "hanzi": "水果", "writtenPinyin": "shuǐguǒ", "spokenPinyin": "shuíguǒ", "pron": "শুইকুয়ো", "bn": "ফলমূল", "en": "fruit" },
+        { "hanzi": "手表", "writtenPinyin": "shǒubiǎo", "spokenPinyin": "shóubiǎo", "pron": "শৌপিয়াও", "bn": "হাতঘড়ি", "en": "wristwatch" },
+        { "hanzi": "语法", "writtenPinyin": "yǔfǎ", "spokenPinyin": "yúfǎ", "pron": "ইউফা", "bn": "ব্যাকরণ", "en": "grammar" },
+        { "hanzi": "我很想你", "writtenPinyin": "wǒ hěn xiǎng nǐ", "spokenPinyin": "wó hén xiáng nǐ", "pron": "ও হেন সিয়াং নি", "bn": "আমি তোমাকে খুব মিস করি", "en": "I miss you very much" }
+      ]
+    },
+    {
+      "id": "sandhi_bu",
+      "title": "'不 (bù)' এর টোন পরিবর্তন",
+      "rule": "'不 (bù)' এর মূল টোন হলো ৪র্থ টোন। কিন্তু এর ঠিক পরেই যদি আরেকটি ৪র্থ টোনের শব্দ আসে, তবে '不' পরিবর্তিত হয়ে ২য় টোন 'bú' হয়ে যায়। অন্য সব টোনের আগে এটি ৪র্থ টোনই থাকে।",
+      "examples": [
+        { "hanzi": "不是", "writtenPinyin": "bù shì", "spokenPinyin": "bú shì", "pron": "পু শি", "bn": "না, নয়", "en": "is not" },
+        { "hanzi": "不去", "writtenPinyin": "bù qù", "spokenPinyin": "bú qù", "pron": "পু ছ্যু", "bn": "যাব না", "en": "not going" },
+        { "hanzi": "不要", "writtenPinyin": "bù yào", "spokenPinyin": "bú yào", "pron": "পু ইয়াও", "bn": "দরকার নেই, চাই না", "en": "don't want" },
+        { "hanzi": "不错", "writtenPinyin": "bù cuò", "spokenPinyin": "bú cuò", "pron": "পু ছুয়ো", "bn": "বেশ ভালো, মন্দ নয়", "en": "not bad, pretty good" },
+        { "hanzi": "不客气", "writtenPinyin": "bù kèqi", "spokenPinyin": "bú kèqi", "pron": "পু খ্যছি", "bn": "স্বাগতম (ধন্যবাদের উত্তরে)", "en": "you're welcome" },
+        { "hanzi": "不好", "writtenPinyin": "bù hǎo", "spokenPinyin": "bù hǎo", "pron": "পু হাও", "bn": "ভালো নয় (পরিবর্তন হয়নি)", "en": "not good" }
+      ]
+    },
+    {
+      "id": "sandhi_yi",
+      "title": "'一 (yī)' এর টোন পরিবর্তন",
+      "rule": "সংখ্যা গণনার সময় '一' এর টোন হলো ১ম টোন (yī)। কিন্তু এর পরে ৪র্থ টোন থাকলে এটি ২য় টোন (yí) হয়, আর ১ম, ২য় বা ৩য় টোন থাকলে এটি ৪র্থ টোন (yì) হয়ে যায়।",
+      "examples": [
+        { "hanzi": "一个", "writtenPinyin": "yī gè", "spokenPinyin": "yí gè", "pron": "ই গ্য", "bn": "একটি (৪র্থ টোনের আগে ২য় টোন)", "en": "one (item)" },
+        { "hanzi": "一半", "writtenPinyin": "yī bàn", "spokenPinyin": "yí bàn", "pron": "ই পান", "bn": "অর্ধেক (৪র্থ টোনের আগে ২য় টোন)", "en": "half" },
+        { "hanzi": "一定", "writtenPinyin": "yīdìng", "spokenPinyin": "yídìng", "pron": "ইথিং", "bn": "নিশ্চয়ই (৪র্থ টোনের আগে ২য় টোন)", "en": "definitely" },
+        { "hanzi": "一天", "writtenPinyin": "yī tiān", "spokenPinyin": "yì tiān", "pron": "ই থিয়েন", "bn": "একদিন (১ম টোনের আগে ৪র্থ টোন)", "en": "one day" },
+        { "hanzi": "一年", "writtenPinyin": "yī nián", "spokenPinyin": "yì nián", "pron": "ই নিয়েন", "bn": "এক বছর (২য় টোনের আগে ৪র্থ টোন)", "en": "one year" },
+        { "hanzi": "一起", "writtenPinyin": "yīqǐ", "spokenPinyin": "yìqǐ", "pron": "ইছি", "bn": "একসাথে (৩য় টোনের আগে ৪র্থ টোন)", "en": "together" }
+      ]
+    },
+    {
+      "id": "half_third_tone",
+      "title": "হাফ থার্ড টোন (Half 3rd Tone) নিয়ম",
+      "rule": "যখন কোনো ৩য় টোনের শব্দের ঠিক পরে ১ম, ২য়, ৪র্থ অথবা নিউট্রাল টোনের শব্দ বসে, তখন ৩য় টোনটির শেষ অংশ (উপরে ওঠার অংশ) বাদ পড়ে যায়—অর্থাৎ শুধু নিচে নামিয়েই পরের শব্দটি শুরু করতে হয়।",
+      "examples": [
+        { "hanzi": "老师", "writtenPinyin": "lǎoshī", "spokenPinyin": "lǎo(half) + shī", "pron": "লাওশি", "bn": "শিক্ষক (৩য় + ১ম)", "en": "teacher" },
+        { "hanzi": "美国", "writtenPinyin": "Měiguó", "spokenPinyin": "Měi(half) + guó", "pron": "মেইকুয়ো", "bn": "আমেরিকা (৩য় + ২য়)", "en": "USA" },
+        { "hanzi": "米饭", "writtenPinyin": "mǐfàn", "spokenPinyin": "mǐ(half) + fàn", "pron": "মিফান", "bn": "ভাত (৩য় + ৪র্থ)", "en": "cooked rice" },
+        { "hanzi": "喜欢", "writtenPinyin": "xǐhuan", "spokenPinyin": "xǐ(half) + huan", "pron": "সিহুয়ান", "bn": "পছন্দ করা (৩য় + নিউট্রাল)", "en": "to like" },
+        { "hanzi": "火车", "writtenPinyin": "huǒchē", "spokenPinyin": "huǒ(half) + chē", "pron": "হুয়োছ্য", "bn": "ট্রেন (৩য় + ১ম)", "en": "train" },
+        { "hanzi": "好看", "writtenPinyin": "hǎokàn", "spokenPinyin": "hǎo(half) + kàn", "pron": "হাওখান", "bn": "সুন্দর দেখতে (৩য় + ৪র্থ)", "en": "good-looking" }
+      ]
+    }
+  ],
+  "toneQuiz": [
+    { "id": 1, "hanzi": "妈", "pinyin": "mā", "pron": "মা", "tone": "1", "bn": "মা", "en": "mother", "options": ["mā", "má", "mǎ", "mà"] },
+    { "id": 2, "hanzi": "麻", "pinyin": "má", "pron": "মা", "tone": "2", "bn": "শণ, অবশ হওয়া", "en": "hemp, numb", "options": ["mā", "má", "mǎ", "mà"] },
+    { "id": 3, "hanzi": "马", "pinyin": "mǎ", "pron": "মা", "tone": "3", "bn": "ঘোড়া", "en": "horse", "options": ["mā", "má", "mǎ", "mà"] },
+    { "id": 4, "hanzi": "骂", "pinyin": "mà", "pron": "মা", "tone": "4", "bn": "বকা দেওয়া", "en": "to scold", "options": ["mā", "má", "mǎ", "mà"] },
+    { "id": 5, "hanzi": "八", "pinyin": "bā", "pron": "পা", "tone": "1", "bn": "আট (৮)", "en": "eight", "options": ["bā", "bá", "bǎ", "bà"] },
+    { "id": 6, "hanzi": "拔", "pinyin": "bá", "pron": "পা", "tone": "2", "bn": "টেনে তোলা", "en": "to pull out", "options": ["bā", "bá", "bǎ", "bà"] },
+    { "id": 7, "hanzi": "把", "pinyin": "bǎ", "pron": "পা", "tone": "3", "bn": "ধরা, হাতল", "en": "to hold, handle", "options": ["bā", "bá", "bǎ", "bà"] },
+    { "id": 8, "hanzi": "爸", "pinyin": "bà", "pron": "পা", "tone": "4", "bn": "বাবা", "en": "dad", "options": ["bā", "bá", "bǎ", "bà"] },
+    { "id": 9, "hanzi": "买", "pinyin": "mǎi", "pron": "মাই", "tone": "3", "bn": "কেনা", "en": "to buy", "options": ["māi", "mái", "mǎi", "mài"] },
+    { "id": 10, "hanzi": "卖", "pinyin": "mài", "pron": "মাই", "tone": "4", "bn": "বিক্রি করা", "en": "to sell", "options": ["māi", "mái", "mǎi", "mài"] },
+    { "id": 11, "hanzi": "书", "pinyin": "shū", "pron": "শু", "tone": "1", "bn": "বই", "en": "book", "options": ["shū", "shú", "shǔ", "shù"] },
+    { "id": 12, "hanzi": "熟", "pinyin": "shú", "pron": "শু", "tone": "2", "bn": "পরিচিত, রান্না হওয়া", "en": "familiar, ripe", "options": ["shū", "shú", "shǔ", "shù"] },
+    { "id": 13, "hanzi": "数", "pinyin": "shǔ", "pron": "শু", "tone": "3", "bn": "গণনা করা", "en": "to count", "options": ["shū", "shú", "shǔ", "shù"] },
+    { "id": 14, "hanzi": "树", "pinyin": "shù", "pron": "শু", "tone": "4", "bn": "গাছ", "en": "tree", "options": ["shū", "shú", "shǔ", "shù"] },
+    { "id": 15, "hanzi": "汤", "pinyin": "tāng", "pron": "থাং", "tone": "1", "bn": "স্যুপ, ঝোল", "en": "soup", "options": ["tāng", "táng", "tǎng", "tàng"] },
+    { "id": 16, "hanzi": "糖", "pinyin": "táng", "pron": "থাং", "tone": "2", "bn": "চিনি, মিষ্টি", "en": "sugar, candy", "options": ["tāng", "táng", "tǎng", "tàng"] },
+    { "id": 17, "hanzi": "躺", "pinyin": "tǎng", "pron": "থাং", "tone": "3", "bn": "শুয়ে থাকা", "en": "to lie down", "options": ["tāng", "táng", "tǎng", "tàng"] },
+    { "id": 18, "hanzi": "烫", "pinyin": "tàng", "pron": "থাং", "tone": "4", "bn": "অত্যন্ত গরম, ছ্যাঁকা লাগা", "en": "scalding hot", "options": ["tāng", "táng", "tǎng", "tàng"] },
+    { "id": 19, "hanzi": "几", "pinyin": "jǐ", "pron": "চি", "tone": "3", "bn": "কতগুলো, কয়েক", "en": "how many, several", "options": ["jī", "jí", "jǐ", "jì"] },
+    { "id": 20, "hanzi": "记", "pinyin": "jì", "pron": "চি", "tone": "4", "bn": "মনে রাখা, লেখা", "en": "to remember, to record", "options": ["jī", "jí", "jǐ", "jì"] },
+    { "id": 21, "hanzi": "天", "pinyin": "tiān", "pron": "থিয়েন", "tone": "1", "bn": "দিন, আকাশ", "en": "day, sky", "options": ["tiān", "tián", "tiǎn", "tiàn"] },
+    { "id": 22, "hanzi": "甜", "pinyin": "tián", "pron": "থিয়েন", "tone": "2", "bn": "মিষ্টি", "en": "sweet", "options": ["tiān", "tián", "tiǎn", "tiàn"] },
+    { "id": 23, "hanzi": "水", "pinyin": "shuǐ", "pron": "শুই", "tone": "3", "bn": "পানি", "en": "water", "options": ["shuī", "shuí", "shuǐ", "shuì"] },
+    { "id": 24, "hanzi": "睡", "pinyin": "shuì", "pron": "শুই", "tone": "4", "bn": "ঘুমানো", "en": "to sleep", "options": ["shuī", "shuí", "shuǐ", "shuì"] },
+    { "id": 25, "hanzi": "问", "pinyin": "wèn", "pron": "ওয়েন", "tone": "4", "bn": "জিজ্ঞাসা করা", "en": "to ask", "options": ["wēn", "wén", "wěn", "wèn"] },
+    { "id": 26, "hanzi": "闻", "pinyin": "wén", "pron": "ওয়েন", "tone": "2", "bn": "গন্ধ নেওয়া, শোনা", "en": "to smell, news", "options": ["wēn", "wén", "wěn", "wèn"] },
+    { "id": 27, "hanzi": "花", "pinyin": "huā", "pron": "হুয়া", "tone": "1", "bn": "ফুল, খরচ করা", "en": "flower, to spend", "options": ["huā", "huá", "huǎ", "huà"] },
+    { "id": 28, "hanzi": "画", "pinyin": "huà", "pron": "হুয়া", "tone": "4", "bn": "ছবি আঁকা, চিত্র", "en": "to paint, picture", "options": ["huā", "huá", "huǎ", "huà"] },
+    { "id": 29, "hanzi": "眼睛", "pinyin": "yǎnjing", "pron": "ইয়ানচিং", "tone": "3-0", "bn": "চোখ", "en": "eye", "options": ["yǎnjing", "yǎnjìng", "yānjīng", "yánjǐng"] },
+    { "id": 30, "hanzi": "眼镜", "pinyin": "yǎnjìng", "pron": "ইয়ানচিং", "tone": "3-4", "bn": "চশমা", "en": "glasses, spectacles", "options": ["yǎnjing", "yǎnjìng", "yānjīng", "yánjǐng"] },
+    { "id": 31, "hanzi": "练习", "pinyin": "liànxí", "pron": "লিয়ানসি", "tone": "4-2", "bn": "অনুশীলন করা", "en": "to practice", "options": ["liànxí", "liánxì", "liǎnxī", "liānxì"] },
+    { "id": 32, "hanzi": "联系", "pinyin": "liánxì", "pron": "লিয়ানসি", "tone": "2-4", "bn": "যোগাযোগ করা", "en": "to contact", "options": ["liànxí", "liánxì", "liǎnxī", "liānxì"] },
+    { "id": 33, "hanzi": "东西", "pinyin": "dōngxi", "pron": "তুংসি", "tone": "1-0", "bn": "জিনিসপত্র", "en": "thing, stuff", "options": ["dōngxi", "dōngxī", "dǒngxì", "dòngxí"] },
+    { "id": 34, "hanzi": "工作", "pinyin": "gōngzuò", "pron": "কুংজুয়ো", "tone": "1-4", "bn": "কাজ, চাকরি", "en": "work, job", "options": ["gōngzuò", "góngzuō", "gǒngzuò", "gòngzuǒ"] },
+    { "id": 35, "hanzi": "学习", "pinyin": "xuéxí", "pron": "সুয়েসি", "tone": "2-2", "bn": "পড়াশোনা করা", "en": "to study", "options": ["xuéxí", "xuēxì", "xuěxī", "xuèxí"] },
+    { "id": 36, "hanzi": "老师", "pinyin": "lǎoshī", "pron": "লাওশি", "tone": "3-1", "bn": "শিক্ষক", "en": "teacher", "options": ["lǎoshī", "láoshì", "lāoshǐ", "làoshī"] },
+    { "id": 37, "hanzi": "学生", "pinyin": "xuésheng", "pron": "সুয়েশেং", "tone": "2-0", "bn": "শিক্ষার্থী", "en": "student", "options": ["xuésheng", "xuēshèng", "xuěshēng", "xuèshéng"] },
+    { "id": 38, "hanzi": "医院", "pinyin": "yīyuàn", "pron": "ইইউয়ান", "tone": "1-4", "bn": "হাসপাতাল", "en": "hospital", "options": ["yīyuàn", "yíyuǎn", "yǐyuān", "yìyuán"] },
+    { "id": 39, "hanzi": "医生", "pinyin": "yīshēng", "pron": "ইশেং", "tone": "1-1", "bn": "ডাক্তার", "en": "doctor", "options": ["yīshēng", "yíshèng", "yǐshéng", "yìshěng"] },
+    { "id": 40, "hanzi": "银行", "pinyin": "yínháng", "pron": "ইনহাং", "tone": "2-2", "bn": "ব্যাংক", "en": "bank", "options": ["yínháng", "yīnhàng", "yǐnhāng", "yìnhǎng"] },
+    { "id": 41, "hanzi": "手机", "pinyin": "shǒujī", "pron": "শৌচি", "tone": "3-1", "bn": "মোবাইল ফোন", "en": "mobile phone", "options": ["shǒujī", "shóujì", "shōují", "shòujǐ"] },
+    { "id": 42, "hanzi": "电脑", "pinyin": "diànnǎo", "pron": "তিয়েননাও", "tone": "4-3", "bn": "কম্পিউটার", "en": "computer", "options": ["diànnǎo", "diánnào", "diānnáo", "diǎnnāo"] },
+    { "id": 43, "hanzi": "电影", "pinyin": "diànyǐng", "pron": "তিয়েনইং", "tone": "4-3", "bn": "সিনেমা, চলচ্চিত্র", "en": "movie", "options": ["diànyǐng", "diányìng", "diānyíng", "diǎnyīng"] },
+    { "id": 44, "hanzi": "电视", "pinyin": "diànshì", "pron": "তিয়েনশি", "tone": "4-4", "bn": "টেলিভিশন", "en": "television", "options": ["diànshì", "diánshǐ", "diānshí", "diǎnshī"] },
+    { "id": 45, "hanzi": "天气", "pinyin": "tiānqì", "pron": "থিয়েনছি", "tone": "1-4", "bn": "আবহাওয়া", "en": "weather", "options": ["tiānqì", "tiánqǐ", "tiǎnqí", "tiànqī"] },
+    { "id": 46, "hanzi": "时间", "pinyin": "shíjiān", "pron": "শিচিয়ান", "tone": "2-1", "bn": "সময়", "en": "time", "options": ["shíjiān", "shījiàn", "shǐjián", "shìjiǎn"] },
+    { "id": 47, "hanzi": "朋友", "pinyin": "péngyou", "pron": "ফেংইয়ৌ", "tone": "2-0", "bn": "বন্ধু", "en": "friend", "options": ["péngyou", "pēngyòu", "pěngyóu", "pèngyǒu"] },
+    { "id": 48, "hanzi": "喜欢", "pinyin": "xǐhuan", "pron": "সিহুয়ান", "tone": "3-0", "bn": "পছন্দ করা", "en": "to like", "options": ["xǐhuan", "xíhuàn", "xīhuán", "xìhuǎn"] },
+    { "id": 49, "hanzi": "高兴", "pinyin": "gāoxìng", "pron": "কাওসিং", "tone": "1-4", "bn": "খুশি, আনন্দিত", "en": "happy", "options": ["gāoxìng", "gáoxǐng", "gǎoxíng", "gàoxīng"] },
+    { "id": 50, "hanzi": "漂亮", "pinyin": "piàoliang", "pron": "ফিয়াওলিয়াং", "tone": "4-0", "bn": "সুন্দর", "en": "pretty, beautiful", "options": ["piàoliang", "piáoliàng", "piāoliáng", "piǎoliāng"] },
+    { "id": 51, "hanzi": "今天", "pinyin": "jīntiān", "pron": "চিনথিয়েন", "tone": "1-1", "bn": "আজ", "en": "today", "options": ["jīntiān", "jíntiǎn", "jǐntián", "jìntiàn"] },
+    { "id": 52, "hanzi": "明天", "pinyin": "míngtiān", "pron": "মিংথিয়েন", "tone": "2-1", "bn": "আগামীকাল", "en": "tomorrow", "options": ["míngtiān", "mīngtiàn", "mǐngtián", "mìngtiǎn"] },
+    { "id": 53, "hanzi": "昨天", "pinyin": "zuótiān", "pron": "জুয়োথিয়েন", "tone": "2-1", "bn": "গতকাল", "en": "yesterday", "options": ["zuótiān", "zuōtiàn", "zuǒtián", "zuòtiǎn"] },
+    { "id": 54, "hanzi": "早上", "pinyin": "zǎoshang", "pron": "জাওশাং", "tone": "3-0", "bn": "সকালবেলা", "en": "morning", "options": ["zǎoshang", "záoshàng", "zāosháng", "zàoshǎng"] },
+    { "id": 55, "hanzi": "晚上", "pinyin": "wǎnshang", "pron": "ওয়ানশাং", "tone": "3-0", "bn": "রাত, সন্ধ্যা", "en": "evening, night", "options": ["wǎnshang", "wánshàng", "wānsháng", "wànshǎng"] },
+    { "id": 56, "hanzi": "米饭", "pinyin": "mǐfàn", "pron": "মিফান", "tone": "3-4", "bn": "ভাত", "en": "cooked rice", "options": ["mǐfàn", "mífǎn", "mīfán", "mìfān"] },
+    { "id": 57, "hanzi": "面条", "pinyin": "miàntiáo", "pron": "মিয়ানথিয়াও", "tone": "4-2", "bn": "নুডলস", "en": "noodles", "options": ["miàntiáo", "miántiào", "miāntiǎo", "miǎntiāo"] },
+    { "id": 58, "hanzi": "饺子", "pinyin": "jiǎozi", "pron": "চিয়াওঝি", "tone": "3-0", "bn": "ডাম্পলিং", "en": "dumpling", "options": ["jiǎozi", "jiáozì", "jiāozí", "jiàozǐ"] },
+    { "id": 59, "hanzi": "包子", "pinyin": "bāozi", "pron": "পাওঝি", "tone": "1-0", "bn": "ভাপা পিঠা (বাওঝি)", "en": "steamed stuffed bun", "options": ["bāozi", "báozì", "bǎozí", "bàozǐ"] },
+    { "id": 60, "hanzi": "水果", "pinyin": "shuǐguǒ", "pron": "শুইকুয়ো", "tone": "3-3", "bn": "ফলমূল", "en": "fruit", "options": ["shuǐguǒ", "shuīguò", "shuíguō", "shuìguó"] },
+    { "id": 61, "hanzi": "苹果", "pinyin": "píngguǒ", "pron": "ফিংকুয়ো", "tone": "2-3", "bn": "আপেল", "en": "apple", "options": ["píngguǒ", "pīngguò", "pǐngguó", "pìngguō"] },
+    { "id": 62, "hanzi": "香蕉", "pinyin": "xiāngjiāo", "pron": "সিয়াংচিয়াও", "tone": "1-1", "bn": "কলা", "en": "banana", "options": ["xiāngjiāo", "xiángjiào", "xiǎngjiáo", "xiàngjiǎo"] },
+    { "id": 63, "hanzi": "牛奶", "pinyin": "niúnǎi", "pron": "নিউনাই", "tone": "2-3", "bn": "দুধ", "en": "milk", "options": ["niúnǎi", "niūnài", "niǔnái", "niùnāi"] },
+    { "id": 64, "hanzi": "咖啡", "pinyin": "kāfēi", "pron": "খাফেই", "tone": "1-1", "bn": "কফি", "en": "coffee", "options": ["kāfēi", "káfèi", "kǎféi", "kàfěi"] },
+    { "id": 65, "hanzi": "啤酒", "pinyin": "píjiǔ", "pron": "ফিচিউ", "tone": "2-3", "bn": "বিয়ার", "en": "beer", "options": ["píjiǔ", "pījiù", "pǐjiú", "pìjiū"] },
+    { "id": 66, "hanzi": "飞机", "pinyin": "fēijī", "pron": "ফেইচি", "tone": "1-1", "bn": "উড়োজাহাজ", "en": "airplane", "options": ["fēijī", "féijì", "fěijí", "fèijǐ"] },
+    { "id": 67, "hanzi": "火车", "pinyin": "huǒchē", "pron": "হুয়োছ্য", "tone": "3-1", "bn": "ট্রেন", "en": "train", "options": ["huǒchē", "huóchè", "huōché", "huòchě"] },
+    { "id": 68, "hanzi": "地铁", "pinyin": "dìtiě", "pron": "তিথিয়ে", "tone": "4-3", "bn": "মেট্রোরেল, পাতালরেল", "en": "subway, metro", "options": ["dìtiě", "dítiè", "dītié", "dǐtiē"] },
+    { "id": 69, "hanzi": "机场", "pinyin": "jīchǎng", "pron": "চিছাং", "tone": "1-3", "bn": "বিমানবন্দর", "en": "airport", "options": ["jīchǎng", "jíchàng", "jǐcháng", "jìchāng"] },
+    { "id": 70, "hanzi": "酒店", "pinyin": "jiǔdiàn", "pron": "চিউতিয়ান", "tone": "3-4", "bn": "হোটেল", "en": "hotel", "options": ["jiǔdiàn", "jiúdiǎn", "jiūdián", "jiùdiān"] },
+    { "id": 71, "hanzi": "超市", "pinyin": "chāoshì", "pron": "ছাওশি", "tone": "1-4", "bn": "সুপারমার্কেট", "en": "supermarket", "options": ["chāoshì", "cháoshǐ", "chǎoshí", "chàoshī"] },
+    { "id": 72, "hanzi": "商店", "pinyin": "shāngdiàn", "pron": "শাংতিয়ান", "tone": "1-4", "bn": "দোকান", "en": "shop, store", "options": ["shāngdiàn", "shángdiǎn", "shǎngdián", "shàngdiān"] },
+    { "id": 73, "hanzi": "衣服", "pinyin": "yīfu", "pron": "ইফু", "tone": "1-0", "bn": "জামাকাপড়", "en": "clothes", "options": ["yīfu", "yífù", "yǐfú", "yìfǔ"] },
+    { "id": 74, "hanzi": "鞋子", "pinyin": "xiézi", "pron": "সিয়েঝি", "tone": "2-0", "bn": "জুতা", "en": "shoes", "options": ["xiézi", "xiēzì", "xiězís", "xièzǐ"] },
+    { "id": 75, "hanzi": "颜色", "pinyin": "yánsè", "pron": "ইয়ানস্য", "tone": "2-4", "bn": "রঙ", "en": "color", "options": ["yánsè", "yānsě", "yǎnsé", "yànsē"] },
+    { "id": 76, "hanzi": "黑色", "pinyin": "hēisè", "pron": "হেইস্য", "tone": "1-4", "bn": "কালো রঙ", "en": "black color", "options": ["hēisè", "héisě", "hěisé", "hèisē"] },
+    { "id": 77, "hanzi": "白色", "pinyin": "báisè", "pron": "পাইস্য", "tone": "2-4", "bn": "সাদা রঙ", "en": "white color", "options": ["báisè", "bāisě", "bǎisé", "bàisē"] },
+    { "id": 78, "hanzi": "红色", "pinyin": "hóngsè", "pron": "হুংস্য", "tone": "2-4", "bn": "লাল রঙ", "en": "red color", "options": ["hóngsè", "hōngsě", "hǒngsé", "hòngsē"] },
+    { "id": 79, "hanzi": "蓝色", "pinyin": "lánsè", "pron": "লানস্য", "tone": "2-4", "bn": "নীল রঙ", "en": "blue color", "options": ["lánsè", "lānsě", "lǎnsé", "lànsē"] },
+    { "id": 80, "hanzi": "绿色", "pinyin": "lǜsè", "pron": "লিউস্য", "tone": "4-4", "bn": "সবুজ রঙ", "en": "green color", "options": ["lǜsè", "lǘsě", "lǚsé", "lūsē"] },
+    { "id": 81, "hanzi": "身体", "pinyin": "shēntǐ", "pron": "শেনথি", "tone": "1-3", "bn": "শরীর, স্বাস্থ্য", "en": "body, health", "options": ["shēntǐ", "shéntì", "shěntí", "shèntī"] },
+    { "id": 82, "hanzi": "健康", "pinyin": "jiànkāng", "pron": "চিয়ানখাং", "tone": "4-1", "bn": "সুস্থ, স্বাস্থ্য", "en": "healthy, health", "options": ["jiànkāng", "jiánkàng", "jiānkáng", "jiǎnkǎng"] },
+    { "id": 83, "hanzi": "感冒", "pinyin": "gǎnmào", "pron": "কানমাও", "tone": "3-4", "bn": "সর্দি-জ্বর হওয়া", "en": "to catch a cold", "options": ["gǎnmào", "gánmǎo", "gānmáo", "gànmāo"] },
+    { "id": 84, "hanzi": "运动", "pinyin": "yùndòng", "pron": "ইউনতুং", "tone": "4-4", "bn": "ব্যায়াম, খেলাধুলা", "en": "sports, exercise", "options": ["yùndòng", "yúndǒng", "yūndóng", "yǔndōng"] },
+    { "id": 85, "hanzi": "跑步", "pinyin": "pǎobù", "pron": "ফাওপু", "tone": "3-4", "bn": "দৌড়ানো", "en": "to run, jogging", "options": ["pǎobù", "páobǔ", "pāobú", "pàobū"] },
+    { "id": 86, "hanzi": "游泳", "pinyin": "yóuyǒng", "pron": "ইয়ৌইয়ুং", "tone": "2-3", "bn": "সাঁতার কাটা", "en": "to swim", "options": ["yóuyǒng", "yōuyòng", "yǒuyóu", "yòuyōng"] },
+    { "id": 87, "hanzi": "足球", "pinyin": "zúqiú", "pron": "জুছিউ", "tone": "2-2", "bn": "ফুটবল", "en": "football, soccer", "options": ["zúqiú", "zūqiù", "zǔqiú", "zùqiǔ"] },
+    { "id": 88, "hanzi": "篮球", "pinyin": "lánqiú", "pron": "লানছিউ", "tone": "2-2", "bn": "বাস্কেটবল", "en": "basketball", "options": ["lánqiú", "lānqiù", "lǎnqiú", "lànqiǔ"] },
+    { "id": 89, "hanzi": "音乐", "pinyin": "yīnyuè", "pron": "ইনইউয়ে", "tone": "1-4", "bn": "সংগীত, গান", "en": "music", "options": ["yīnyuè", "yínyuě", "yǐnyué", "yìnyuē"] },
+    { "id": 90, "hanzi": "旅游", "pinyin": "lǚyóu", "pron": "লিউইয়ৌ", "tone": "3-2", "bn": "ভ্রমণ করা", "en": "to travel", "options": ["lǚyóu", "lǘyòu", "lūyóu", "lùyǒu"] },
+    { "id": 91, "hanzi": "问题", "pinyin": "wèntí", "pron": "ওয়েনথি", "tone": "4-2", "bn": "প্রশ্ন, সমস্যা", "en": "question, problem", "options": ["wèntí", "wéntì", "wēntǐ", "wěntī"] },
+    { "id": 92, "hanzi": "回答", "pinyin": "huídá", "pron": "হুইতা", "tone": "2-2", "bn": "উত্তর দেওয়া", "en": "to answer", "options": ["huídá", "huīdà", "huǐdá", "huìdǎ"] },
+    { "id": 93, "hanzi": "准备", "pinyin": "zhǔnbèi", "pron": "ঝুনপেই", "tone": "3-4", "bn": "প্রস্তুতি নেওয়া", "en": "to prepare", "options": ["zhǔnbèi", "zhúnběi", "zhūnbéi", "zhùnbēi"] },
+    { "id": 94, "hanzi": "开始", "pinyin": "kāishǐ", "pron": "খাইশি", "tone": "1-3", "bn": "শুরু করা", "en": "to begin, to start", "options": ["kāishǐ", "káishì", "kǎishí", "kàishī"] },
+    { "id": 95, "hanzi": "结束", "pinyin": "jiéshù", "pron": "চিয়েশু", "tone": "2-4", "bn": "শেষ করা", "en": "to end, to finish", "options": ["jiéshù", "jiēshǔ", "jiěshú", "jièshū"] },
+    { "id": 96, "hanzi": "帮助", "pinyin": "bāngzhù", "pron": "পাংঝু", "tone": "1-4", "bn": "সাহায্য করা", "en": "to help", "options": ["bāngzhù", "bángzhǔ", "bǎngzhú", "bàngzhū"] },
+    { "id": 97, "hanzi": "介绍", "pinyin": "jièshào", "pron": "চিয়েশাও", "tone": "4-4", "bn": "পরিচয় করিয়ে দেওয়া", "en": "to introduce", "options": ["jièshào", "jiéshǎo", "jiēsháo", "jiěshāo"] },
+    { "id": 98, "hanzi": "认识", "pinyin": "rènshi", "pron": "রেনশি", "tone": "4-0", "bn": "চেনা, পরিচিত হওয়া", "en": "to know, to recognize", "options": ["rènshi", "rénshì", "rēnshí", "rènshǐ"] },
+    { "id": 99, "hanzi": "努力", "pinyin": "nǔlì", "pron": "নুলি", "tone": "3-4", "bn": "কঠোর পরিশ্রম করা", "en": "hardworking, to strive", "options": ["nǔlì", "núlǐ", "nūlí", "nùlī"] },
+    { "id": 100, "hanzi": "成功", "pinyin": "chénggōng", "pron": "ছেংকুং", "tone": "2-1", "bn": "সফল, সাফল্য", "en": "successful, success", "options": ["chénggōng", "chēnggòng", "chěnggóng", "chènggǒng"] },
+    "minimalPairs": [
+    {
+      "base": "ma",
+      "pron": "মা",
+      "items": [
+        { "tone": 1, "hanzi": "妈", "pinyin": "mā", "bn": "মা", "en": "mother" },
+        { "tone": 2, "hanzi": "麻", "pinyin": "má", "bn": "শণ, অবশ হওয়া", "en": "hemp, numb" },
+        { "tone": 3, "hanzi": "马", "pinyin": "mǎ", "bn": "ঘোড়া", "en": "horse" },
+        { "tone": 4, "hanzi": "骂", "pinyin": "mà", "bn": "বকা দেওয়া, গালি দেওয়া", "en": "to scold" }
+      ]
+    },
+    {
+      "base": "ba",
+      "pron": "পা",
+      "items": [
+        { "tone": 1, "hanzi": "八", "pinyin": "bā", "bn": "আট (৮)", "en": "eight" },
+        { "tone": 2, "hanzi": "拔", "pinyin": "bá", "bn": "টেনে তোলা, উপড়ানো", "en": "to pull out" },
+        { "tone": 3, "hanzi": "把", "pinyin": "bǎ", "bn": "ধরা, হাতল", "en": "to hold, handle" },
+        { "tone": 4, "hanzi": "爸", "pinyin": "bà", "bn": "বাবা", "en": "dad" }
+      ]
+    },
+    {
+      "base": "shu",
+      "pron": "শু",
+      "items": [
+        { "tone": 1, "hanzi": "书", "pinyin": "shū", "bn": "বই", "en": "book" },
+        { "tone": 2, "hanzi": "熟", "pinyin": "shú", "bn": "পরিচিত, রান্না হওয়া, পাকা", "en": "familiar, cooked, ripe" },
+        { "tone": 3, "hanzi": "数", "pinyin": "shǔ", "bn": "গণনা করা", "en": "to count" },
+        { "tone": 4, "hanzi": "树", "pinyin": "shù", "bn": "গাছ", "en": "tree" }
+      ]
+    },
+    {
+      "base": "tang",
+      "pron": "থাং",
+      "items": [
+        { "tone": 1, "hanzi": "汤", "pinyin": "tāng", "bn": "স্যুপ, ঝোল", "en": "soup" },
+        { "tone": 2, "hanzi": "糖", "pinyin": "táng", "bn": "চিনি, মিষ্টি, ক্যান্ডি", "en": "sugar, candy" },
+        { "tone": 3, "hanzi": "躺", "pinyin": "tǎng", "bn": "শুয়ে থাকা", "en": "to lie down" },
+        { "tone": 4, "hanzi": "烫", "pinyin": "tàng", "bn": "অত্যন্ত গরম, ছ্যাঁকা লাগা", "en": "scalding hot" }
+      ]
+    },
+    {
+      "base": "yi",
+      "pron": "ই",
+      "items": [
+        { "tone": 1, "hanzi": "衣", "pinyin": "yī", "bn": "পোশাক, জামা", "en": "clothes" },
+        { "tone": 2, "hanzi": "姨", "pinyin": "yí", "bn": "খালা, মাসি, আন্টি", "en": "aunt" },
+        { "tone": 3, "hanzi": "椅", "pinyin": "yǐ", "bn": "চেয়ার", "en": "chair" },
+        { "tone": 4, "hanzi": "亿", "pinyin": "yì", "bn": "দশ কোটি (১০০ মিলিয়ন)", "en": "hundred million" }
+      ]
+    },
+    {
+      "base": "shi",
+      "pron": "শি",
+      "items": [
+        { "tone": 1, "hanzi": "师", "pinyin": "shī", "bn": "শিক্ষক, গুরু", "en": "teacher, master" },
+        { "tone": 2, "hanzi": "十", "pinyin": "shí", "bn": "দশ (১০)", "en": "ten" },
+        { "tone": 3, "hanzi": "史", "pinyin": "shǐ", "bn": "ইতিহাস", "en": "history" },
+        { "tone": 4, "hanzi": "是", "pinyin": "shì", "bn": "হওয়া, হ্যাঁ", "en": "to be, yes" }
+      ]
+    },
+    {
+      "base": "wen",
+      "pron": "ওয়েন",
+      "items": [
+        { "tone": 1, "hanzi": "温", "pinyin": "wēn", "bn": "উষ্ণ, কুসুম গরম", "en": "warm" },
+        { "tone": 2, "hanzi": "文", "pinyin": "wén", "bn": "ভাষা, লেখা, সাহিত্য", "en": "language, writing" },
+        { "tone": 3, "hanzi": "吻", "pinyin": "wěn", "bn": "চুম্বন", "en": "kiss" },
+        { "tone": 4, "hanzi": "问", "pinyin": "wèn", "bn": "জিজ্ঞাসা করা", "en": "to ask" }
+      ]
+    },
+    {
+      "base": "fei",
+      "pron": "ফেই",
+      "items": [
+        { "tone": 1, "hanzi": "飞", "pinyin": "fēi", "bn": "উড়া", "en": "to fly" },
+        { "tone": 2, "hanzi": "肥", "pinyin": "féi", "bn": "মোটা, চর্বিযুক্ত, উর্বর", "en": "fat, fertile" },
+        { "tone": 3, "hanzi": "匪", "pinyin": "fěi", "bn": "ডাকাত, দস্যু", "en": "bandit" },
+        { "tone": 4, "hanzi": "费", "pinyin": "fèi", "bn": "খরচ, ফি, অপচয় করা", "en": "fee, expense, to waste" }
+      ]
+    },
+    {
+      "base": "fang",
+      "pron": "ফাং",
+      "items": [
+        { "tone": 1, "hanzi": "方", "pinyin": "fāng", "bn": "দিক, চৌকো", "en": "direction, square" },
+        { "tone": 2, "hanzi": "房", "pinyin": "fáng", "bn": "ঘর, বাড়ি, কক্ষ", "en": "house, room" },
+        { "tone": 3, "hanzi": "访", "pinyin": "fǎng", "bn": "সাক্ষাৎ করা, পরিদর্শন করা", "en": "to visit" },
+        { "tone": 4, "hanzi": "放", "pinyin": "fàng", "bn": "রাখা, ছেড়ে দেওয়া", "en": "to put, to release" }
+      ]
+    },
+    {
+      "base": "yan",
+      "pron": "ইয়ান",
+      "items": [
+        { "tone": 1, "hanzi": "烟", "pinyin": "yān", "bn": "ধোঁয়া, সিগারেট", "en": "smoke, cigarette" },
+        { "tone": 2, "hanzi": "盐", "pinyin": "yán", "bn": "লবণ", "en": "salt" },
+        { "tone": 3, "hanzi": "眼", "pinyin": "yǎn", "bn": "চোখ", "en": "eye" },
+        { "tone": 4, "hanzi": "验", "pinyin": "yàn", "bn": "পরীক্ষা করা, যাচাই করা", "en": "to test, to examine" }
+      ]
+    },
+    {
+      "base": "hua",
+      "pron": "হুয়া",
+      "items": [
+        { "tone": 1, "hanzi": "花", "pinyin": "huā", "bn": "ফুল, খরচ করা", "en": "flower, to spend" },
+        { "tone": 2, "hanzi": "滑", "pinyin": "huá", "bn": "পিচ্ছিল, মসৃণ", "en": "slippery, smooth" },
+        { "tone": 3, "hanzi": "觟", "pinyin": "huǎ", "bn": "দৃষ্টি আকর্ষণ করা (বিরল)", "en": "to dazzle" },
+        { "tone": 4, "hanzi": "画", "pinyin": "huà", "bn": "ছবি আঁকা, চিত্র", "en": "to paint, picture" }
+      ]
+    },
+    {
+      "base": "ji",
+      "pron": "চি",
+      "items": [
+        { "tone": 1, "hanzi": "鸡", "pinyin": "jī", "bn": "মুরগি", "en": "chicken" },
+        { "tone": 2, "hanzi": "急", "pinyin": "jí", "bn": "তাড়াহুড়ো, জরুরি, উদ্বিগ্ন", "en": "urgent, anxious" },
+        { "tone": 3, "hanzi": "几", "pinyin": "jǐ", "bn": "কতগুলো, কয়েক", "en": "how many, several" },
+        { "tone": 4, "hanzi": "记", "pinyin": "jì", "bn": "মনে রাখা, নোট করা", "en": "to remember, to record" }
+      ]
+    },
+    {
+      "base": "qi",
+      "pron": "ছি",
+      "items": [
+        { "tone": 1, "hanzi": "七", "pinyin": "qī", "bn": "সাত (৭)", "en": "seven" },
+        { "tone": 2, "hanzi": "骑", "pinyin": "qí", "bn": "চড়া (সাইকেল/ঘোড়া)", "en": "to ride" },
+        { "tone": 3, "hanzi": "起", "pinyin": "qǐ", "bn": "ওঠা, শুরু করা", "en": "to rise, to get up" },
+        { "tone": 4, "hanzi": "气", "pinyin": "qì", "bn": "বাতাস, রাগ", "en": "air, anger" }
+      ]
+    },
+    {
+      "base": "xi",
+      "pron": "সি",
+      "items": [
+        { "tone": 1, "hanzi": "西", "pinyin": "xī", "bn": "পশ্চিম দিক", "en": "west" },
+        { "tone": 2, "hanzi": "习", "pinyin": "xí", "bn": "অনুশীলন করা, অভ্যাস", "en": "to practice, habit" },
+        { "tone": 3, "hanzi": "洗", "pinyin": "xǐ", "bn": "ধোয়া", "en": "to wash" },
+        { "tone": 4, "hanzi": "细", "pinyin": "xì", "bn": "সরু, চিকন, সূক্ষ্ম", "en": "thin, fine, careful" }
+      ]
+    },
+    {
+      "base": "da",
+      "pron": "তা",
+      "items": [
+        { "tone": 1, "hanzi": "搭", "pinyin": "dā", "bn": "চড়া (গাড়ি), জুড়ে দেওয়া", "en": "to take (a ride), to put up" },
+        { "tone": 2, "hanzi": "答", "pinyin": "dá", "bn": "উত্তর দেওয়া", "en": "to answer" },
+        { "tone": 3, "hanzi": "打", "pinyin": "dǎ", "bn": "মারা, খেলা, ফোন করা", "en": "to hit, to play, to call" },
+        { "tone": 4, "hanzi": "大", "pinyin": "dà", "bn": "বড়", "en": "big, large" }
+      ]
+    },
+    {
+      "base": "mai",
+      "pron": "মাই",
+      "items": [
+        { "tone": 1, "hanzi": "咪", "pinyin": "māi", "bn": "বিড়ালের ডাক (বিরল)", "en": "meow (dialect)" },
+        { "tone": 2, "hanzi": "埋", "pinyin": "mái", "bn": "মাটির নিচে পুঁতে রাখা", "en": "to bury" },
+        { "tone": 3, "hanzi": "买", "pinyin": "mǎi", "bn": "কেনা, ক্রয় করা", "en": "to buy" },
+        { "tone": 4, "hanzi": "卖", "pinyin": "mài", "bn": "বিক্রি করা", "en": "to sell" }
+      ]
+    },
+    {
+      "base": "shui",
+      "pron": "শুই",
+      "items": [
+        { "tone": 1, "hanzi": "摔", "pinyin": "shuāi", "bn": "পড়ে যাওয়া (প্রায় কাছাকাছি)", "en": "to fall down" },
+        { "tone": 2, "hanzi": "谁", "pinyin": "shuí", "bn": "কে", "en": "who" },
+        { "tone": 3, "hanzi": "水", "pinyin": "shuǐ", "bn": "পানি", "en": "water" },
+        { "tone": 4, "hanzi": "睡", "pinyin": "shuì", "bn": "ঘুমানো", "en": "to sleep" }
+      ]
+    },
+    {
+      "base": "tian",
+      "pron": "থিয়েন",
+      "items": [
+        { "tone": 1, "hanzi": "天", "pinyin": "tiān", "bn": "দিন, আকাশ", "en": "day, sky" },
+        { "tone": 2, "hanzi": "甜", "pinyin": "tián", "bn": "মিষ্টি", "en": "sweet" },
+        { "tone": 3, "hanzi": "舔", "pinyin": "tiǎn", "bn": "চাটা (জিভ দিয়ে)", "en": "to lick" },
+        { "tone": 4, "hanzi": "添", "pinyin": "tiàn", "bn": "যোগ করা (কথ্য)", "en": "to add" }
+      ]
+    },
+    {
+      "base": "nian",
+      "pron": "নিয়েন",
+      "items": [
+        { "tone": 1, "hanzi": "拈", "pinyin": "niān", "bn": "আঙুল দিয়ে তোলা", "en": "to pick up with fingers" },
+        { "tone": 2, "hanzi": "年", "pinyin": "nián", "bn": "বছর", "en": "year" },
+        { "tone": 3, "hanzi": "碾", "pinyin": "niǎn", "bn": "পিষে ফেলা, গুঁড়ো করা", "en": "to grind, to crush" },
+        { "tone": 4, "hanzi": "念", "pinyin": "niàn", "bn": "পড়া, মনে করা, মিস করা", "en": "to read aloud, to miss" }
+      ]
+    },
+    {
+      "base": "bao",
+      "pron": "পাও",
+      "items": [
+        { "tone": 1, "hanzi": "包", "pinyin": "bāo", "bn": "ব্যাগ, মোড়ানো", "en": "bag, to wrap" },
+        { "tone": 2, "hanzi": "薄", "pinyin": "báo", "bn": "পাতলা", "en": "thin" },
+        { "tone": 3, "hanzi": "饱", "pinyin": "bǎo", "bn": "পেট ভরা, তৃপ্ত", "en": "full (after eating)" },
+        { "tone": 4, "hanzi": "报", "pinyin": "bào", "bn": "সংবাদপত্র, রিপোর্ট করা", "en": "newspaper, to report" }
+      ]
+    },
+    {
+      "base": "gao",
+      "pron": "কাও",
+      "items": [
+        { "tone": 1, "hanzi": "高", "pinyin": "gāo", "bn": "উঁচু, লম্বা", "en": "tall, high" },
+        { "tone": 2, "hanzi": "嚎", "pinyin": "gáo", "bn": "চিৎকার করা (আঞ্চলিক)", "en": "to howl" },
+        { "tone": 3, "hanzi": "搞", "pinyin": "gǎo", "bn": "করা, সামলানো", "en": "to do, to handle" },
+        { "tone": 4, "hanzi": "告", "pinyin": "gào", "bn": "বলা, জানানো", "en": "to tell, to inform" }
+      ]
+    },
+    {
+      "base": "you",
+      "pron": "ইয়ৌ",
+      "items": [
+        { "tone": 1, "hanzi": "优", "pinyin": "yōu", "bn": "উৎকৃষ্ট, সেরা", "en": "excellent" },
+        { "tone": 2, "hanzi": "油", "pinyin": "yóu", "bn": "তেল", "en": "oil" },
+        { "tone": 3, "hanzi": "有", "pinyin": "yǒu", "bn": "আছে, থাকা", "en": "to have" },
+        { "tone": 4, "hanzi": "右", "pinyin": "yòu", "bn": "ডান দিক", "en": "right side" }
+      ]
+    },
+    {
+      "base": "du",
+      "pron": "তু",
+      "items": [
+        { "tone": 1, "hanzi": "都", "pinyin": "dū", "bn": "রাজধানী (যেমন: 首都)", "en": "capital city" },
+        { "tone": 2, "hanzi": "读", "pinyin": "dú", "bn": "পড়া", "en": "to read" },
+        { "tone": 3, "hanzi": "堵", "pinyin": "dǔ", "bn": "জ্যাম লাগা, বন্ধ হওয়া", "en": "to block, traffic jam" },
+        { "tone": 4, "hanzi": "度", "pinyin": "dù", "bn": "ডিগ্রি, মাত্রা", "en": "degree" }
+      ]
+    },
+    {
+      "base": "zhu",
+      "pron": "ঝু",
+      "items": [
+        { "tone": 1, "hanzi": "猪", "pinyin": "zhū", "bn": "শূকর", "en": "pig" },
+        { "tone": 2, "hanzi": "竹", "pinyin": "zhú", "bn": "বাঁশ", "en": "bamboo" },
+        { "tone": 3, "hanzi": "煮", "pinyin": "zhǔ", "bn": "সেদ্ধ করা, রান্না করা", "en": "to boil, to cook" },
+        { "tone": 4, "hanzi": "住", "pinyin": "zhù", "bn": "বসবাস করা, থাকা", "en": "to live, to reside" }
+      ]
+    },
+    {
+      "base": "lianxi",
+      "pron": "লিয়ানসি",
+      "items": [
+        { "tone": 2, "hanzi": "联系", "pinyin": "liánxì", "bn": "যোগাযোগ করা (২য়+৪র্থ টোন)", "en": "to contact" },
+        { "tone": 4, "hanzi": "练习", "pinyin": "liànxí", "bn": "অনুশীলন করা (৪র্থ+২য় টোন)", "en": "to practice" },
+        { "tone": 3, "hanzi": "眼睛", "pinyin": "yǎnjing", "bn": "চোখ (৩য়+নিউট্রাল টোন)", "en": "eye" },
+        { "tone": 4, "hanzi": "眼镜", "pinyin": "yǎnjìng", "bn": "চশমা (৩য়+৪র্থ টোন)", "en": "glasses" }
+      ]
+    }
+  ]
