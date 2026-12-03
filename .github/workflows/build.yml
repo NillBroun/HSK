@@ -62,7 +62,7 @@ jobs:
           '
           dart run flutter_launcher_icons
 
-      - name: Configure Android 36 SDK, Sherpa-ONNX, Background Audio & Home Widget
+      - name: Configure Android 36 SDK, Sherpa-ONNX, Background Audio & Universal Home Widget
         run: |
           sed -i -E 's/compileSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/compileSdk = 36/g' android/app/build.gradle.kts
           sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/minSdk = 24/g' android/app/build.gradle.kts
@@ -179,13 +179,13 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/widget_root"
               android:layout_width="match_parent"
-              android:layout_height="match_parent"
+              android:layout_height="wrap_content"
               android:background="@drawable/widget_bg"
               android:orientation="vertical"
               android:paddingLeft="11dp"
               android:paddingRight="10dp"
-              android:paddingTop="4dp"
-              android:paddingBottom="5dp">
+              android:paddingTop="5dp"
+              android:paddingBottom="6dp">
 
               <!-- TOP CENTER BADGE INSIDE BORDER -->
               <LinearLayout
@@ -212,8 +212,8 @@ jobs:
               <!-- MIDDLE ROW: Primary Word (Left) + Side-by-Side Speaker & Refresh with Gap (Right) -->
               <LinearLayout
                   android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_weight="1"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
                   android:orientation="horizontal"
                   android:gravity="center_vertical">
 
@@ -265,30 +265,36 @@ jobs:
                           android:textSize="11.5sp" />
                   </LinearLayout>
 
-                  <!-- Right Side-by-Side Buttons with Clean 8dp Gap -->
+                  <!-- Right Side-by-Side Buttons (ImageView is universally supported on all launchers) -->
                   <LinearLayout
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal"
                       android:gravity="center_vertical">
 
-                      <ImageButton
+                      <ImageView
                           android:id="@+id/btn_widget_speak"
                           android:layout_width="28dp"
                           android:layout_height="28dp"
+                          android:padding="6dp"
+                          android:clickable="true"
+                          android:focusable="true"
                           android:background="@drawable/widget_btn_bg"
                           android:src="@drawable/ic_speaker_gold"
-                          android:scaleType="centerInside"
+                          android:scaleType="fitCenter"
                           android:contentDescription="Speak Word" />
 
-                      <ImageButton
+                      <ImageView
                           android:id="@+id/btn_widget_refresh"
                           android:layout_width="28dp"
                           android:layout_height="28dp"
                           android:layout_marginLeft="8dp"
+                          android:padding="6dp"
+                          android:clickable="true"
+                          android:focusable="true"
                           android:background="@drawable/widget_btn_bg"
                           android:src="@drawable/ic_refresh_gold"
-                          android:scaleType="centerInside"
+                          android:scaleType="fitCenter"
                           android:contentDescription="Refresh Word" />
                   </LinearLayout>
               </LinearLayout>
@@ -298,7 +304,7 @@ jobs:
                   android:id="@+id/widget_example_container"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="3dp"
+                  android:layout_marginTop="4dp"
                   android:background="@drawable/widget_example_bg"
                   android:orientation="horizontal"
                   android:paddingLeft="5dp"
@@ -307,13 +313,16 @@ jobs:
                   android:paddingBottom="3dp"
                   android:gravity="center_vertical">
 
-                  <ImageButton
+                  <ImageView
                       android:id="@+id/btn_widget_speak_example"
                       android:layout_width="24dp"
                       android:layout_height="24dp"
+                      android:padding="5dp"
+                      android:clickable="true"
+                      android:focusable="true"
                       android:background="@drawable/widget_btn_bg"
                       android:src="@drawable/ic_speaker_gold"
-                      android:scaleType="centerInside"
+                      android:scaleType="fitCenter"
                       android:contentDescription="Speak Example" />
 
                   <LinearLayout
@@ -352,8 +361,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:initialLayout="@layout/hsk_widget_layout"
-              android:minWidth="250dp"
-              android:minHeight="56dp"
+              android:minWidth="240dp"
+              android:minHeight="72dp"
               android:targetCellWidth="4"
               android:targetCellHeight="1"
               android:resizeMode="horizontal|vertical"
@@ -396,7 +405,7 @@ jobs:
                   val clean = textToSpeak.trim()
                   if (clean.isEmpty()) return
 
-                  val pendingResult = goAsync()
+                  val pendingResult = try { goAsync() } catch (_: Exception) { null }
                   val appCtx = context.applicationContext
                   val flutterPrefs = appCtx.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
                   val rawSpeed = flutterPrefs.all["flutter.tts_speed"]
@@ -415,7 +424,7 @@ jobs:
                       if (!finished) {
                           finished = true
                           try {
-                              pendingResult.finish()
+                              pendingResult?.finish()
                           } catch (_: Exception) {}
                       }
                   }
@@ -553,11 +562,11 @@ jobs:
                                   ?: flutterPrefs.getString("flutter.widget_meaning", "পড়াশোনা করা / শেখা (শুয়ে-শি)") ?: "পড়াশোনা করা / শেখা (শুয়ে-শি)"
 
                               val exHanzi = widgetData.getString("widget_ex_hanzi", null)
-                                  ?: flutterPrefs.getString("flutter.widget_ex_hanzi", "") ?: ""
+                                  ?: flutterPrefs.getString("flutter.widget_ex_hanzi", "我喜欢学习汉语。") ?: "我喜欢学习汉语。"
                               val exPinyin = widgetData.getString("widget_ex_pinyin", null)
-                                  ?: flutterPrefs.getString("flutter.widget_ex_pinyin", "") ?: ""
+                                  ?: flutterPrefs.getString("flutter.widget_ex_pinyin", "Wǒ xǐhuān xuéxí Hànyǔ.") ?: "Wǒ xǐhuān xuéxí Hànyǔ."
                               val exMeaning = widgetData.getString("widget_ex_meaning", null)
-                                  ?: flutterPrefs.getString("flutter.widget_ex_meaning", "") ?: ""
+                                  ?: flutterPrefs.getString("flutter.widget_ex_meaning", "আমি চাইনিজ ভাষা শিখতে পছন্দ করি।") ?: "আমি চাইনিজ ভাষা শিখতে পছন্দ করি।"
 
                               setTextViewText(R.id.widget_level, level)
                               setTextViewText(R.id.widget_hanzi, hanzi)
