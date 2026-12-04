@@ -16,7 +16,6 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 import 'package:url_launcher/url_launcher.dart';
 
 const String kGithubReleaseBaseUrl =
@@ -74,254 +73,8 @@ Future<void> main() async {
 }
 
 // ============================================================================
-// 0. OFFLINE NATIVE SHERPA-ONNX + GOOGLE TTS SERVICE, POS COLOR & WIDGET MGR
+// 0. GOOGLE TTS SERVICE, POS COLOR & WIDGET MANAGER
 // ============================================================================
-
-class SherpaNativeTtsEngine {
-  static final SherpaNativeTtsEngine instance = SherpaNativeTtsEngine._();
-  SherpaNativeTtsEngine._();
-
-  // Official k2-fsa Multi-Speaker Chinese VITS Model (174 native Male & Female speakers)
-  static const String modelArchiveUrl =
-      'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-icefall-zh-aishell3.tar.bz2';
-  static const String modelFolderName = 'vits-icefall-zh-aishell3';
-
-  static const int femaleSpeakerId = 10; // Clear natural Mandarin female voice
-  static const int maleSpeakerId = 25;   // Clear natural Mandarin male voice
-
-  sherpa_onnx.OfflineTts? _offlineTts;
-  final AudioPlayer _wavPlayer = AudioPlayer();
-  bool _bindingsInitialized = false;
-  bool _engineReady = false;
-  String? _modelDirPath;
-
-  bool isDownloading = false;
-  double downloadProgress = 0.0;
-  String statusMessage = '';
-
-  bool get isEngineReady => _engineReady && _offlineTts != null;
-
-  Future<Directory> _getBaseModelDir() async {
-    final docDir = await getApplicationDocumentsDirectory();
-    return Directory('${docDir.path}/sherpa_tts/$modelFolderName');
-  }
-
-  Future<bool> isModelInstalled() async {
-    try {
-      final dir = await _getBaseModelDir();
-      if (!await dir.exists()) return false;
-      final modelFile = File('${dir.path}/model.onnx');
-      final tokensFile = File('${dir.path}/tokens.txt');
-      final lexiconFile = File('${dir.path}/lexicon.txt');
-      return await modelFile.exists() &&
-          await tokensFile.exists() &&
-          await lexiconFile.exists();
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<bool> ensureEngineInitialized() async {
-    if (_engineReady && _offlineTts != null) return true;
-    try {
-      if (!await isModelInstalled()) return false;
-      final dir = await _getBaseModelDir();
-      _modelDirPath = dir.path;
-
-      if (!_bindingsInitialized) {
-        sherpa_onnx.initBindings();
-        _bindingsInitialized = true;
-      }
-
-      // Collect optional rule FST files if extracted in the directory
-      final ruleFstsList = <String>[];
-      for (final fstName in ['phone.fst', 'date.fst', 'number.fst']) {
-        final f = File('${dir.path}/$fstName');
-        if (await f.exists()) {
-          ruleFstsList.add(f.path);
-        }
-      }
-
-      final vitsConfig = sherpa_onnx.OfflineTtsVitsModelConfig(
-        model: '${dir.path}/model.onnx',
-        lexicon: '${dir.path}/lexicon.txt',
-        tokens: '${dir.path}/tokens.txt',
-        noiseScale: 0.667,
-        noiseScaleW: 0.8,
-        lengthScale: 1.0,
-      );
-
-      final modelConfig = sherpa_onnx.OfflineTtsModelConfig(
-        vits: vitsConfig,
-        numThreads: 2,
-        debug: false,
-        provider: 'cpu',
-      );
-
-      final ttsConfig = sherpa_onnx.OfflineTtsConfig(
-        model: modelConfig,
-        ruleFsts: ruleFstsList.join(','),
-        maxNumSenetences: 1,
-      );
-
-      _offlineTts?.free();
-      _offlineTts = sherpa_onnx.OfflineTts(ttsConfig);
-      _engineReady = true;
-      return true;
-    } catch (_) {
-      _engineReady = false;
-      return false;
-    }
-  }
-
-  Future<void> downloadAndInstallModel({
-    required VoidCallback onProgress,
-  }) async {
-    if (isDownloading) return;
-    isDownloading = true;
-    downloadProgress = 0.0;
-    statusMessage = 'Connecting to Sherpa-ONNX server...';
-    onProgress();
-
-    final client = http.Client();
-    try {
-      final req = http.Request('GET', Uri.parse(modelArchiveUrl));
-      final resp = await client.send(req);
-      if (resp.statusCode != 200) {
-        throw Exception('Server returned HTTP ${resp.statusCode}');
-      }
-
-      final total = resp.contentLength ?? 0;
-      final compressedBytes = <int>[];
-      int received = 0;
-      int lastUiMs = 0;
-
-      await for (final chunk in resp.stream) {
-        compressedBytes.addAll(chunk);
-        received += chunk.length;
-        final now = DateTime.now().millisecondsSinceEpoch;
-        if (now - lastUiMs > 180) {
-          lastUiMs = now;
-          downloadProgress = total > 0 ? (received / total) * 0.85 : 0.3;
-          final mb = (received / (1024 * 1024)).toStringAsFixed(1);
-          final totalMb = total > 0
-              ? ' / ${(total / (1024 * 1024)).toStringAsFixed(1)} MB'
-              : ' MB';
-          statusMessage = 'Downloading native Chinese voice ($mb$totalMb)...';
-          onProgress();
-        }
-      }
-
-      downloadProgress = 0.88;
-      statusMessage = 'Decompressing BZip2 voice archive...';
-      onProgress();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-
-      final tarBytes = BZip2Decoder().decodeBytes(compressedBytes);
-
-      downloadProgress = 0.94;
-      statusMessage = 'Extracting neural voice model files...';
-      onProgress();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
-
-      final archive = TarDecoder().decodeBytes(tarBytes);
-      final targetDir = await _getBaseModelDir();
-      if (await targetDir.exists()) {
-        await targetDir.delete(recursive: true);
-      }
-      await targetDir.create(recursive: true);
-
-      for (final file in archive) {
-        if (!file.isFile) continue;
-        final baseName = file.name.split('/').last;
-        if (baseName.isEmpty || baseName.startsWith('.')) continue;
-        final outFile = File('${targetDir.path}/$baseName');
-        await outFile.writeAsBytes(file.content as List<int>);
-      }
-
-      downloadProgress = 0.98;
-      statusMessage = 'Initializing Male & Female Mandarin voices...';
-      onProgress();
-
-      final ok = await ensureEngineInitialized();
-      if (!ok) {
-        throw Exception('Model extracted, but engine failed to initialize.');
-      }
-
-      isDownloading = false;
-      downloadProgress = 1.0;
-      statusMessage = 'Native Mandarin voice ready!';
-      onProgress();
-    } catch (e) {
-      isDownloading = false;
-      downloadProgress = 0.0;
-      statusMessage = 'Download failed: $e';
-      onProgress();
-      rethrow;
-    } finally {
-      client.close();
-    }
-  }
-
-  Future<void> deleteModel() async {
-    try {
-      await _wavPlayer.stop();
-      _offlineTts?.free();
-      _offlineTts = null;
-      _engineReady = false;
-      final dir = await _getBaseModelDir();
-      if (await dir.exists()) {
-        await dir.delete(recursive: true);
-      }
-    } catch (_) {}
-  }
-
-  Future<bool> speak({
-    required String text,
-    required bool isMale,
-    required double speed,
-  }) async {
-    try {
-      if (!await ensureEngineInitialized() || _offlineTts == null) {
-        return false;
-      }
-
-      final sid = isMale ? maleSpeakerId : femaleSpeakerId;
-      final clampedSpeed = speed.clamp(0.6, 1.3);
-
-      final generated = _offlineTts!.generate(
-        text: text,
-        sid: sid,
-        speed: clampedSpeed,
-      );
-
-      if (generated.samples.isEmpty || generated.sampleRate <= 0) {
-        return false;
-      }
-
-      final tempDir = await getTemporaryDirectory();
-      final wavPath = '${tempDir.path}/sherpa_tts_out.wav';
-      sherpa_onnx.writeWave(
-        filename: wavPath,
-        samples: generated.samples,
-        sampleRate: generated.sampleRate,
-      );
-
-      await _wavPlayer.stop();
-      await _wavPlayer.setFilePath(wavPath);
-      await _wavPlayer.play();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> stop() async {
-    try {
-      await _wavPlayer.stop();
-    } catch (_) {}
-  }
-}
 
 class TtsService {
   static final TtsService instance = TtsService._();
@@ -331,27 +84,17 @@ class TtsService {
   bool _initialized = false;
   double speed = 0.9; // Range: 0.6x to 1.2x
   String voiceGender = 'female'; // 'female' or 'male'
-  bool useNativeSherpa = true;
 
   Future<void> init(
     double initialSpeed, {
     String? gender,
-    bool? preferNativeSherpa,
   }) async {
     speed = initialSpeed.clamp(0.6, 1.2);
     try {
       final prefs = await SharedPreferences.getInstance();
       voiceGender = gender ?? (prefs.getString('tts_voice_gender') ?? 'female');
-      useNativeSherpa = preferNativeSherpa ??
-          (prefs.getBool('use_native_sherpa_tts') ?? true);
     } catch (_) {
       if (gender != null) voiceGender = gender;
-      if (preferNativeSherpa != null) useNativeSherpa = preferNativeSherpa;
-    }
-
-    // Pre-warm Sherpa-ONNX engine in background if model is already installed
-    if (useNativeSherpa) {
-      unawaited(SherpaNativeTtsEngine.instance.ensureEngineInitialized());
     }
 
     try {
@@ -361,17 +104,6 @@ class TtsService {
       await _applyRate();
       _initialized = true;
     } catch (_) {}
-  }
-
-  Future<void> setUseNativeSherpa(bool enabled) async {
-    useNativeSherpa = enabled;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('use_native_sherpa_tts', enabled);
-    } catch (_) {}
-    if (enabled) {
-      await SherpaNativeTtsEngine.instance.ensureEngineInitialized();
-    }
   }
 
   Future<void> _applyVoiceAndPitch() async {
@@ -444,19 +176,6 @@ class TtsService {
     }
 
     await _tts.stop();
-    await SherpaNativeTtsEngine.instance.stop();
-
-    // 1. Try Native Sherpa-ONNX Offline Voice first if enabled & downloaded
-    if (useNativeSherpa) {
-      final playedNative = await SherpaNativeTtsEngine.instance.speak(
-        text: clean,
-        isMale: voiceGender == 'male',
-        speed: speed,
-      );
-      if (playedNative) return;
-    }
-
-    // 2. Smart fallback to Google / System TTS
     try {
       await _tts.setLanguage('zh-CN');
       await _applyVoiceAndPitch();
@@ -677,6 +396,8 @@ class HskHomeWidgetManager {
       ...repo.hsk1DialogueChapters,
       ...repo.hsk2DialogueChapters,
       ...repo.hsk3DialogueChapters,
+      ...repo.hsk4aDialogueChapters,
+      ...repo.hsk4bDialogueChapters,
     ]) {
       for (final lesson in ch.lessons) {
         lines.addAll(lesson.dialogues);
@@ -699,7 +420,7 @@ class HskHomeWidgetManager {
       final h = l.hanzi.trim();
       return h.contains(cleanWord) &&
           h.length > cleanWord.length &&
-          h.length <= 36;
+          h.length <= 42;
     }).toList();
 
     if (matches.isEmpty) {
@@ -1341,6 +1062,250 @@ class PinyinChartData {
   }
 }
 
+// --- NEW PINYIN TONES & PITCH MASTERY MODELS ---
+
+class ToneExampleItem {
+  final String hanzi;
+  final String pinyin;
+  final String pron;
+  final String bn;
+  final String en;
+
+  const ToneExampleItem({
+    required this.hanzi,
+    required this.pinyin,
+    required this.pron,
+    required this.bn,
+    required this.en,
+  });
+
+  factory ToneExampleItem.fromJson(Map<String, dynamic> json) {
+    return ToneExampleItem(
+      hanzi: (json['hanzi'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      pron: (json['pron'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+    );
+  }
+}
+
+class PitchChartToneItem {
+  final int tone;
+  final String name;
+  final String bnName;
+  final String mark;
+  final String pitchContour;
+  final String description;
+  final List<ToneExampleItem> examples;
+
+  const PitchChartToneItem({
+    required this.tone,
+    required this.name,
+    required this.bnName,
+    required this.mark,
+    required this.pitchContour,
+    required this.description,
+    required this.examples,
+  });
+
+  factory PitchChartToneItem.fromJson(Map<String, dynamic> json) {
+    return PitchChartToneItem(
+      tone: (json['tone'] is int)
+          ? json['tone'] as int
+          : int.tryParse((json['tone'] ?? '0').toString()) ?? 0,
+      name: (json['name'] ?? '').toString(),
+      bnName: (json['bnName'] ?? '').toString(),
+      mark: (json['mark'] ?? '').toString(),
+      pitchContour: (json['pitchContour'] ?? '').toString(),
+      description: (json['description'] ?? '').toString(),
+      examples: (json['examples'] as List<dynamic>? ?? [])
+          .map((e) => ToneExampleItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class ToneSandhiExample {
+  final String hanzi;
+  final String writtenPinyin;
+  final String spokenPinyin;
+  final String pron;
+  final String bn;
+  final String en;
+
+  const ToneSandhiExample({
+    required this.hanzi,
+    required this.writtenPinyin,
+    required this.spokenPinyin,
+    required this.pron,
+    required this.bn,
+    required this.en,
+  });
+
+  factory ToneSandhiExample.fromJson(Map<String, dynamic> json) {
+    return ToneSandhiExample(
+      hanzi: (json['hanzi'] ?? '').toString(),
+      writtenPinyin: (json['writtenPinyin'] ?? '').toString(),
+      spokenPinyin: (json['spokenPinyin'] ?? '').toString(),
+      pron: (json['pron'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+    );
+  }
+}
+
+class ToneSandhiRuleItem {
+  final String id;
+  final String title;
+  final String rule;
+  final List<ToneSandhiExample> examples;
+
+  const ToneSandhiRuleItem({
+    required this.id,
+    required this.title,
+    required this.rule,
+    required this.examples,
+  });
+
+  factory ToneSandhiRuleItem.fromJson(Map<String, dynamic> json) {
+    return ToneSandhiRuleItem(
+      id: (json['id'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      rule: (json['rule'] ?? '').toString(),
+      examples: (json['examples'] as List<dynamic>? ?? [])
+          .map((e) => ToneSandhiExample.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class MinimalPairWord {
+  final int tone;
+  final String hanzi;
+  final String pinyin;
+  final String bn;
+  final String en;
+
+  const MinimalPairWord({
+    required this.tone,
+    required this.hanzi,
+    required this.pinyin,
+    required this.bn,
+    required this.en,
+  });
+
+  factory MinimalPairWord.fromJson(Map<String, dynamic> json) {
+    return MinimalPairWord(
+      tone: (json['tone'] is int)
+          ? json['tone'] as int
+          : int.tryParse((json['tone'] ?? '1').toString()) ?? 1,
+      hanzi: (json['hanzi'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+    );
+  }
+}
+
+class MinimalPairGroup {
+  final String base;
+  final String pron;
+  final List<MinimalPairWord> items;
+
+  const MinimalPairGroup({
+    required this.base,
+    required this.pron,
+    required this.items,
+  });
+
+  factory MinimalPairGroup.fromJson(Map<String, dynamic> json) {
+    return MinimalPairGroup(
+      base: (json['base'] ?? '').toString(),
+      pron: (json['pron'] ?? '').toString(),
+      items: (json['items'] as List<dynamic>? ?? [])
+          .map((e) => MinimalPairWord.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class ToneQuizQuestion {
+  final int id;
+  final String hanzi;
+  final String pinyin;
+  final String pron;
+  final String tone;
+  final String bn;
+  final String en;
+  final List<String> options;
+
+  const ToneQuizQuestion({
+    required this.id,
+    required this.hanzi,
+    required this.pinyin,
+    required this.pron,
+    required this.tone,
+    required this.bn,
+    required this.en,
+    required this.options,
+  });
+
+  factory ToneQuizQuestion.fromJson(Map<String, dynamic> json) {
+    return ToneQuizQuestion(
+      id: (json['id'] is int)
+          ? json['id'] as int
+          : int.tryParse((json['id'] ?? '1').toString()) ?? 1,
+      hanzi: (json['hanzi'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      pron: (json['pron'] ?? '').toString(),
+      tone: (json['tone'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+      options: (json['options'] as List<dynamic>? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+    );
+  }
+}
+
+class PinyinTonesMasteryData {
+  final String title;
+  final String bnTitle;
+  final List<PitchChartToneItem> pitchChart;
+  final List<ToneSandhiRuleItem> toneSandhi;
+  final List<ToneQuizQuestion> toneQuiz;
+  final List<MinimalPairGroup> minimalPairs;
+
+  const PinyinTonesMasteryData({
+    required this.title,
+    required this.bnTitle,
+    required this.pitchChart,
+    required this.toneSandhi,
+    required this.toneQuiz,
+    required this.minimalPairs,
+  });
+
+  factory PinyinTonesMasteryData.fromJson(Map<String, dynamic> json) {
+    return PinyinTonesMasteryData(
+      title: (json['title'] ?? 'Pinyin Tones & Pitch Mastery').toString(),
+      bnTitle: (json['bnTitle'] ?? 'পিনইন টোন ও পিচ মাস্টারি').toString(),
+      pitchChart: (json['pitchChart'] as List<dynamic>? ?? [])
+          .map((e) => PitchChartToneItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      toneSandhi: (json['toneSandhi'] as List<dynamic>? ?? [])
+          .map((e) => ToneSandhiRuleItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      toneQuiz: (json['toneQuiz'] as List<dynamic>? ?? [])
+          .map((e) => ToneQuizQuestion.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      minimalPairs: (json['minimalPairs'] as List<dynamic>? ?? [])
+          .map((e) => MinimalPairGroup.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
 class HanziCourseChar {
   final String char;
   final String pinyin;
@@ -1627,10 +1592,15 @@ class VocabRepository {
   final List<VocabGroup> groups = [];
   final List<VocabWord> allWords = [];
   final List<HanziCourseChapter> hanziChapters = [];
+  final List<HanziCourseChapter> hanziHsk3Chapters = [];
+  final List<HanziCourseChapter> hanziHsk4Chapters = [];
   final List<DialogueChapter> hsk1DialogueChapters = [];
   final List<DialogueChapter> hsk2DialogueChapters = [];
   final List<DialogueChapter> hsk3DialogueChapters = [];
+  final List<DialogueChapter> hsk4aDialogueChapters = [];
+  final List<DialogueChapter> hsk4bDialogueChapters = [];
   PinyinChartData? pinyinChart;
+  PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
 
   Future<List<DialogueChapter>> _loadDialogueAsset(String assetPath) async {
@@ -1651,14 +1621,31 @@ class VocabRepository {
     }
   }
 
+  Future<List<HanziCourseChapter>> _loadHanziAsset(String assetPath) async {
+    try {
+      final hanziRaw = await rootBundle.loadString(assetPath);
+      final decoded = jsonDecode(hanziRaw) as Map<String, dynamic>;
+      final rawChapters = (decoded['chapters'] as List<dynamic>? ?? []);
+      return rawChapters
+          .map((ch) => HanziCourseChapter.fromJson(ch as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     groups.clear();
     allWords.clear();
     hanziChapters.clear();
+    hanziHsk3Chapters.clear();
+    hanziHsk4Chapters.clear();
     hsk1DialogueChapters.clear();
     hsk2DialogueChapters.clear();
     hsk3DialogueChapters.clear();
+    hsk4aDialogueChapters.clear();
+    hsk4bDialogueChapters.clear();
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1705,16 +1692,12 @@ class VocabRepository {
       } catch (_) {}
     }
 
-    try {
-      final hanziRaw =
-          await rootBundle.loadString('assets/vocab/hanzi_course_300.json');
-      final decoded = jsonDecode(hanziRaw) as Map<String, dynamic>;
-      final rawChapters = (decoded['chapters'] as List<dynamic>? ?? []);
-      for (final ch in rawChapters) {
-        hanziChapters
-            .add(HanziCourseChapter.fromJson(ch as Map<String, dynamic>));
-      }
-    } catch (_) {}
+    hanziChapters
+        .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_300.json'));
+    hanziHsk3Chapters
+        .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk3.json'));
+    hanziHsk4Chapters
+        .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk4.json'));
 
     hsk1DialogueChapters
         .addAll(await _loadDialogueAsset('assets/vocab/hsk1_dialogues.json'));
@@ -1722,6 +1705,10 @@ class VocabRepository {
         .addAll(await _loadDialogueAsset('assets/vocab/hsk2_dialogues.json'));
     hsk3DialogueChapters
         .addAll(await _loadDialogueAsset('assets/vocab/hsk3_dialogues.json'));
+    hsk4aDialogueChapters.addAll(
+        await _loadDialogueAsset('assets/vocab/hsk4_a_dialogues.json'));
+    hsk4bDialogueChapters.addAll(
+        await _loadDialogueAsset('assets/vocab/hsk4_b_dialogues.json'));
 
     for (final path in [
       'assets/vocab/pinin-chart.json',
@@ -1735,11 +1722,59 @@ class VocabRepository {
       } catch (_) {}
     }
 
+    try {
+      final tonesRaw =
+          await rootBundle.loadString('assets/vocab/pinyin_tones.json');
+      final decodedTones = jsonDecode(tonesRaw) as Map<String, dynamic>;
+      pinyinTonesMastery = PinyinTonesMasteryData.fromJson(decodedTones);
+    } catch (_) {}
+
     _loaded = true;
   }
 
   List<VocabGroup> bySection(String section) =>
       groups.where((g) => g.section == section).toList();
+
+  /// Returns all unique "tag" categories from departments & daily_nature
+  List<String> getAllCustomDiaryTags() {
+    final seen = <String>{};
+    final result = <String>[];
+    for (final g in groups) {
+      if (g.section == 'department' || g.section == 'daily_nature') {
+        for (final w in g.words) {
+          final t = w.tag.trim();
+          if (t.isNotEmpty && t != 'All' && seen.add(t)) {
+            result.add(t);
+          }
+        }
+      }
+    }
+    return result;
+  }
+
+  /// Filters groups of a section based on user's selected Diary Tags
+  List<VocabGroup> filteredSectionGroups(
+      String section, Set<String>? activeDiaryTags) {
+    final rawGroups = bySection(section);
+    if (activeDiaryTags == null) return rawGroups;
+    if (activeDiaryTags.isEmpty) return [];
+
+    final filtered = <VocabGroup>[];
+    for (final g in rawGroups) {
+      final matchingWords =
+          g.words.where((w) => activeDiaryTags.contains(w.tag.trim())).toList();
+      if (matchingWords.isNotEmpty) {
+        filtered.add(VocabGroup(
+          id: g.id,
+          section: g.section,
+          title: g.title,
+          subtitle: '${matchingWords.length} Selected Words',
+          words: matchingWords,
+        ));
+      }
+    }
+    return filtered;
+  }
 
   VocabGroup? byId(String id) {
     for (final g in groups) {
@@ -1767,13 +1802,24 @@ class VocabRepository {
     );
   }
 
-  List<VocabWord> search(String query, {List<VocabWord>? pool}) {
+  List<VocabWord> search(
+    String query, {
+    List<VocabWord>? pool,
+    Set<String>? activeDiaryTags,
+  }) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return [];
     final qClean = stripPinyinTones(q);
     final source = pool ?? allWords;
 
     return source.where((w) {
+      // Respect Diary Category Filter for department & daily_nature words
+      if (activeDiaryTags != null &&
+          (w.groupId.isNotEmpty &&
+              byId(w.groupId)?.section != 'hsk')) {
+        if (!activeDiaryTags.contains(w.tag.trim())) return false;
+      }
+
       if (w.hanzi.contains(q)) return true;
       if (w.bn.toLowerCase().contains(q)) return true;
       if (w.pron.toLowerCase().contains(q)) return true;
@@ -2154,12 +2200,15 @@ class AppState extends ChangeNotifier {
   double defaultSpeed = 1.0;
   int shadowingGapSeconds = 0;
 
-  // v1.3.0 New States
+  // v1.3.0+ States
   double ttsSpeed = 0.9; // 0.6x to 1.2x
   bool showOnboarding = false;
   bool _initialized = false;
   Set<String> widgetEnabledLevels = {'hsk1', 'hsk2'};
   Map<String, Set<String>> favoriteAudioTracksByCourse = {};
+
+  // Diary Category Filter (null = all tags active by default until customized)
+  Set<String>? enabledDiaryTags;
 
   Set<String> favoriteSliceKeys = {};
   Set<String> favoriteWordKeys = {};
@@ -2173,7 +2222,6 @@ class AppState extends ChangeNotifier {
   final Map<String, String> downloadErrors = {};
   int offlineVersionCounter = 0;
 
-  // Instant In-Memory + Persistent Cache to prevent UI flicker on CourseDetailScreen
   final Set<String> cachedPdfReady = {};
   final Set<String> cachedAudioReady = {};
   final Map<String, Map<String, List<File>>> cachedLessonTracks = {};
@@ -2349,6 +2397,17 @@ class AppState extends ChangeNotifier {
 
     widgetEnabledLevels = await HskHomeWidgetManager.getEnabledLevels(prefs);
 
+    await VocabRepository.instance.ensureLoaded();
+
+    final hasCustomDiary = prefs.getBool('diary_tags_customized') ?? false;
+    if (hasCustomDiary) {
+      enabledDiaryTags =
+          (prefs.getStringList('enabled_diary_tags') ?? []).toSet();
+    } else {
+      enabledDiaryTags =
+          VocabRepository.instance.getAllCustomDiaryTags().toSet();
+    }
+
     final rawAudioFavs = prefs.getString('fav_audio_tracks_map');
     if (rawAudioFavs != null) {
       try {
@@ -2375,10 +2434,17 @@ class AppState extends ChangeNotifier {
     lastStudiedType = prefs.getString('last_studied_type') ?? 'pdf';
     lastLessonIndex = prefs.getInt('last_lesson_index') ?? 0;
 
-    await VocabRepository.instance.ensureLoaded();
     await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
 
     _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> saveDiaryTags(Set<String> selectedTags) async {
+    enabledDiaryTags = Set<String>.from(selectedTags);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('diary_tags_customized', true);
+    await prefs.setStringList('enabled_diary_tags', selectedTags.toList());
     notifyListeners();
   }
 
@@ -2402,7 +2468,7 @@ class AppState extends ChangeNotifier {
     if (enabled) {
       next.add(levelId);
     } else {
-      if (next.length <= 1) return; // Always keep at least 1 level active
+      if (next.length <= 1) return;
       next.remove(levelId);
     }
     widgetEnabledLevels = next;
@@ -3053,7 +3119,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH HSK 1-3 DIALOGUES, PINYIN CHART & HANZI)
+// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN & DIARY FILTER)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -3070,7 +3136,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSearchChanged(String q) {
     setState(() {
-      _searchResults = VocabRepository.instance.search(q);
+      _searchResults = VocabRepository.instance.search(
+        q,
+        activeDiaryTags: widget.appState.enabledDiaryTags,
+      );
     });
   }
 
@@ -3729,8 +3798,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDrawer(BuildContext context) {
     final repo = VocabRepository.instance;
     final hskGroups = repo.bySection('hsk');
-    final deptGroups = repo.bySection('department');
-    final dailyGroups = repo.bySection('daily_nature');
+    final deptGroups = repo.filteredSectionGroups(
+        'department', widget.appState.enabledDiaryTags);
+    final dailyGroups = repo.filteredSectionGroups(
+        'daily_nature', widget.appState.enabledDiaryTags);
 
     const boldDrawerTitle = TextStyle(
       fontWeight: FontWeight.bold,
@@ -3794,7 +3865,7 @@ class _HomeScreenState extends State<HomeScreen> {
             initiallyExpanded: false,
             leading: const Icon(Icons.forum_rounded, color: kImperialRed),
             title: const Text(
-              'Dialogues & Pinyin Chart',
+              'Dialogues & Pinyin Mastery',
               style: boldDrawerTitle,
             ),
             children: [
@@ -3867,15 +3938,64 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
               ),
+              if (repo.hsk4aDialogueChapters.isNotEmpty)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.chat_bubble_outline_rounded,
+                      size: 19, color: kImperialRed),
+                  title: const Text(
+                    'HSK 4A Dialogues (Ch 1–10)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Upper-Intermediate (上) + বাংলা অর্থ'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DialogueCourseScreen(
+                          levelTitle: 'HSK 4A Dialogues',
+                          chapters: repo.hsk4aDialogueChapters,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              if (repo.hsk4bDialogueChapters.isNotEmpty)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.chat_bubble_outline_rounded,
+                      size: 19, color: kImperialRed),
+                  title: const Text(
+                    'HSK 4B Dialogues (Ch 11–20)',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Upper-Intermediate (下) + বাংলা অর্থ'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DialogueCourseScreen(
+                          levelTitle: 'HSK 4B Dialogues',
+                          chapters: repo.hsk4bDialogueChapters,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ListTile(
                 dense: true,
                 leading: const Icon(Icons.grid_on_rounded,
                     size: 19, color: kImperialRed),
                 title: const Text(
-                  'Pinyin Initials & Finals Chart',
+                  'Pinyin, Tones & Pitch Mastery',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('২১টি Initial, ৩৬টি Final ও কম্বিনেশন'),
+                subtitle:
+                    const Text('Initials, Finals, Minimal Pairs & 100 Quiz'),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -3883,6 +4003,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     MaterialPageRoute(
                       builder: (_) => PinyinChartScreen(
                         chartData: repo.pinyinChart,
+                        tonesData: repo.pinyinTonesMastery,
                         appState: widget.appState,
                       ),
                     ),
@@ -3927,82 +4048,64 @@ class _HomeScreenState extends State<HomeScreen> {
                         ))
                     .toList(),
           ),
-          ExpansionTile(
-            initiallyExpanded: false,
-            leading: const Icon(Icons.work_rounded, color: kImperialRed),
-            title: const Text(
-              'Professions & Designations',
-              style: boldDrawerTitle,
+          if (deptGroups.isNotEmpty)
+            ExpansionTile(
+              initiallyExpanded: false,
+              leading: const Icon(Icons.work_rounded, color: kImperialRed),
+              title: const Text(
+                'Professions & Designations',
+                style: boldDrawerTitle,
+              ),
+              children: deptGroups
+                  .map((g) => ListTile(
+                        dense: true,
+                        title: Text(
+                          g.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(g.subtitle),
+                        trailing: widget.appState.isAnySlicePinnedForGroup(g.id)
+                            ? const Icon(Icons.star_rounded,
+                                color: Colors.amber, size: 18)
+                            : null,
+                        onTap: () {
+                          Navigator.pop(context);
+                          _openGroup(g);
+                        },
+                      ))
+                  .toList(),
             ),
-            children: deptGroups.isEmpty
-                ? [
-                    const ListTile(
-                      title: Text(
-                        'Add departments.json to assets/vocab/',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    )
-                  ]
-                : deptGroups
-                    .map((g) => ListTile(
-                          dense: true,
-                          title: Text(
-                            g.title,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(g.subtitle),
-                          trailing:
-                              widget.appState.isAnySlicePinnedForGroup(g.id)
-                                  ? const Icon(Icons.star_rounded,
-                                      color: Colors.amber, size: 18)
-                                  : null,
-                          onTap: () {
-                            Navigator.pop(context);
-                            _openGroup(g);
-                          },
-                        ))
-                    .toList(),
-          ),
-          ExpansionTile(
-            initiallyExpanded: false,
-            leading: const Icon(Icons.eco_rounded, color: kImperialRed),
-            title: const Text(
-              'Daily Life & Nature',
-              style: boldDrawerTitle,
+          if (dailyGroups.isNotEmpty)
+            ExpansionTile(
+              initiallyExpanded: false,
+              leading: const Icon(Icons.eco_rounded, color: kImperialRed),
+              title: const Text(
+                'Daily Life & Nature',
+                style: boldDrawerTitle,
+              ),
+              children: dailyGroups
+                  .map((g) => ListTile(
+                        dense: true,
+                        title: Text(
+                          g.title,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(g.subtitle),
+                        trailing: widget.appState.isAnySlicePinnedForGroup(g.id)
+                            ? const Icon(Icons.star_rounded,
+                                color: Colors.amber, size: 18)
+                            : null,
+                        onTap: () {
+                          Navigator.pop(context);
+                          _openGroup(g);
+                        },
+                      ))
+                  .toList(),
             ),
-            children: dailyGroups.isEmpty
-                ? [
-                    const ListTile(
-                      title: Text(
-                        'Add daily_nature_a.json & b.json to assets/vocab/',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    )
-                  ]
-                : dailyGroups
-                    .map((g) => ListTile(
-                          dense: true,
-                          title: Text(
-                            g.title,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text(g.subtitle),
-                          trailing:
-                              widget.appState.isAnySlicePinnedForGroup(g.id)
-                                  ? const Icon(Icons.star_rounded,
-                                      color: Colors.amber, size: 18)
-                                  : null,
-                          onTap: () {
-                            Navigator.pop(context);
-                            _openGroup(g);
-                          },
-                        ))
-                    .toList(),
-          ),
           ListTile(
             leading: const Icon(Icons.brush_rounded, color: kImperialRed),
             title: const Text('Hanzi Writing Course', style: boldDrawerTitle),
-            subtitle: const Text('HSK 1–2 (300 Hanzi) • Stroke steps + grid'),
+            subtitle: const Text('HSK 1–2, HSK 3 & HSK 4 • Stroke grid'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -4018,7 +4121,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ListTile(
             leading: const Icon(Icons.settings_rounded, color: kImperialRed),
             title: const Text('Settings', style: boldDrawerTitle),
-            subtitle: const Text('Voice, Widget Topics, Theme & Storage'),
+            subtitle: const Text('Voice, Diary Topics, Widget & Storage'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -4050,7 +4153,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ============================================================================
-// 7B. HSK 1, HSK 2 & HSK 3 DIALOGUES SCREEN (WITH TTS & POS COLOR CODING)
+// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS & POS COLOR CODING)
 // ============================================================================
 
 class DialogueCourseScreen extends StatefulWidget {
@@ -4430,18 +4533,30 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
 }
 
 // ============================================================================
-// 7C. PINYIN INITIALS & FINALS COMBINATION CHART SCREEN (TAP TO SPEAK)
+// 7C. PINYIN CHART, MINIMAL PAIRS & 100-WORD TONE QUIZ SCREEN
 // ============================================================================
 
-class PinyinChartScreen extends StatelessWidget {
+class PinyinChartScreen extends StatefulWidget {
   final PinyinChartData? chartData;
+  final PinyinTonesMasteryData? tonesData;
   final AppState appState;
 
   const PinyinChartScreen({
     super.key,
     required this.chartData,
+    required this.tonesData,
     required this.appState,
   });
+
+  @override
+  State<PinyinChartScreen> createState() => _PinyinChartScreenState();
+}
+
+class _PinyinChartScreenState extends State<PinyinChartScreen> {
+  int _quizIndex = 0;
+  int _quizScore = 0;
+  String? _selectedAnswer;
+  bool _quizCompleted = false;
 
   static const Map<String, String> _syllableToHanzi = {
     'ba': '八', 'pa': '怕', 'ma': '妈', 'fa': '发',
@@ -4489,11 +4604,11 @@ class PinyinChartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = appState.isDarkMode;
+    final isDark = widget.appState.isDarkMode;
 
-    if (chartData == null) {
+    if (widget.chartData == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Pinyin Initials & Finals Chart')),
+        appBar: AppBar(title: const Text('Pinyin, Tones & Pitch Mastery')),
         body: const Center(
           child: Padding(
             padding: EdgeInsets.all(24),
@@ -4506,28 +4621,41 @@ class PinyinChartScreen extends StatelessWidget {
       );
     }
 
-    final data = chartData!;
+    final data = widget.chartData!;
+    final tonesData = widget.tonesData;
 
     return DefaultTabController(
-      length: 4,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Pinyin Initials & Finals'),
+          title: const Text('Pinyin & Tones Mastery'),
           bottom: const TabBar(
             isScrollable: true,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.amber,
             tabs: [
+              Tab(text: 'Minimal Pairs'),
+              Tab(text: 'Tone Quiz (100)'),
+              Tab(text: 'Pitch & Sandhi'),
               Tab(text: 'Combinations'),
               Tab(text: '21 Initials'),
               Tab(text: '36 Finals'),
-              Tab(text: 'Tones & Rules'),
             ],
           ),
         ),
         body: TabBarView(
           children: [
+            // TAB 1: MINIMAL PAIRS (25 Tone Quartets)
+            _buildMinimalPairsTab(tonesData, isDark),
+
+            // TAB 2: LISTENING TONE QUIZ (100 Words)
+            _buildToneQuizTab(tonesData, isDark),
+
+            // TAB 3: PITCH CHART & TONE SANDHI RULES
+            _buildPitchAndSandhiTab(tonesData, data, isDark),
+
+            // TAB 4: COMBINATIONS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.combinations.length,
@@ -4630,6 +4758,8 @@ class PinyinChartScreen extends StatelessWidget {
                 );
               },
             ),
+
+            // TAB 5: 21 INITIALS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.initials.length,
@@ -4658,6 +4788,8 @@ class PinyinChartScreen extends StatelessWidget {
                 );
               },
             ),
+
+            // TAB 6: 36 FINALS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.finals.length,
@@ -4687,56 +4819,542 @@ class PinyinChartScreen extends StatelessWidget {
                 );
               },
             ),
-            ListView(
-              padding: const EdgeInsets.all(14),
-              children: [
-                const Text(
-                  'Mandarin 4 Tones + Neutral Tone (Tap to listen)',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: kImperialRed,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ...data.tones.map((t) => Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        onTap: () => TtsService.instance.speak(t.example),
-                        title: Text(
-                          '${t.tone}: ${t.example} — ${t.bnMeaning}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(t.pitch),
-                        trailing: const Icon(Icons.volume_up_rounded,
-                            color: kImperialRed),
-                      ),
-                    )),
-                const SizedBox(height: 14),
-                const Text(
-                  'Important Pinyin Rules (গুরুত্বপূর্ণ নিয়মাবলি)',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: kImperialRed,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ...data.rules.map((r) => Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        title: Text(
-                          r.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(r.detail),
-                      ),
-                    )),
-              ],
-            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildMinimalPairsTab(PinyinTonesMasteryData? tonesData, bool isDark) {
+    final pairs = tonesData?.minimalPairs ?? [];
+    if (pairs.isEmpty) {
+      return const Center(
+        child: Text('Minimal Pairs data not found in pinyin_tones.json'),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(14),
+      itemCount: pairs.length,
+      itemBuilder: (_, i) {
+        final grp = pairs[i];
+        return Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isDark ? kNightCard : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white12
+                  : kImperialRed.withValues(alpha: 0.28),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: kImperialRed,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${grp.base.toUpperCase()} (${grp.pron})',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Tap any tone card to compare voice & meaning',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: grp.items.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  childAspectRatio: 1.65,
+                ),
+                itemBuilder: (_, idx) {
+                  final item = grp.items[idx];
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => TtsService.instance.speak(item.hanzi),
+                    child: Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.black26
+                            : const Color(0xFFFDF8EE),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: kImperialGold.withValues(alpha: 0.55),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    item.hanzi,
+                                    style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: kImperialRed,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    item.pinyin,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: kImperialRed.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  'T${item.tone}',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: kImperialRed,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            '${item.bn} (${item.en})',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? Colors.white70 : Colors.black87,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildToneQuizTab(PinyinTonesMasteryData? tonesData, bool isDark) {
+    final questions = tonesData?.toneQuiz ?? [];
+    if (questions.isEmpty) {
+      return const Center(
+        child: Text('Tone Quiz data not found in pinyin_tones.json'),
+      );
+    }
+
+    if (_quizCompleted) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.emoji_events_rounded,
+                  size: 64, color: kImperialGold),
+              const SizedBox(height: 12),
+              const Text(
+                'Tone Mastery Quiz Completed!',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Your Score: $_quizScore / ${questions.length}',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: kImperialRed),
+                onPressed: () {
+                  setState(() {
+                    _quizIndex = 0;
+                    _quizScore = 0;
+                    _selectedAnswer = null;
+                    _quizCompleted = false;
+                  });
+                },
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('Restart 100-Word Quiz'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final q = questions[_quizIndex.clamp(0, questions.length - 1)];
+    final answered = _selectedAnswer != null;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Question ${_quizIndex + 1} of ${questions.length}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: kImperialRed.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'Score: $_quizScore',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: kImperialRed,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: isDark ? kNightCard : kWarmCream,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: kImperialGold.withValues(alpha: 0.65),
+            ),
+          ),
+          child: Column(
+            children: [
+              const Text(
+                'Tap the speaker, listen carefully, and pick the exact tone:',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                borderRadius: BorderRadius.circular(40),
+                onTap: () => TtsService.instance.speak(q.hanzi),
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: const BoxDecoration(
+                    color: kImperialRed,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.volume_up_rounded,
+                    color: Colors.white,
+                    size: 38,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (answered) ...[
+                Text(
+                  '${q.hanzi}  •  ${q.pinyin}',
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${q.bn} (${q.en}) • উচ্চারণ: ${q.pron}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ] else ...[
+                const Text(
+                  '(Hanzi & meaning will reveal after you answer)',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        ...q.options.map((opt) {
+          Color? tileColor;
+          if (answered) {
+            if (opt == q.pinyin) {
+              tileColor = Colors.green.withValues(alpha: 0.22);
+            } else if (opt == _selectedAnswer) {
+              tileColor = kImperialRed.withValues(alpha: 0.22);
+            }
+          }
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Material(
+              color: tileColor ?? (isDark ? kNightCard : Colors.white),
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: answered
+                    ? null
+                    : () {
+                        setState(() {
+                          _selectedAnswer = opt;
+                          if (opt == q.pinyin) _quizScore++;
+                        });
+                      },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: answered && opt == q.pinyin
+                          ? Colors.green
+                          : (isDark ? Colors.white12 : Colors.black12),
+                      width: answered && opt == q.pinyin ? 1.8 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        opt,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (answered && opt == q.pinyin)
+                        const Icon(Icons.check_circle_rounded,
+                            color: Colors.green),
+                      if (answered &&
+                          opt == _selectedAnswer &&
+                          opt != q.pinyin)
+                        const Icon(Icons.cancel_rounded, color: kImperialRed),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+        if (answered) ...[
+          const SizedBox(height: 8),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: kImperialRed,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            onPressed: () {
+              setState(() {
+                if (_quizIndex < questions.length - 1) {
+                  _quizIndex++;
+                  _selectedAnswer = null;
+                  TtsService.instance.speak(questions[_quizIndex].hanzi);
+                } else {
+                  _quizCompleted = true;
+                }
+              });
+            },
+            child: Text(
+              _quizIndex < questions.length - 1
+                  ? 'Next Word →'
+                  : 'Finish Quiz',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPitchAndSandhiTab(
+    PinyinTonesMasteryData? tonesData,
+    PinyinChartData data,
+    bool isDark,
+  ) {
+    final pitchList = tonesData?.pitchChart ?? [];
+    final sandhiList = tonesData?.toneSandhi ?? [];
+
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        const Text(
+          '4 Mandarin Tones + Neutral Tone Pitch Chart',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: kImperialRed,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (pitchList.isNotEmpty)
+          ...pitchList.map((pt) => Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${pt.bnName} (${pt.mark})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14.5,
+                                color: kImperialRed,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: kImperialRed.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Pitch: ${pt.pitchContour}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: kImperialRed,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        pt.description,
+                        style: const TextStyle(fontSize: 12.5, height: 1.4),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: pt.examples
+                            .map((ex) => ActionChip(
+                                  avatar: const Icon(Icons.volume_up_rounded,
+                                      size: 15, color: kImperialRed),
+                                  label: Text(
+                                      '${ex.hanzi} (${ex.pinyin}) • ${ex.bn}'),
+                                  onPressed: () =>
+                                      TtsService.instance.speak(ex.hanzi),
+                                ))
+                            .toList(),
+                      ),
+                    ],
+                  ),
+                ),
+              ))
+        else
+          ...data.tones.map((t) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  onTap: () => TtsService.instance.speak(t.example),
+                  title: Text(
+                    '${t.tone}: ${t.example} — ${t.bnMeaning}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(t.pitch),
+                  trailing:
+                      const Icon(Icons.volume_up_rounded, color: kImperialRed),
+                ),
+              )),
+        const SizedBox(height: 14),
+        const Text(
+          'Tone Sandhi Rules (টোন পরিবর্তনের নিয়ম)',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: kImperialRed,
+          ),
+        ),
+        const SizedBox(height: 8),
+        ...sandhiList.map((sr) => Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      sr.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14.5,
+                        color: kImperialRed,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      sr.rule,
+                      style: const TextStyle(fontSize: 12.5, height: 1.4),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: sr.examples
+                          .map((ex) => ActionChip(
+                                avatar: const Icon(Icons.volume_up_rounded,
+                                    size: 15, color: kImperialRed),
+                                label: Text(
+                                    '${ex.hanzi}: ${ex.writtenPinyin} → ${ex.spokenPinyin} (${ex.bn})'),
+                                onPressed: () =>
+                                    TtsService.instance.speak(ex.hanzi),
+                              ))
+                          .toList(),
+                    ),
+                  ],
+                ),
+              ),
+            )),
+      ],
     );
   }
 }
@@ -5894,7 +6512,7 @@ class _FullScreenFavoriteWritingScreenState
 }
 
 // ============================================================================
-// 10C. HANZI WRITING COURSE SCREEN (3-STEP FLIP: TRACE -> SELF-TEST -> CHECK)
+// 10C. HANZI WRITING COURSE SCREEN (HSK 1-2, HSK 3 & HSK 4 COURSES)
 // ============================================================================
 
 class HanziWritingCourseScreen extends StatefulWidget {
@@ -5908,6 +6526,7 @@ class HanziWritingCourseScreen extends StatefulWidget {
 
 class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     with SingleTickerProviderStateMixin {
+  String _selectedLevelKey = 'hsk12'; // 'hsk12', 'hsk3', 'hsk4'
   int _chapterIdx = 0;
   int _charIdx = 0;
   int _activeStep = 0;
@@ -5920,8 +6539,16 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
 
-  List<HanziCourseChapter> get _chapters =>
-      VocabRepository.instance.hanziChapters;
+  List<HanziCourseChapter> get _chapters {
+    final repo = VocabRepository.instance;
+    if (_selectedLevelKey == 'hsk3' && repo.hanziHsk3Chapters.isNotEmpty) {
+      return repo.hanziHsk3Chapters;
+    }
+    if (_selectedLevelKey == 'hsk4' && repo.hanziHsk4Chapters.isNotEmpty) {
+      return repo.hanziHsk4Chapters;
+    }
+    return repo.hanziChapters;
+  }
 
   HanziCourseChapter get _chapter =>
       _chapters[_chapterIdx.clamp(0, _chapters.length - 1)];
@@ -5945,6 +6572,20 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
   void dispose() {
     _flipController.dispose();
     super.dispose();
+  }
+
+  void _switchCourse(String levelKey) {
+    _flipController.reset();
+    setState(() {
+      _selectedLevelKey = levelKey;
+      _chapterIdx = 0;
+      _charIdx = 0;
+      _activeStep = 0;
+      _strokes.clear();
+      _currentStroke = [];
+      _isSelfTestMode = false;
+      _showColoredCheckChar = false;
+    });
   }
 
   void _selectChar(int idx) {
@@ -5985,6 +6626,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
+    final repo = VocabRepository.instance;
 
     if (_chapters.isEmpty) {
       return Scaffold(
@@ -5993,7 +6635,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'Please ensure assets/vocab/hanzi_course_300.json is present.',
+              'Please ensure Hanzi course JSON files are present in assets/vocab/.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -6011,10 +6653,45 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
       ),
       body: Column(
         children: [
+          // Course Selector Bar (HSK 1-2, HSK 3, HSK 4)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ChoiceChip(
+                    label: const Center(child: Text('HSK 1–2 (300)')),
+                    selected: _selectedLevelKey == 'hsk12',
+                    onSelected: (_) => _switchCourse('hsk12'),
+                  ),
+                ),
+                if (repo.hanziHsk3Chapters.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text('HSK 3 Hanzi')),
+                      selected: _selectedLevelKey == 'hsk3',
+                      onSelected: (_) => _switchCourse('hsk3'),
+                    ),
+                  ),
+                ],
+                if (repo.hanziHsk4Chapters.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Center(child: Text('HSK 4 Hanzi')),
+                      selected: _selectedLevelKey == 'hsk4',
+                      onSelected: (_) => _switchCourse('hsk4'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
           SizedBox(
-            height: 46,
+            height: 44,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               scrollDirection: Axis.horizontal,
               itemCount: _chapters.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -8538,7 +9215,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS SCREEN (PURE CONTROLS + WIDGET TOPICS) & SEPARATE ABOUT SCREEN
+// 17. SETTINGS SCREEN (DIARY CATEGORY SELECTOR, GOOGLE TTS & WIDGET)
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -8550,78 +9227,114 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _nativeModelInstalled = false;
-  bool _checkingModel = true;
+  Future<void> _openDiaryCategoryDialog() async {
+    final allTags = VocabRepository.instance.getAllCustomDiaryTags();
+    final currentSelected = Set<String>.from(
+        widget.appState.enabledDiaryTags ?? allTags.toSet());
 
-  @override
-  void initState() {
-    super.initState();
-    _refreshNativeModelStatus();
-  }
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text(
+                'Vocabulary Diary Filter',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                height: 380,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Select which Profession, Garments, or Daily Life chapters appear in your menu & search:',
+                      style: TextStyle(fontSize: 12.5, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              currentSelected.addAll(allTags);
+                            });
+                          },
+                          child: const Text('Select All'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            setDialogState(() {
+                              currentSelected.clear();
+                            });
+                          },
+                          child: const Text('Clear All'),
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: allTags.length,
+                        itemBuilder: (_, idx) {
+                          final tag = allTags[idx];
+                          final checked = currentSelected.contains(tag);
+                          return CheckboxListTile(
+                            dense: true,
+                            activeColor: kImperialRed,
+                            title: Text(
+                              tag,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            value: checked,
+                            onChanged: (v) {
+                              setDialogState(() {
+                                if (v == true) {
+                                  currentSelected.add(tag);
+                                } else {
+                                  currentSelected.remove(tag);
+                                }
+                              });
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: kImperialRed),
+                  onPressed: () => Navigator.pop(ctx, currentSelected),
+                  child: const Text('OK / Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
 
-  Future<void> _refreshNativeModelStatus() async {
-    final installed = await SherpaNativeTtsEngine.instance.isModelInstalled();
-    if (mounted) {
-      setState(() {
-        _nativeModelInstalled = installed;
-        _checkingModel = false;
-      });
-    }
-  }
-
-  Future<void> _startNativeVoiceDownload() async {
-    try {
-      await SherpaNativeTtsEngine.instance.downloadAndInstallModel(
-        onProgress: () {
-          if (mounted) setState(() {});
-        },
-      );
-      await _refreshNativeModelStatus();
+    if (result != null) {
+      await widget.appState.saveDiaryTags(result);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-                'Native Chinese Male & Female offline voices installed!'),
+                'Saved ${result.length} active categories to your Diary!'),
             backgroundColor: Colors.green,
           ),
         );
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Voice download error: $e'),
-            backgroundColor: kImperialRed,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _confirmDeleteNativeVoice() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Remove Native Offline Voice?'),
-        content: const Text(
-          'This will delete the downloaded Sherpa-ONNX Mandarin voice model (~35 MB) and switch back to Google TTS.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: kImperialRed),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirm == true) {
-      await SherpaNativeTtsEngine.instance.deleteModel();
-      await _refreshNativeModelStatus();
     }
   }
 
@@ -8634,7 +9347,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       color: isDark ? Colors.white : const Color(0xFF1F1F1F),
     );
     final profTopics = HskHomeWidgetManager.getProfessionalTopicOptions();
-    final sherpa = SherpaNativeTtsEngine.instance;
+    final totalDiaryTags =
+        VocabRepository.instance.getAllCustomDiaryTags().length;
+    final activeDiaryCount =
+        widget.appState.enabledDiaryTags?.length ?? totalDiaryTags;
 
     return AnimatedBuilder(
       animation: widget.appState,
@@ -8667,9 +9383,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 2. OFFLINE MANDARIN PRONUNCIATION (SHERPA-ONNX + GOOGLE TTS)
+              // 2. VOCABULARY DIARY FILTER (PROFESSIONS & DAILY LIFE)
               Text(
-                'OFFLINE MANDARIN PRONUNCIATION (TTS)',
+                'PROFESSIONS & DAILY LIFE DIARY',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.menu_book_rounded,
+                    color: kImperialRed),
+                title: Text('Customize Active Chapters & Fields',
+                    style: optionTitleStyle),
+                subtitle: Text(
+                  '$activeDiaryCount of $totalDiaryTags topics active (Garments, Office, Daily Life, etc.)',
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: _openDiaryCategoryDialog,
+              ),
+              const Divider(),
+              const SizedBox(height: 6),
+
+              // 3. GOOGLE TTS PRONUNCIATION SETTINGS
+              Text(
+                'MANDARIN PRONUNCIATION (GOOGLE TTS)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 12.5,
@@ -8678,151 +9420,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 10),
-
-              // Native Sherpa-ONNX Voice Pack Card
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: isDark ? kNightCard : kWarmCream,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: _nativeModelInstalled
-                        ? Colors.green.withValues(alpha: 0.55)
-                        : kImperialGold.withValues(alpha: 0.65),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          _nativeModelInstalled
-                              ? Icons.verified_rounded
-                              : Icons.record_voice_over_rounded,
-                          color: _nativeModelInstalled
-                              ? Colors.green
-                              : kImperialRed,
-                          size: 22,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Native Chinese Voice Pack (Sherpa-ONNX)',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: isDark ? Colors.white : Colors.black87,
-                            ),
-                          ),
-                        ),
-                        if (_nativeModelInstalled)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.green.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              'Installed',
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11.5,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      _nativeModelInstalled
-                          ? 'Natural offline Mandarin Male & Female neural voices are active. Automatic fallback to Google TTS if disabled.'
-                          : 'Download once (~35 MB) for crystal-clear offline native Chinese Male & Female voices without needing Google TTS packs.',
-                      style: TextStyle(
-                        fontSize: 12.2,
-                        height: 1.4,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    if (sherpa.isDownloading) ...[
-                      LinearProgressIndicator(
-                        value: sherpa.downloadProgress > 0
-                            ? sherpa.downloadProgress
-                            : null,
-                        color: kImperialRed,
-                        backgroundColor: kImperialRed.withValues(alpha: 0.15),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        sherpa.statusMessage,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: kImperialRed,
-                        ),
-                      ),
-                    ] else if (_checkingModel) ...[
-                      const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ] else if (!_nativeModelInstalled) ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: kImperialRed,
-                            foregroundColor: Colors.white,
-                          ),
-                          onPressed: _startNativeVoiceDownload,
-                          icon: const Icon(Icons.download_rounded, size: 19),
-                          label: const Text(
-                            'Download Native Male & Female Voice (~35 MB)',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ),
-                    ] else ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: SwitchListTile(
-                              contentPadding: EdgeInsets.zero,
-                              dense: true,
-                              title: const Text(
-                                'Use Native Sherpa Voice',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                              value: TtsService.instance.useNativeSherpa,
-                              activeColor: kImperialRed,
-                              onChanged: (v) async {
-                                await TtsService.instance
-                                    .setUseNativeSherpa(v);
-                                if (mounted) setState(() {});
-                              },
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Delete Native Voice Pack',
-                            onPressed: _confirmDeleteNativeVoice,
-                            icon: const Icon(Icons.delete_outline_rounded,
-                                color: kImperialRed),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -8931,7 +9528,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 3. ANDROID HOME SCREEN WIDGET
+              // 4. ANDROID HOME SCREEN WIDGET
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
@@ -9035,7 +9632,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 4. AUDIO STUDY PREFERENCES
+              // 5. AUDIO STUDY PREFERENCES
               Text(
                 'AUDIO STUDY PREFERENCES',
                 style: TextStyle(
@@ -9119,7 +9716,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 5. OFFLINE STORAGE
+              // 6. OFFLINE STORAGE
               Text(
                 'OFFLINE STORAGE',
                 style: TextStyle(
