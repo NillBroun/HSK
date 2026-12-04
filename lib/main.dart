@@ -332,10 +332,14 @@ class HskHomeWidgetManager {
         lower.contains('qc')) {
       return 'GARMENTS';
     }
-    if (lower.contains('office') || lower.contains('business')) {
+    if (lower.contains('office') ||
+        lower.contains('business') ||
+        lower.contains('corporate')) {
       return 'OFFICE';
     }
-    if (lower.contains('factory') || lower.contains('machine')) {
+    if (lower.contains('factory') ||
+        lower.contains('machine') ||
+        lower.contains('engineering')) {
       return 'FACTORY';
     }
     if (lower.contains('travel') || lower.contains('transport')) {
@@ -356,35 +360,23 @@ class HskHomeWidgetManager {
     return firstWord.length > 9 ? firstWord.substring(0, 9) : firstWord;
   }
 
-  static List<WidgetTopicOption> getProfessionalTopicOptions() {
-    final repo = VocabRepository.instance;
-    final extraGroups = [
-      ...repo.bySection('department'),
-      ...repo.bySection('daily_nature'),
-    ];
-    return extraGroups
-        .map((g) => WidgetTopicOption(
-              id: 'grp:${g.id}',
-              chipLabel: g.title,
-              badgeLabel: _buildShortBadge(g.id, g.title),
-              isCoreHsk: false,
-            ))
-        .toList();
-  }
-
   static Future<Set<String>> getEnabledLevels(
       [SharedPreferences? existingPrefs]) async {
     final prefs = existingPrefs ?? await SharedPreferences.getInstance();
     final saved = prefs.getStringList('widget_enabled_levels');
-    if (saved == null || saved.isEmpty) {
+    if (saved == null) {
       return {'hsk1', 'hsk2'};
     }
-    return saved.toSet();
+    // Keep only core HSK levels and favorites (remove any legacy grp: keys)
+    return saved
+        .where((id) => id == favoritesTopicId || allLevelIds.contains(id))
+        .toSet();
   }
 
   static Future<void> setEnabledLevels(Set<String> levels) async {
     final prefs = await SharedPreferences.getInstance();
-    final safe = levels.isEmpty ? {'hsk1'} : levels;
+    final diaryTags = prefs.getStringList('widget_diary_tags') ?? [];
+    final safe = (levels.isEmpty && diaryTags.isEmpty) ? {'hsk1'} : levels;
     await prefs.setStringList('widget_enabled_levels', safe.toList());
     await refreshRandomWord(prefs: prefs);
   }
@@ -446,7 +438,7 @@ class HskHomeWidgetManager {
 
     final allDialogueLines = _collectAllDialogueLines();
     final rnd = math.Random();
-    final List pool = [];
+    final List> pool = [];
     final Set<String> addedFavHanzi = {};
 
     final fileMap = {
@@ -549,35 +541,39 @@ class HskHomeWidgetManager {
       }
     }
 
+    // Selected 26 Profession & Daily Life Topics for Widget
+    final widgetDiaryTags =
+        (p.getStringList('widget_diary_tags') ?? []).toSet();
+    if (widgetDiaryTags.isNotEmpty) {
+      final extraGroups = [
+        ...VocabRepository.instance.bySection('department'),
+        ...VocabRepository.instance.bySection('daily_nature'),
+      ];
+      for (final g in extraGroups) {
+        for (final w in g.words) {
+          if (!widgetDiaryTags.contains(w.tag.trim())) continue;
+          final hanzi = w.hanzi.trim();
+          if (hanzi.isEmpty) continue;
+          final badge = _buildShortBadge(g.id, w.tag);
+          final combinedMeaning = w.pron.trim().isNotEmpty
+              ? '${w.bn.trim()} (${w.pron.trim()})'
+              : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
+          final ex = _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
+          pool.add({
+            'level': badge,
+            'hanzi': hanzi,
+            'pinyin': w.pinyin,
+            'meaning': combinedMeaning,
+            'ex_hanzi': ex['ex_hanzi']!,
+            'ex_pinyin': ex['ex_pinyin']!,
+            'ex_meaning': ex['ex_meaning']!,
+          });
+        }
+      }
+    }
+
     for (final key in enabled) {
       if (key == favoritesTopicId) continue;
-
-      if (key.startsWith('grp:')) {
-        final grpId = key.substring(4);
-        final grp = VocabRepository.instance.byId(grpId);
-        if (grp != null) {
-          final badge = _buildShortBadge(grp.id, grp.title);
-          for (final w in grp.words) {
-            final hanzi = w.hanzi.trim();
-            if (hanzi.isEmpty) continue;
-            final combinedMeaning = w.pron.trim().isNotEmpty
-                ? '${w.bn.trim()} (${w.pron.trim()})'
-                : (w.bn.trim().isNotEmpty ? w.bn.trim() : w.en.trim());
-            final ex =
-                _findRandomDialogueSentence(hanzi, allDialogueLines, rnd);
-            pool.add({
-              'level': badge,
-              'hanzi': hanzi,
-              'pinyin': w.pinyin,
-              'meaning': combinedMeaning,
-              'ex_hanzi': ex['ex_hanzi']!,
-              'ex_pinyin': ex['ex_pinyin']!,
-              'ex_meaning': ex['ex_meaning']!,
-            });
-          }
-        }
-        continue;
-      }
 
       final paths = fileMap[key] ?? [];
       for (final assetPath in paths) {
@@ -627,15 +623,15 @@ class HskHomeWidgetManager {
     };
 
     if (pool.isNotEmpty) {
-      final item = pool[rnd.nextInt(pool.length)] as Map;
+      final item = pool[rnd.nextInt(pool.length)];
       picked = {
-        'level': item['level'].toString(),
-        'hanzi': item['hanzi'].toString(),
-        'pinyin': item['pinyin'].toString(),
-        'meaning': item['meaning'].toString(),
-        'ex_hanzi': (item['ex_hanzi'] ?? '').toString(),
-        'ex_pinyin': (item['ex_pinyin'] ?? '').toString(),
-        'ex_meaning': (item['ex_meaning'] ?? '').toString(),
+        'level': item['level'] ?? 'HSK 1',
+        'hanzi': item['hanzi'] ?? '学习',
+        'pinyin': item['pinyin'] ?? 'xuéxí',
+        'meaning': item['meaning'] ?? '',
+        'ex_hanzi': item['ex_hanzi'] ?? '',
+        'ex_pinyin': item['ex_pinyin'] ?? '',
+        'ex_meaning': item['ex_meaning'] ?? '',
       };
     }
 
@@ -2207,8 +2203,8 @@ class AppState extends ChangeNotifier {
   Set<String> widgetEnabledLevels = {'hsk1', 'hsk2'};
   Map<String, Set<String>> favoriteAudioTracksByCourse = {};
 
-  // Diary Category Filter (null = all tags active by default until customized)
-  Set<String>? enabledDiaryTags;
+  // Selected 26 Profession & Daily Life Topics for Home Screen Widget
+  Set<String> widgetDiaryTags = {};
 
   Set<String> favoriteSliceKeys = {};
   Set<String> favoriteWordKeys = {};
@@ -2399,14 +2395,8 @@ class AppState extends ChangeNotifier {
 
     await VocabRepository.instance.ensureLoaded();
 
-    final hasCustomDiary = prefs.getBool('diary_tags_customized') ?? false;
-    if (hasCustomDiary) {
-      enabledDiaryTags =
-          (prefs.getStringList('enabled_diary_tags') ?? []).toSet();
-    } else {
-      enabledDiaryTags =
-          VocabRepository.instance.getAllCustomDiaryTags().toSet();
-    }
+    widgetDiaryTags =
+        (prefs.getStringList('widget_diary_tags') ?? []).toSet();
 
     final rawAudioFavs = prefs.getString('fav_audio_tracks_map');
     if (rawAudioFavs != null) {
@@ -2440,11 +2430,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> saveDiaryTags(Set<String> selectedTags) async {
-    enabledDiaryTags = Set<String>.from(selectedTags);
+  Future<void> saveWidgetDiaryTags(Set<String> selectedTags) async {
+    widgetDiaryTags = Set<String>.from(selectedTags);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('diary_tags_customized', true);
-    await prefs.setStringList('enabled_diary_tags', selectedTags.toList());
+    await prefs.setStringList('widget_diary_tags', selectedTags.toList());
+    // Ensure at least one source remains active if both HSK levels and diary tags are empty
+    if (widgetEnabledLevels.isEmpty && widgetDiaryTags.isEmpty) {
+      widgetEnabledLevels = {'hsk1'};
+      await prefs.setStringList(
+          'widget_enabled_levels', widgetEnabledLevels.toList());
+    }
+    await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
     notifyListeners();
   }
 
@@ -2468,7 +2464,8 @@ class AppState extends ChangeNotifier {
     if (enabled) {
       next.add(levelId);
     } else {
-      if (next.length <= 1) return;
+      // Allow deselecting all HSK levels ONLY if at least 1 Profession/Daily topic is selected
+      if (next.length <= 1 && widgetDiaryTags.isEmpty) return;
       next.remove(levelId);
     }
     widgetEnabledLevels = next;
@@ -3119,7 +3116,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN & DIARY FILTER)
+// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN & HANZI)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -3136,10 +3133,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onSearchChanged(String q) {
     setState(() {
-      _searchResults = VocabRepository.instance.search(
-        q,
-        activeDiaryTags: widget.appState.enabledDiaryTags,
-      );
+      _searchResults = VocabRepository.instance.search(q);
     });
   }
 
@@ -3798,10 +3792,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDrawer(BuildContext context) {
     final repo = VocabRepository.instance;
     final hskGroups = repo.bySection('hsk');
-    final deptGroups = repo.filteredSectionGroups(
-        'department', widget.appState.enabledDiaryTags);
-    final dailyGroups = repo.filteredSectionGroups(
-        'daily_nature', widget.appState.enabledDiaryTags);
+    final deptGroups = repo.bySection('department');
+    final dailyGroups = repo.bySection('daily_nature');
 
     const boldDrawerTitle = TextStyle(
       fontWeight: FontWeight.bold,
@@ -4121,7 +4113,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ListTile(
             leading: const Icon(Icons.settings_rounded, color: kImperialRed),
             title: const Text('Settings', style: boldDrawerTitle),
-            subtitle: const Text('Voice, Diary Topics, Widget & Storage'),
+            subtitle: const Text('Voice, Widget Topics, Theme & Storage'),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -4635,27 +4627,18 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.amber,
             tabs: [
-              Tab(text: 'Minimal Pairs'),
-              Tab(text: 'Tone Quiz (100)'),
-              Tab(text: 'Pitch & Sandhi'),
               Tab(text: 'Combinations'),
               Tab(text: '21 Initials'),
               Tab(text: '36 Finals'),
+              Tab(text: 'Pitch & Sandhi'),
+              Tab(text: 'Minimal Pairs'),
+              Tab(text: 'Tone Quiz (100)'),
             ],
           ),
         ),
         body: TabBarView(
           children: [
-            // TAB 1: MINIMAL PAIRS (25 Tone Quartets)
-            _buildMinimalPairsTab(tonesData, isDark),
-
-            // TAB 2: LISTENING TONE QUIZ (100 Words)
-            _buildToneQuizTab(tonesData, isDark),
-
-            // TAB 3: PITCH CHART & TONE SANDHI RULES
-            _buildPitchAndSandhiTab(tonesData, data, isDark),
-
-            // TAB 4: COMBINATIONS
+            // TAB 1: COMBINATIONS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.combinations.length,
@@ -4759,7 +4742,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
               },
             ),
 
-            // TAB 5: 21 INITIALS
+            // TAB 2: 21 INITIALS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.initials.length,
@@ -4789,7 +4772,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
               },
             ),
 
-            // TAB 6: 36 FINALS
+            // TAB 3: 36 FINALS
             ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: data.finals.length,
@@ -4819,6 +4802,15 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
                 );
               },
             ),
+
+            // TAB 4: PITCH CHART & TONE SANDHI RULES
+            _buildPitchAndSandhiTab(tonesData, data, isDark),
+
+            // TAB 5: MINIMAL PAIRS (25 Tone Quartets)
+            _buildMinimalPairsTab(tonesData, isDark),
+
+            // TAB 6: LISTENING TONE QUIZ (100 Words)
+            _buildToneQuizTab(tonesData, isDark),
           ],
         ),
       ),
@@ -5307,7 +5299,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
               )),
         const SizedBox(height: 14),
         const Text(
-          'Tone Sandhi Rules (টোন পরিবর্তনের নিয়ম)',
+          'Tone Sandhi Rules (টোন পরিবর্তনের নিয়ম)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -9215,7 +9207,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS SCREEN (DIARY CATEGORY SELECTOR, GOOGLE TTS & WIDGET)
+// 17. SETTINGS SCREEN (GOOGLE TTS & WIDGET WITH 26 PROFESSION/DAILY TOPICS)
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -9227,10 +9219,10 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  Future<void> _openDiaryCategoryDialog() async {
+  Future<void> _openWidgetTopicsDialog() async {
     final allTags = VocabRepository.instance.getAllCustomDiaryTags();
-    final currentSelected = Set<String>.from(
-        widget.appState.enabledDiaryTags ?? allTags.toSet());
+    final currentSelected =
+        Set<String>.from(widget.appState.widgetDiaryTags);
 
     final result = await showDialog<Set<String>>(
       context: context,
@@ -9239,8 +9231,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text(
-                'Vocabulary Diary Filter',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                'Widget Profession & Daily Topics',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
               ),
               content: SizedBox(
                 width: double.maxFinite,
@@ -9249,7 +9241,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Select which Profession, Garments, or Daily Life chapters appear in your menu & search:',
+                      'Select which Profession, Garments, or Daily Life departments appear on your Home Screen Widget:',
                       style: TextStyle(fontSize: 12.5, color: Colors.grey),
                     ),
                     const SizedBox(height: 8),
@@ -9325,12 +9317,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (result != null) {
-      await widget.appState.saveDiaryTags(result);
+      await widget.appState.saveWidgetDiaryTags(result);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'Saved ${result.length} active categories to your Diary!'),
+                'Updated Home Widget with ${result.length} Profession & Daily topics!'),
             backgroundColor: Colors.green,
           ),
         );
@@ -9346,11 +9338,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       fontSize: 15,
       color: isDark ? Colors.white : const Color(0xFF1F1F1F),
     );
-    final profTopics = HskHomeWidgetManager.getProfessionalTopicOptions();
     final totalDiaryTags =
         VocabRepository.instance.getAllCustomDiaryTags().length;
-    final activeDiaryCount =
-        widget.appState.enabledDiaryTags?.length ?? totalDiaryTags;
+    final activeWidgetDiaryCount = widget.appState.widgetDiaryTags.length;
 
     return AnimatedBuilder(
       animation: widget.appState,
@@ -9383,33 +9373,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 2. VOCABULARY DIARY FILTER (PROFESSIONS & DAILY LIFE)
-              Text(
-                'PROFESSIONS & DAILY LIFE DIARY',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12.5,
-                  letterSpacing: 0.8,
-                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                ),
-              ),
-              const SizedBox(height: 6),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.menu_book_rounded,
-                    color: kImperialRed),
-                title: Text('Customize Active Chapters & Fields',
-                    style: optionTitleStyle),
-                subtitle: Text(
-                  '$activeDiaryCount of $totalDiaryTags topics active (Garments, Office, Daily Life, etc.)',
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: _openDiaryCategoryDialog,
-              ),
-              const Divider(),
-              const SizedBox(height: 6),
-
-              // 3. GOOGLE TTS PRONUNCIATION SETTINGS
+              // 2. GOOGLE TTS PRONUNCIATION SETTINGS
               Text(
                 'MANDARIN PRONUNCIATION (GOOGLE TTS)',
                 style: TextStyle(
@@ -9528,7 +9492,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 4. ANDROID HOME SCREEN WIDGET
+              // 3. ANDROID HOME SCREEN WIDGET
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
@@ -9598,41 +9562,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   );
                 }).toList(),
               ),
-              if (profTopics.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                const Text(
-                  'Professional & Work Topics (Select your specific field):',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              const SizedBox(height: 14),
+              const Text(
+                'Professional & Daily Life Topics (Select your specific field):',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: kImperialRed,
+                    side: const BorderSide(color: kImperialRed, width: 1.3),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: _openWidgetTopicsDialog,
+                  icon: const Icon(Icons.checklist_rounded),
+                  label: Text(
+                    'Choose Work & Daily Topics ($activeWidgetDiaryCount of $totalDiaryTags Selected)',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: profTopics.map((opt) {
-                    final active =
-                        widget.appState.widgetEnabledLevels.contains(opt.id);
-                    return FilterChip(
-                      label: Text(
-                        opt.chipLabel,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12.5,
-                          color: active ? Colors.white : null,
-                        ),
-                      ),
-                      selected: active,
-                      selectedColor: kImperialRed,
-                      checkmarkColor: Colors.white,
-                      onSelected: (val) =>
-                          widget.appState.toggleWidgetLevel(opt.id, val),
-                    );
-                  }).toList(),
-                ),
-              ],
+              ),
               const Divider(),
               const SizedBox(height: 6),
 
-              // 5. AUDIO STUDY PREFERENCES
+              // 4. AUDIO STUDY PREFERENCES
               Text(
                 'AUDIO STUDY PREFERENCES',
                 style: TextStyle(
@@ -9716,7 +9675,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 6. OFFLINE STORAGE
+              // 5. OFFLINE STORAGE
               Text(
                 'OFFLINE STORAGE',
                 style: TextStyle(
