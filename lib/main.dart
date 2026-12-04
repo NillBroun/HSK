@@ -3116,7 +3116,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN & HANZI)
+// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN, HANZI & QUIZ)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -3987,7 +3987,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle:
-                    const Text('Initials, Finals, Minimal Pairs & 100 Quiz'),
+                    const Text('Combinations, Initials, Finals & Minimal Pairs'),
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.push(
@@ -4105,6 +4105,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 MaterialPageRoute(
                   builder: (_) =>
                       HanziWritingCourseScreen(appState: widget.appState),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.headphones_rounded, color: kImperialRed),
+            title: const Text('Listening & Tone Quiz', style: boldDrawerTitle),
+            subtitle:
+                const Text('Core 100 + HSK 1–4 (1,200+ Words) • Auto-Resume'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ToneQuizScreen(
+                    tonesData: repo.pinyinTonesMastery,
+                    appState: widget.appState,
+                  ),
                 ),
               );
             },
@@ -4525,7 +4543,7 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
 }
 
 // ============================================================================
-// 7C. PINYIN CHART, MINIMAL PAIRS & 100-WORD TONE QUIZ SCREEN
+// 7C. PINYIN CHART (5 TABS) & STANDALONE LISTENING TONE QUIZ (1,200+ WORDS)
 // ============================================================================
 
 class PinyinChartScreen extends StatefulWidget {
@@ -4545,11 +4563,6 @@ class PinyinChartScreen extends StatefulWidget {
 }
 
 class _PinyinChartScreenState extends State<PinyinChartScreen> {
-  int _quizIndex = 0;
-  int _quizScore = 0;
-  String? _selectedAnswer;
-  bool _quizCompleted = false;
-
   static const Map<String, String> _syllableToHanzi = {
     'ba': '八', 'pa': '怕', 'ma': '妈', 'fa': '发',
     'da': '大', 'ta': '他', 'na': '那', 'la': '拉',
@@ -4588,7 +4601,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
   };
 
   void _speakPinyin(String rawCode) {
-    final clean = stripPinyinTones(rawCode.replaceAll('ü', 'ü'));
+    final clean = stripPinyinTones(rawCode);
     final mapped =
         _syllableToHanzi[rawCode.toLowerCase()] ?? _syllableToHanzi[clean];
     TtsService.instance.speak(mapped ?? rawCode);
@@ -4617,7 +4630,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
     final tonesData = widget.tonesData;
 
     return DefaultTabController(
-      length: 6,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Pinyin & Tones Mastery'),
@@ -4632,7 +4645,6 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
               Tab(text: '36 Finals'),
               Tab(text: 'Pitch & Sandhi'),
               Tab(text: 'Minimal Pairs'),
-              Tab(text: 'Tone Quiz (100)'),
             ],
           ),
         ),
@@ -4808,9 +4820,6 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
 
             // TAB 5: MINIMAL PAIRS (25 Tone Quartets)
             _buildMinimalPairsTab(tonesData, isDark),
-
-            // TAB 6: LISTENING TONE QUIZ (100 Words)
-            _buildToneQuizTab(tonesData, isDark),
           ],
         ),
       ),
@@ -4967,239 +4976,6 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
     );
   }
 
-  Widget _buildToneQuizTab(PinyinTonesMasteryData? tonesData, bool isDark) {
-    final questions = tonesData?.toneQuiz ?? [];
-    if (questions.isEmpty) {
-      return const Center(
-        child: Text('Tone Quiz data not found in pinyin_tones.json'),
-      );
-    }
-
-    if (_quizCompleted) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.emoji_events_rounded,
-                  size: 64, color: kImperialGold),
-              const SizedBox(height: 12),
-              const Text(
-                'Tone Mastery Quiz Completed!',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your Score: $_quizScore / ${questions.length}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: kImperialRed,
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: kImperialRed),
-                onPressed: () {
-                  setState(() {
-                    _quizIndex = 0;
-                    _quizScore = 0;
-                    _selectedAnswer = null;
-                    _quizCompleted = false;
-                  });
-                },
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Restart 100-Word Quiz'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    final q = questions[_quizIndex.clamp(0, questions.length - 1)];
-    final answered = _selectedAnswer != null;
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Question ${_quizIndex + 1} of ${questions.length}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: kImperialRed.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Score: $_quizScore',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: kImperialRed,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: isDark ? kNightCard : kWarmCream,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: kImperialGold.withValues(alpha: 0.65),
-            ),
-          ),
-          child: Column(
-            children: [
-              const Text(
-                'Tap the speaker, listen carefully, and pick the exact tone:',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 16),
-              InkWell(
-                borderRadius: BorderRadius.circular(40),
-                onTap: () => TtsService.instance.speak(q.hanzi),
-                child: Container(
-                  width: 76,
-                  height: 76,
-                  decoration: const BoxDecoration(
-                    color: kImperialRed,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.volume_up_rounded,
-                    color: Colors.white,
-                    size: 38,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (answered) ...[
-                Text(
-                  '${q.hanzi}  •  ${q.pinyin}',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: kImperialRed,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${q.bn} (${q.en}) • উচ্চারণ: ${q.pron}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ] else ...[
-                const Text(
-                  '(Hanzi & meaning will reveal after you answer)',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        ...q.options.map((opt) {
-          Color? tileColor;
-          if (answered) {
-            if (opt == q.pinyin) {
-              tileColor = Colors.green.withValues(alpha: 0.22);
-            } else if (opt == _selectedAnswer) {
-              tileColor = kImperialRed.withValues(alpha: 0.22);
-            }
-          }
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: Material(
-              color: tileColor ?? (isDark ? kNightCard : Colors.white),
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: answered
-                    ? null
-                    : () {
-                        setState(() {
-                          _selectedAnswer = opt;
-                          if (opt == q.pinyin) _quizScore++;
-                        });
-                      },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: answered && opt == q.pinyin
-                          ? Colors.green
-                          : (isDark ? Colors.white12 : Colors.black12),
-                      width: answered && opt == q.pinyin ? 1.8 : 1.0,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        opt,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (answered && opt == q.pinyin)
-                        const Icon(Icons.check_circle_rounded,
-                            color: Colors.green),
-                      if (answered &&
-                          opt == _selectedAnswer &&
-                          opt != q.pinyin)
-                        const Icon(Icons.cancel_rounded, color: kImperialRed),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-        if (answered) ...[
-          const SizedBox(height: 8),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: kImperialRed,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-            ),
-            onPressed: () {
-              setState(() {
-                if (_quizIndex < questions.length - 1) {
-                  _quizIndex++;
-                  _selectedAnswer = null;
-                  TtsService.instance.speak(questions[_quizIndex].hanzi);
-                } else {
-                  _quizCompleted = true;
-                }
-              });
-            },
-            child: Text(
-              _quizIndex < questions.length - 1
-                  ? 'Next Word →'
-                  : 'Finish Quiz',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
   Widget _buildPitchAndSandhiTab(
     PinyinTonesMasteryData? tonesData,
     PinyinChartData data,
@@ -5299,7 +5075,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
               )),
         const SizedBox(height: 14),
         const Text(
-          'Tone Sandhi Rules (টোন পরিবর্তনের নিয়ম)',
+          'Tone Sandhi Rules (টোন পরিবর্তনের নিয়ম)',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -5346,6 +5122,808 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
                 ),
               ),
             )),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// STANDALONE LISTENING & TONE QUIZ SCREEN (CORE 100 + HSK 1–4B 1,200+ WORDS)
+// ============================================================================
+
+enum _QuizOrderMode { forward, reverse, random }
+
+class ToneQuizScreen extends StatefulWidget {
+  final PinyinTonesMasteryData? tonesData;
+  final AppState appState;
+
+  const ToneQuizScreen({
+    super.key,
+    required this.tonesData,
+    required this.appState,
+  });
+
+  @override
+  State<ToneQuizScreen> createState() => _ToneQuizScreenState();
+}
+
+class _ToneQuizScreenState extends State<ToneQuizScreen> {
+  static const List> _decks = [
+    {'id': 'all_1200', 'label': 'All HSK 1–4'},
+    {'id': 'core_100', 'label': 'Core 100'},
+    {'id': 'hsk1', 'label': 'HSK 1'},
+    {'id': 'hsk2', 'label': 'HSK 2'},
+    {'id': 'hsk3', 'label': 'HSK 3'},
+    {'id': 'hsk4_a', 'label': 'HSK 4A'},
+    {'id': 'hsk4_b', 'label': 'HSK 4B'},
+  ];
+
+  String _selectedDeck = 'all_1200';
+  _QuizOrderMode _orderMode = _QuizOrderMode.forward;
+  bool _isLoadingDeck = true;
+  bool _revealWordBeforeAnswer = false;
+
+  List<ToneQuizQuestion> _activeQuestions = [];
+  int _currentIndex = 0;
+  int _score = 0;
+  String? _selectedAnswer;
+  bool _completed = false;
+
+  final TextEditingController _jumpController = TextEditingController();
+  final ScrollController _slideBarController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _initDeckAndProgress();
+  }
+
+  @override
+  void dispose() {
+    _jumpController.dispose();
+    _slideBarController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initDeckAndProgress() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedDeck = prefs.getString('tone_quiz_selected_deck') ?? 'all_1200';
+    _selectedDeck = savedDeck;
+    await _loadDeck(savedDeck, restoreIndex: true);
+  }
+
+  Future<List<ToneQuizQuestion>> _loadWordsFromAssets(
+      List<String> assetPaths, String levelTag) async {
+    final list = <ToneQuizQuestion>[];
+    int runningId = 1;
+    for (final path in assetPaths) {
+      try {
+        final raw = await rootBundle.loadString(path);
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        final groups = (decoded['groups'] as List<dynamic>? ?? []);
+        for (final g in groups) {
+          final words =
+              ((g as Map<String, dynamic>)['words'] as List<dynamic>? ?? []);
+          for (final w in words) {
+            final wm = w as Map<String, dynamic>;
+            final hanzi = (wm['hanzi'] ?? '').toString().trim();
+            final pinyin = (wm['pinyin'] ?? '').toString().trim();
+            if (hanzi.isEmpty || pinyin.isEmpty) continue;
+            final bn = (wm['bn'] ?? '').toString().trim();
+            final en = (wm['en'] ?? '').toString().trim();
+            final pron = (wm['pron'] ?? '').toString().trim();
+
+            final options = _generateToneDistractors(pinyin, runningId);
+            list.add(
+              ToneQuizQuestion(
+                id: runningId++,
+                hanzi: hanzi,
+                pinyin: pinyin,
+                pron: pron,
+                tone: levelTag,
+                bn: bn.isNotEmpty ? bn : en,
+                en: en,
+                options: options,
+              ),
+            );
+          }
+        }
+      } catch (_) {}
+    }
+    return list;
+  }
+
+  static List<String> _generateToneDistractors(String correctPinyin, int seed) {
+    const toneGroups = <List<String>>[
+      ['ā', 'á', 'ǎ', 'à'],
+      ['ē', 'é', 'ě', 'è'],
+      ['ī', 'í', 'ǐ', 'ì'],
+      ['ō', 'ó', 'ǒ', 'ò'],
+      ['ū', 'ú', 'ǔ', 'ù'],
+      ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+      ['Ā', 'Á', 'Ǎ', 'À'],
+      ['Ē', 'É', 'Ě', 'È'],
+      ['Ī', 'Í', 'Ǐ', 'Ì'],
+      ['Ō', 'Ó', 'Ǒ', 'Ò'],
+      ['Ū', 'Ú', 'Ǔ', 'Ù'],
+    ];
+
+    String shiftTone(String input, int offset) {
+      final buf = StringBuffer();
+      bool changed = false;
+      for (int i = 0; i < input.length; i++) {
+        final ch = input[i];
+        bool replaced = false;
+        for (final grp in toneGroups) {
+          final pos = grp.indexOf(ch);
+          if (pos != -1) {
+            buf.write(grp[(pos + offset) % 4]);
+            replaced = true;
+            changed = true;
+            break;
+          }
+        }
+        if (!replaced) buf.write(ch);
+      }
+      if (!changed) {
+        // If neutral tone only, mutate first vowel
+        const vowelMap = {
+          'a': ['ā', 'á', 'ǎ', 'à'],
+          'e': ['ē', 'é', 'ě', 'è'],
+          'i': ['ī', 'í', 'ǐ', 'ì'],
+          'o': ['ō', 'ó', 'ǒ', 'ò'],
+          'u': ['ū', 'ú', 'ǔ', 'ù'],
+        };
+        final chars = input.split('');
+        for (int i = 0; i < chars.length; i++) {
+          final lower = chars[i].toLowerCase();
+          if (vowelMap.containsKey(lower)) {
+            chars[i] = vowelMap[lower]![offset % 4];
+            break;
+          }
+        }
+        return chars.join();
+      }
+      return buf.toString();
+    }
+
+    final variants = <String>{correctPinyin};
+    for (int step = 1; step <= 3; step++) {
+      final cand = shiftTone(correctPinyin, step);
+      if (cand != correctPinyin) variants.add(cand);
+    }
+    // Fallback if fewer than 4 unique options
+    int extra = 1;
+    while (variants.length < 4) {
+      variants.add('$correctPinyin ($extra)');
+      extra++;
+    }
+
+    final list = variants.take(4).toList();
+    // Deterministic shuffle so correct answer isn't always first
+    final rnd = math.Random(seed + correctPinyin.hashCode);
+    list.shuffle(rnd);
+    return list;
+  }
+
+  Future<void> _loadDeck(String deckId, {bool restoreIndex = true}) async {
+    setState(() {
+      _isLoadingDeck = true;
+      _selectedAnswer = null;
+      _completed = false;
+    });
+
+    List<ToneQuizQuestion> baseList = [];
+    if (deckId == 'core_100') {
+      baseList = List<ToneQuizQuestion>.from(
+          widget.tonesData?.toneQuiz ?? const []);
+    } else if (deckId == 'hsk1') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk1.json'], 'HSK 1');
+    } else if (deckId == 'hsk2') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk2.json'], 'HSK 2');
+    } else if (deckId == 'hsk3') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk3.json'], 'HSK 3');
+    } else if (deckId == 'hsk4_a') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk4_a.json'], 'HSK 4A');
+    } else if (deckId == 'hsk4_b') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk4_b.json'], 'HSK 4B');
+    } else {
+      // all_1200: Sequential HSK 1 -> HSK 2 -> HSK 3 -> HSK 4A -> HSK 4B
+      baseList = await _loadWordsFromAssets([
+        'assets/vocab/hsk1.json',
+        'assets/vocab/hsk2.json',
+        'assets/vocab/hsk3.json',
+        'assets/vocab/hsk4_a.json',
+        'assets/vocab/hsk4_b.json',
+      ], 'HSK 1–4');
+    }
+
+    if (_orderMode == _QuizOrderMode.reverse) {
+      baseList = baseList.reversed.toList();
+    } else if (_orderMode == _QuizOrderMode.random) {
+      baseList.shuffle(math.Random());
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('tone_quiz_selected_deck', deckId);
+
+    int startIndex = 0;
+    int savedScore = 0;
+    if (restoreIndex &&
+        _orderMode == _QuizOrderMode.forward &&
+        baseList.isNotEmpty) {
+      startIndex = (prefs.getInt('tone_quiz_idx_$deckId') ?? 0)
+          .clamp(0, baseList.length - 1);
+      savedScore = prefs.getInt('tone_quiz_score_$deckId') ?? 0;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _selectedDeck = deckId;
+      _activeQuestions = baseList;
+      _currentIndex = startIndex;
+      _score = savedScore;
+      _isLoadingDeck = false;
+    });
+    _scrollSlideBarToCurrent();
+  }
+
+  Future<void> _saveProgress() async {
+    if (_orderMode != _QuizOrderMode.forward) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('tone_quiz_idx_$_selectedDeck', _currentIndex);
+    await prefs.setInt('tone_quiz_score_$_selectedDeck', _score);
+  }
+
+  void _scrollSlideBarToCurrent() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_slideBarController.hasClients || _activeQuestions.isEmpty) return;
+      final target = (_currentIndex * 54.0 - 110).clamp(
+        0.0,
+        _slideBarController.position.maxScrollExtent,
+      );
+      _slideBarController.animateTo(
+        target,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _jumpToNumber() {
+    final raw = _jumpController.text.trim();
+    final numVal = int.tryParse(raw);
+    if (numVal == null ||
+        numVal < 1 ||
+        numVal > _activeQuestions.length) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Enter a valid number between 1 and ${_activeQuestions.length}'),
+        ),
+      );
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _currentIndex = numVal - 1;
+      _selectedAnswer = null;
+      _completed = false;
+    });
+    _saveProgress();
+    _scrollSlideBarToCurrent();
+    TtsService.instance.speak(_activeQuestions[_currentIndex].hanzi);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Listening & Tone Quiz'),
+        actions: [
+          IconButton(
+            tooltip: _revealWordBeforeAnswer
+                ? 'Hide Hanzi Before Answer'
+                : 'Show Hanzi Before Answer',
+            icon: Icon(
+              _revealWordBeforeAnswer
+                  ? Icons.visibility_rounded
+                  : Icons.visibility_off_rounded,
+            ),
+            onPressed: () {
+              setState(() {
+                _revealWordBeforeAnswer = !_revealWordBeforeAnswer;
+              });
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // 1. LEVEL DECK SELECTOR (All HSK 1-4, Core 100, HSK 1, 2, 3, 4A, 4B)
+          Container(
+            width: double.infinity,
+            color: isDark ? kNightCard : const Color(0xFFFDF8EE),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _decks.map((d) {
+                  final id = d['id']!;
+                  final active = _selectedDeck == id;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ChoiceChip(
+                      label: Text(
+                        d['label']!,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: active ? Colors.white : null,
+                        ),
+                      ),
+                      selected: active,
+                      selectedColor: kImperialRed,
+                      showCheckmark: false,
+                      onSelected: (_) => _loadDeck(id, restoreIndex: true),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+
+          // 2. ORDER MODE (1->End, End->1, Random) + GO TO # SEARCH BAR
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.black26 : Colors.white,
+              border: Border(
+                bottom: BorderSide(
+                  color: isDark ? Colors.white12 : Colors.black12,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                // Order Selector
+                SegmentedButton<_QuizOrderMode>(
+                  showSelectedIcon: false,
+                  style: ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: WidgetStateProperty.all(
+                      const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                  ),
+                  segments: const [
+                    ButtonSegment(
+                      value: _QuizOrderMode.forward,
+                      label: Text('1→End', style: TextStyle(fontSize: 11.5)),
+                    ),
+                    ButtonSegment(
+                      value: _QuizOrderMode.reverse,
+                      label: Text('End→1', style: TextStyle(fontSize: 11.5)),
+                    ),
+                    ButtonSegment(
+                      value: _QuizOrderMode.random,
+                      label: Text('Random', style: TextStyle(fontSize: 11.5)),
+                    ),
+                  ],
+                  selected: {_orderMode},
+                  onSelectionChanged: (val) {
+                    setState(() {
+                      _orderMode = val.first;
+                    });
+                    _loadDeck(_selectedDeck,
+                        restoreIndex: _orderMode == _QuizOrderMode.forward);
+                  },
+                ),
+                const Spacer(),
+                // Jump to # box
+                SizedBox(
+                  width: 72,
+                  height: 34,
+                  child: TextField(
+                    controller: _jumpController,
+                    keyboardType: TextInputType.number,
+                    onSubmitted: (_) => _jumpToNumber(),
+                    style: const TextStyle(fontSize: 12.5),
+                    decoration: InputDecoration(
+                      hintText: 'Go #',
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                SizedBox(
+                  height: 34,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kImperialRed,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: _jumpToNumber,
+                    child: const Text('Go', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 3. HORIZONTAL NUMBER SLIDE BAR (1, 2, 3 ... N)
+          if (!_isLoadingDeck && _activeQuestions.isNotEmpty)
+            Container(
+              height: 44,
+              color: isDark ? kNightCard : const Color(0xFFFDF8EE),
+              child: ListView.builder(
+                controller: _slideBarController,
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                itemCount: _activeQuestions.length,
+                itemBuilder: (_, idx) {
+                  final isCurrent = idx == _currentIndex;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () {
+                        setState(() {
+                          _currentIndex = idx;
+                          _selectedAnswer = null;
+                          _completed = false;
+                        });
+                        _saveProgress();
+                        TtsService.instance
+                            .speak(_activeQuestions[_currentIndex].hanzi);
+                      },
+                      child: Container(
+                        width: 48,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isCurrent
+                              ? kImperialRed
+                              : (isDark ? Colors.black38 : Colors.white),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: isCurrent
+                                ? kImperialRed
+                                : kImperialGold.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Text(
+                          '${idx + 1}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: isCurrent ? Colors.white : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          // 4. MAIN QUIZ BODY
+          Expanded(
+            child: _isLoadingDeck
+                ? const Center(child: CircularProgressIndicator())
+                : _activeQuestions.isEmpty
+                    ? const Center(
+                        child: Text('No vocabulary words found for this deck.'),
+                      )
+                    : _completed
+                        ? _buildCompletedView()
+                        : _buildQuestionCard(isDark),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCompletedView() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.emoji_events_rounded,
+                size: 64, color: kImperialGold),
+            const SizedBox(height: 12),
+            const Text(
+              'Listening & Tone Quiz Completed!',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Score: $_score / ${_activeQuestions.length}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: kImperialRed,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: kImperialRed),
+              onPressed: () async {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setInt('tone_quiz_idx_$_selectedDeck', 0);
+                await prefs.setInt('tone_quiz_score_$_selectedDeck', 0);
+                setState(() {
+                  _currentIndex = 0;
+                  _score = 0;
+                  _selectedAnswer = null;
+                  _completed = false;
+                });
+                _scrollSlideBarToCurrent();
+              },
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Restart From Beginning'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuestionCard(bool isDark) {
+    final q = _activeQuestions[_currentIndex.clamp(0, _activeQuestions.length - 1)];
+    final answered = _selectedAnswer != null;
+    final showDetails = answered || _revealWordBeforeAnswer;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Word ${_currentIndex + 1} of ${_activeQuestions.length}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            ),
+            Row(
+              children: [
+                if (q.tone.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(right: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: kImperialGold.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      q.tone,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: kImperialRed.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Score: $_score',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: kImperialRed,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: isDark ? kNightCard : kWarmCream,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: kImperialGold.withValues(alpha: 0.65),
+            ),
+          ),
+          child: Column(
+            children: [
+              const Text(
+                'Tap speaker, listen carefully, and pick the exact tone:',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 14),
+              InkWell(
+                borderRadius: BorderRadius.circular(40),
+                onTap: () => TtsService.instance.speak(q.hanzi),
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: const BoxDecoration(
+                    color: kImperialRed,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.volume_up_rounded,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (showDetails) ...[
+                Text(
+                  answered ? '${q.hanzi}  •  ${q.pinyin}' : q.hanzi,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: kImperialRed,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  q.pron.isNotEmpty
+                      ? '${q.bn} (${q.en}) • উচ্চারণ: ${q.pron}'
+                      : '${q.bn} (${q.en})',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ] else ...[
+                const Text(
+                  '(Tap eye icon at top-right to preview word, or answer to reveal)',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        ...q.options.map((opt) {
+          Color? tileColor;
+          if (answered) {
+            if (opt == q.pinyin) {
+              tileColor = Colors.green.withValues(alpha: 0.22);
+            } else if (opt == _selectedAnswer) {
+              tileColor = kImperialRed.withValues(alpha: 0.22);
+            }
+          }
+          return Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Material(
+              color: tileColor ?? (isDark ? kNightCard : Colors.white),
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: answered
+                    ? null
+                    : () {
+                        setState(() {
+                          _selectedAnswer = opt;
+                          if (opt == q.pinyin) _score++;
+                        });
+                        _saveProgress();
+                      },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: answered && opt == q.pinyin
+                          ? Colors.green
+                          : (isDark ? Colors.white12 : Colors.black12),
+                      width: answered && opt == q.pinyin ? 1.8 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        opt,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (answered && opt == q.pinyin)
+                        const Icon(Icons.check_circle_rounded,
+                            color: Colors.green),
+                      if (answered &&
+                          opt == _selectedAnswer &&
+                          opt != q.pinyin)
+                        const Icon(Icons.cancel_rounded, color: kImperialRed),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            if (_currentIndex > 0)
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: kImperialRed,
+                    side: const BorderSide(color: kImperialRed),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _currentIndex--;
+                      _selectedAnswer = null;
+                    });
+                    _saveProgress();
+                    _scrollSlideBarToCurrent();
+                    TtsService.instance
+                        .speak(_activeQuestions[_currentIndex].hanzi);
+                  },
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('Previous'),
+                ),
+              ),
+            if (_currentIndex > 0) const SizedBox(width: 10),
+            Expanded(
+              flex: 2,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: kImperialRed,
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                ),
+                onPressed: () {
+                  setState(() {
+                    if (_currentIndex < _activeQuestions.length - 1) {
+                      _currentIndex++;
+                      _selectedAnswer = null;
+                      _saveProgress();
+                      _scrollSlideBarToCurrent();
+                      TtsService.instance
+                          .speak(_activeQuestions[_currentIndex].hanzi);
+                    } else {
+                      _completed = true;
+                    }
+                  });
+                },
+                child: Text(
+                  _currentIndex < _activeQuestions.length - 1
+                      ? (answered ? 'Next Word →' : 'Skip / Next →')
+                      : 'Finish Quiz',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
