@@ -438,7 +438,7 @@ class HskHomeWidgetManager {
 
     final allDialogueLines = _collectAllDialogueLines();
     final rnd = math.Random();
-    final List> pool = [];
+    final List pool = [];
     final Set<String> addedFavHanzi = {};
 
     final fileMap = {
