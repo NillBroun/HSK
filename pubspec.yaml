@@ -22,7 +22,6 @@ dependencies:
   url_launcher: ^6.2.5
   flutter_tts: 4.0.2
   home_widget: 0.7.0+1
-  sherpa_onnx: ^1.10.30
 
 dev_dependencies:
   flutter_test:
@@ -65,7 +64,12 @@ flutter:
     - assets/vocab/daily_nature_a.json
     - assets/vocab/daily_nature_b.json
     - assets/vocab/hanzi_course_300.json
+    - assets/vocab/hanzi_course_hsk3.json
+    - assets/vocab/hanzi_course_hsk4.json
     - assets/vocab/hsk1_dialogues.json
     - assets/vocab/hsk2_dialogues.json
     - assets/vocab/hsk3_dialogues.json
+    - assets/vocab/hsk4_a_dialogues.json
+    - assets/vocab/hsk4_b_dialogues.json
     - assets/vocab/pinyin_chart.json
+    - assets/vocab/pinyin_tones.json
