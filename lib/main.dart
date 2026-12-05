@@ -2599,7 +2599,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _fadeAnimation;
 
-  static const List> _features = [
+  static const List _features = [
     {
       'badge': '书',
       'title': 'HSK 1-6 BOOKS & AUDIO',
