@@ -8622,7 +8622,7 @@ class CourseAudioFolderScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (CUSTOM VERTICAL SCALE THUMB WITH TAP-TO-JUMP + AUDIO BAR)
+// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP PAGE TURN + AUDIO BAR)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -8729,12 +8729,25 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     setState(() {
       _currentPage = clamped;
     });
-    await _savePage(clamped);
     if (_pdfController.isReady) {
       await _pdfController.goToPage(
         pageNumber: clamped,
         anchor: PdfPageAnchor.top,
+        duration: Duration.zero,
       );
+    }
+    await _savePage(clamped);
+  }
+
+  void _goPreviousPage() {
+    if (_currentPage > 1) {
+      _jumpToTargetPage(_currentPage - 1);
+    }
+  }
+
+  void _goNextPage() {
+    if (_totalPages > 0 && _currentPage < _totalPages) {
+      _jumpToTargetPage(_currentPage + 1);
     }
   }
 
@@ -8907,7 +8920,10 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                         _currentPage = safe;
                                       });
                                       if (safe > 1) {
-                                        controller.goToPage(pageNumber: safe);
+                                        controller.goToPage(
+                                          pageNumber: safe,
+                                          duration: Duration.zero,
+                                        );
                                       }
                                       _savePage(safe);
                                     },
@@ -8922,6 +8938,82 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                   ),
                                 ),
                               ),
+
+                              // LEFT EDGE TAP ZONE -> PREVIOUS PAGE
+                              if (_totalPages > 1)
+                                Positioned(
+                                  left: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: 46,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTap: _goPreviousPage,
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: _currentPage > 1
+                                          ? Container(
+                                              width: 22,
+                                              height: 44,
+                                              decoration: BoxDecoration(
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.14),
+                                                borderRadius:
+                                                    const BorderRadius.only(
+                                                  topRight: Radius.circular(12),
+                                                  bottomRight:
+                                                      Radius.circular(12),
+                                                ),
+                                              ),
+                                              child: const Icon(
+                                                Icons.chevron_left_rounded,
+                                                size: 18,
+                                                color: Colors.white70,
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ),
+                                ),
+
+                              // RIGHT EDGE TAP ZONE -> NEXT PAGE (EXCLUDING SCROLL THUMB)
+                              if (_totalPages > 1)
+                                Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: 46,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.translucent,
+                                    onTap: _goNextPage,
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: _currentPage < _totalPages
+                                          ? Container(
+                                              width: 22,
+                                              height: 44,
+                                              decoration: BoxDecoration(
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.14),
+                                                borderRadius:
+                                                    const BorderRadius.only(
+                                                  topLeft: Radius.circular(12),
+                                                  bottomLeft:
+                                                      Radius.circular(12),
+                                                ),
+                                              ),
+                                              child: const Icon(
+                                                Icons.chevron_right_rounded,
+                                                size: 18,
+                                                color: Colors.white70,
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ),
+                                ),
+
+                              // RIGHT VERTICAL SCROLL SCALE THUMB (TAP TO JUMP)
                               if (_totalPages > 0)
                                 Positioned(
                                   right: 0,
@@ -8951,6 +9043,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                         _pdfController.goToPage(
                                           pageNumber: target,
                                           anchor: PdfPageAnchor.top,
+                                          duration: Duration.zero,
                                         );
                                       }
                                     },
