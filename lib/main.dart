@@ -2582,7 +2582,7 @@ class AppState extends ChangeNotifier {
 }
 
 // ============================================================================
-// 5B. SINGLE ROUNDED VINTAGE WELCOME SCREEN (SLIDE-UP REVEAL)
+// 5B. SINGLE 3D VINTAGE CHINESE WELCOME SCREEN (NO IMAGE ASSET REQUIRED)
 // ============================================================================
 
 class OnboardingScreen extends StatefulWidget {
@@ -2599,6 +2599,45 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _fadeAnimation;
 
+  static const List> _features = [
+    {
+      'badge': '书',
+      'title': 'HSK 1-6 BOOKS & AUDIO',
+      'desc': 'Offline PDF reader with loop & shadowing audio player',
+      'icon': Icons.menu_book_rounded,
+    },
+    {
+      'badge': '听',
+      'title': 'LISTENING & TONE QUIZ',
+      'desc': '1,200+ HSK 1-4B words, voice tone practice & auto-resume',
+      'icon': Icons.headphones_rounded,
+    },
+    {
+      'badge': '字',
+      'title': 'HANZI WRITING & DIALOGUES',
+      'desc': 'HSK 1-4B dialogues, pinyin charts & stroke writing grid',
+      'icon': Icons.brush_rounded,
+    },
+    {
+      'badge': '语',
+      'title': 'VOCAB BANK & DICTIONARY',
+      'desc': 'HSK 1-6 & daily-life words with Bangla/English & POS colors',
+      'icon': Icons.translate_rounded,
+    },
+    {
+      'badge': '声',
+      'title': 'WIDGET & VOICE SETTINGS',
+      'desc': 'Live home screen widgets, dual voice choices & storage manager',
+      'icon': Icons.widgets_rounded,
+    },
+    {
+      'badge': '记',
+      'title': 'MY GRAMMAR & PERSONAL NOTES',
+      'desc': 'Import own PDFs and write quick study notes offline',
+      'icon': Icons.edit_note_rounded,
+    },
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -2607,7 +2646,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       duration: const Duration(milliseconds: 520),
     );
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.14),
+      begin: const Offset(0, 0.16),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
@@ -2632,99 +2671,342 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF4A060B),
+      backgroundColor: const Color(0xFF420509),
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnimation,
           child: SlideTransition(
             position: _slideAnimation,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: _finishOnboarding,
-                      child: Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(32),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF9E111B),
+                      Color(0xFF7B0B13),
+                      Color(0xFF5A060C),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: const Color(0xFFE6C15A),
+                    width: 2.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xFFFFD54F).withValues(alpha: 0.14),
+                      blurRadius: 14,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(30),
+                  child: Column(
+                    children: [
+                      // TOP 3D IMPERIAL HEADER BANNER
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(32),
-                          border: Border.all(
-                            color: kImperialGold.withValues(alpha: 0.72),
-                            width: 1.8,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.25),
+                              Colors.transparent,
+                            ],
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
+                          border: Border(
+                            bottom: BorderSide(
+                              color: const Color(0xFFE6C15A)
+                                  .withValues(alpha: 0.35),
                             ),
-                          ],
+                          ),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(30),
-                          child: Image.asset(
-                            'assets/images/welcome.png',
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: const Color(0xFF6B0B12),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.all(24),
-                              child: const Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF4A0509),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFFE6C15A)
+                                      .withValues(alpha: 0.7),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  Icon(Icons.temple_buddhist_rounded,
+                                      size: 16, color: Color(0xFFFFD54F)),
+                                  SizedBox(width: 6),
                                   Text(
-                                    '汉语 HSK STUDY',
+                                    'IMPERIAL EDITION • OFFLINE',
                                     style: TextStyle(
-                                      fontSize: 26,
+                                      fontSize: 10.5,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFFFD54F),
-                                    ),
-                                  ),
-                                  SizedBox(height: 10),
-                                  Text(
-                                    'Your Ultimate Offline Mandarin & HSK Mastery Suite\nCurated by AHM',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      color: Colors.white,
+                                      letterSpacing: 1.1,
+                                      color: Color(0xFFFFE082),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
+                            const SizedBox(height: 8),
+                            const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '汉语 ',
+                                  style: TextStyle(
+                                    fontSize: 27,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFFFFD54F),
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black54,
+                                        offset: Offset(0, 2),
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  'HSK STUDY',
+                                  style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.8,
+                                    color: Colors.white,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black54,
+                                        offset: Offset(0, 2),
+                                        blurRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 3),
+                            const Text(
+                              'Your Ultimate Offline Mandarin & HSK Mastery Suite',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.2,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFFFFECB3),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Curated by AHM',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // MIDDLE 6 X 3D FEATURE CARDS
+                      Expanded(
+                        child: ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                          itemCount: _features.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            final f = _features[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 8.5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color(0xFFFFFDF7),
+                                    Color(0xFFF6E7C8),
+                                  ],
+                                ),
+                                border: Border.all(
+                                  color: const Color(0xFFD4AF37),
+                                  width: 1.3,
+                                ),
+                                boxShadow: [
+                                  const BoxShadow(
+                                    color: Color(0xFF3E0307),
+                                    offset: Offset(0, 3),
+                                    blurRadius: 0,
+                                  ),
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.22),
+                                    offset: const Offset(0, 5),
+                                    blurRadius: 8,
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  // 3D Red-Gold Seal Badge
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(11),
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xFFC62828),
+                                          Color(0xFF7A0C14),
+                                        ],
+                                      ),
+                                      border: Border.all(
+                                        color: const Color(0xFFFFD54F),
+                                        width: 1.3,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.25),
+                                          offset: const Offset(0, 2),
+                                          blurRadius: 3,
+                                        ),
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      f['badge'] as String,
+                                      style: const TextStyle(
+                                        fontSize: 19,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFFFFE082),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          f['title'] as String,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w900,
+                                            color: Color(0xFF4A060B),
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1.5),
+                                        Text(
+                                          f['desc'] as String,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 11.2,
+                                            height: 1.25,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF3E2723),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    f['icon'] as IconData,
+                                    size: 18,
+                                    color: const Color(0xFF9B111E),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // BOTTOM 3D START LEARNING BUTTON
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+                        child: GestureDetector(
+                          onTap: _finishOnboarding,
+                          child: Container(
+                            width: double.infinity,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Color(0xFFFFE57F),
+                                  Color(0xFFD4AF37),
+                                  Color(0xFFB2891E),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.75),
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                const BoxShadow(
+                                  color: Color(0xFF3A0306),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 0,
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.35),
+                                  offset: const Offset(0, 7),
+                                  blurRadius: 12,
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'START LEARNING',
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 1.1,
+                                    color: Color(0xFF4A060B),
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Color(0xFF4A060B),
+                                  size: 21,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFD4AF37),
-                        foregroundColor: const Color(0xFF4A060B),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        elevation: 4,
-                      ),
-                      onPressed: _finishOnboarding,
-                      icon: const Icon(Icons.arrow_forward_rounded, size: 22),
-                      label: const Text(
-                        'START LEARNING',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 1.0,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -8340,7 +8622,7 @@ class CourseAudioFolderScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (SUPER-FAST PDFRX + VERTICAL THUMB JUMP + PERSISTENT AUDIO BAR)
+// 13. PDF READER (COMPACT LANDSCAPE THUMB + TAP-TO-JUMP + AUDIO BAR)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -8376,6 +8658,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
 
   bool _showAudioBar = true;
   int _lessonIdx = 0;
+  Offset? _thumbPointerDownPos;
 
   bool get _hasAudio => widget.lessonNames.isNotEmpty;
 
@@ -8593,64 +8876,64 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                               PdfViewerScrollThumb(
                                 controller: _pdfController,
                                 orientation: ScrollbarOrientation.right,
-                                thumbSize: const Size(54, 44),
+                                thumbSize: const Size(52, 24),
                                 thumbBuilder: (context, thumbSize, pageNumber,
                                     controller) {
                                   final pg = pageNumber ?? _currentPage;
-                                  return GestureDetector(
-                                    onTap: _showJumpDialog,
+                                  return Listener(
+                                    behavior: HitTestBehavior.opaque,
+                                    onPointerDown: (e) {
+                                      _thumbPointerDownPos = e.position;
+                                    },
+                                    onPointerUp: (e) {
+                                      final start = _thumbPointerDownPos;
+                                      _thumbPointerDownPos = null;
+                                      if (start != null &&
+                                          (e.position - start).distance < 10) {
+                                        _showJumpDialog();
+                                      }
+                                    },
                                     child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6),
                                       decoration: BoxDecoration(
                                         color: kImperialRed,
                                         borderRadius: const BorderRadius.only(
-                                          topLeft: Radius.circular(14),
-                                          bottomLeft: Radius.circular(14),
+                                          topLeft: Radius.circular(12),
+                                          bottomLeft: Radius.circular(12),
                                         ),
                                         border: Border.all(
                                           color: kImperialGold,
-                                          width: 1.2,
+                                          width: 1.1,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
                                             color: Colors.black
-                                                .withValues(alpha: 0.28),
-                                            blurRadius: 6,
-                                            offset: const Offset(-1, 2),
+                                                .withValues(alpha: 0.25),
+                                            blurRadius: 4,
+                                            offset: const Offset(-1, 1.5),
                                           ),
                                         ],
                                       ),
                                       alignment: Alignment.center,
-                                      child: Column(
+                                      child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
                                             '$pg',
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 13,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.bold,
-                                              height: 1.1,
                                             ),
                                           ),
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                '/${_totalPages > 0 ? _totalPages : '-'}',
-                                                style: const TextStyle(
-                                                  color: Color(0xFFFFECB3),
-                                                  fontSize: 9.5,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 2),
-                                              const Icon(
-                                                Icons.search_rounded,
-                                                size: 10,
-                                                color: Color(0xFFFFECB3),
-                                              ),
-                                            ],
+                                          const SizedBox(width: 3),
+                                          const Icon(
+                                            Icons.search_rounded,
+                                            size: 11,
+                                            color: Color(0xFFFFECB3),
                                           ),
                                         ],
                                       ),
@@ -10312,7 +10595,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 // ============================================================================
-// 17B. SEPARATE ABOUT SCREEN (HOW TO USE, HUMBLE REQUEST & MENTORS)
+// 17B. SEPARATE ABOUT SCREEN (DETAILED GUIDE, OFFLINE VOICE & MENTORS)
 // ============================================================================
 
 class AboutScreen extends StatefulWidget {
@@ -10339,6 +10622,53 @@ class _AboutScreenState extends State<AboutScreen> {
     super.dispose();
   }
 
+  Widget _buildGuideItem(
+    bool isDark, {
+    required IconData icon,
+    required String title,
+    required String description,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: kImperialRed.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 16, color: kImperialRed),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 13.2,
+                  height: 1.48,
+                  color: isDark ? Colors.white70 : Colors.black87,
+                ),
+                children: [
+                  TextSpan(
+                    text: '$title: ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF4A060B),
+                    ),
+                  ),
+                  TextSpan(text: description),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
@@ -10348,7 +10678,7 @@ class _AboutScreenState extends State<AboutScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // 1. QUICK USER GUIDE (ENGLISH - TOP OF ABOUT)
+          // 1. DETAILED USER GUIDE (MATCHING ALL 6 WELCOME FEATURES)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -10361,32 +10691,73 @@ class _AboutScreenState extends State<AboutScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'How to Use HSK Study (Quick Guide)',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? const Color(0xFFEF5350) : kImperialRed,
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.menu_book_rounded,
+                        color: kImperialRed, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'How to Use HSK Study (Complete Guide)',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color:
+                              isDark ? const Color(0xFFEF5350) : kImperialRed,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  '• Offline Books & Audio: Select any HSK level (1–6) on the Home screen and download its Textbook PDF and Audio ZIP once to study anytime without internet.\n'
-                  '• Shadowing & Favorites: Inside Audio Lessons, tap ❤️ on any track to build a level-wise Favorites playlist, and adjust playback speed (0.75x–1.25x) or shadowing pause gaps.\n'
-                  '• Tap-to-Speak & Colors: Tap any Vocabulary card, Pinyin tile, or Dialogue line to hear clear Mandarin pronunciation. In HSK 1–3, Verbs are highlighted in Red, Nouns in Blue, and Pronouns in Green.\n'
-                  '• Home Screen Widget: Long-press your phone home screen, add the HSK Study widget, and choose your preferred HSK levels or work topics in Settings.',
-                  style: TextStyle(
-                    fontSize: 13.2,
-                    height: 1.5,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
+                const SizedBox(height: 12),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.picture_as_pdf_rounded,
+                  title: 'HSK 1–6 Books & Audio Player',
+                  description:
+                      'Select any HSK level (1–6) on the Home screen and download its Textbook PDF and Audio ZIP once to study 100% offline. Inside the PDF reader, drag the right-side red page pill to scroll fast or tap it to jump directly to any page number. Use the bottom audio bar for speed control (0.75x–1.25x), -5s rewind, single/lesson loop, and shadowing pause gaps.',
+                ),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.headphones_rounded,
+                  title: 'Listening & Tone Quiz (1,200+ Words)',
+                  description:
+                      'Open the left menu (Drawer) and tap "Listening & Tone Quiz" to test your ear across Core 100 or all HSK 1–4B vocabulary (1,200+ words). Listen to the spoken word and pick the exact Pinyin tone mark. You can switch between 1→End, End→1, or Random order, jump to any word number with "Go #", and resume automatically where you left off.',
+                ),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.brush_rounded,
+                  title: 'Hanzi Writing & Dialogues',
+                  description:
+                      'Explore "Dialogues & Pinyin Mastery" in the menu to read HSK 1–4B chapter dialogues with word-by-word Bangla & English meanings, master the 21 Initials, 36 Finals, Tone Sandhi rules, and Minimal Pairs, or practice character proportions inside the "Hanzi Writing Course" stroke grid.',
+                ),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.translate_rounded,
+                  title: 'Vocab Bank & Smart Dictionary',
+                  description:
+                      'Use the top Home search bar to search instantly by English, Pinyin, Hanzi, or Bangla. In HSK 1–3, words are color-coded by Part of Speech (Verbs in Red, Nouns in Blue, Pronouns in Green). Tap any card to hear clear Mandarin pronunciation or tap ⭐ to save words and lessons to My Favorites.',
+                ),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.widgets_rounded,
+                  title: 'Widget & Voice Settings',
+                  description:
+                      'Long-press your Android home screen to add the 4×1 HSK Study live vocabulary widget. In Settings, choose which HSK levels, Favorites, or profession/daily topics appear on your widget, switch between built-in offline voices, adjust speech speed, toggle Dark Mode, or manage downloaded storage.',
+                ),
+                _buildGuideItem(
+                  isDark,
+                  icon: Icons.edit_note_rounded,
+                  title: 'My Grammar & Personal Notes',
+                  description:
+                      'Tap "My Grammar & Notes" on the Home screen to import your own PDF books from phone storage or SD card, or use "Quick Study Notes" in the menu to write and save personal Mandarin notes offline.',
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
 
-          // 2. GOOGLE TTS PRONUNCIATION REQUIREMENT NOTE (ENGLISH)
+          // 2. BUILT-IN OFFLINE VOICE ENGINE & TTS NOTE (ENGLISH)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -10406,7 +10777,7 @@ class _AboutScreenState extends State<AboutScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Offline Google TTS Pronunciation Note',
+                        'Built-in Offline Mandarin Voice Engine',
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.bold,
@@ -10420,7 +10791,8 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Vocabulary cards, Pinyin chart tiles, and dialogue pronunciation rely on your device’s built-in Google Text-to-Speech (TTS) engine. For offline Mandarin audio, please ensure "Speech Recognition & Synthesis from Google" is enabled in your Android Settings with the Chinese (China / zh-CN) voice pack downloaded.',
+                  'HSK Study includes a built-in, automatic offline Mandarin voice engine (Dual Neural Voices) that pronounces vocabulary cards, Pinyin tiles, Tone Quiz words, and dialogues clearly without needing any internet connection. You can switch between Voice 1 and Voice 2 or adjust speaking speed anytime in Settings.\n\n'
+                  'As a secondary fallback on older devices, the app can also use your phone’s Google Text-to-Speech (TTS) engine if the Chinese (zh-CN) voice pack is installed.',
                   style: TextStyle(
                     fontSize: 13.2,
                     height: 1.48,
@@ -10469,7 +10841,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Since I am not a native Chinese speaker, there may be unintentional mistakes in the Bengali pronunciations or meanings written alongside the Mandarin words. While Bengali transliterations are included to assist beginners, please rely on the built-in native audio and Google TTS voice for accurate pronunciation.\n\n'
+                  'Since I am not a native Chinese speaker, there may be unintentional mistakes in the Bengali pronunciations or meanings written alongside the Mandarin words. While Bengali transliterations are included to assist beginners, please rely on the built-in native audio and offline Mandarin voice engine for accurate pronunciation.\n\n'
                   'Please forgive any unintentional errors, and kindly keep me (AHM) in your prayers so that Allah grants me the strength and wisdom to build even better tools for learners.',
                   style: TextStyle(
                     fontSize: 13.2,
