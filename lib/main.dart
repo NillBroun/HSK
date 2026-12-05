@@ -2190,6 +2190,8 @@ class GlobalAudioService extends ChangeNotifier {
 // 5. APP STATE, PREFERENCES & GLOBAL PARALLEL BACKGROUND DOWNLOAD MANAGER
 // ============================================================================
 
+const String kDeveloperFacebookUrl = 'https://www.facebook.com/officialahm';
+
 class AppState extends ChangeNotifier {
   bool isDarkMode = false;
   bool allLessonsContinuous = false;
@@ -2388,7 +2390,7 @@ class AppState extends ChangeNotifier {
     ttsSpeed = (prefs.getDouble('tts_speed') ?? 0.9).clamp(0.6, 1.2);
     await TtsService.instance.init(ttsSpeed);
 
-    final seenOnboarding = prefs.getBool('onboarding_seen_v130') ?? false;
+    final seenOnboarding = prefs.getBool('onboarding_seen_v140') ?? false;
     showOnboarding = !seenOnboarding;
 
     widgetEnabledLevels = await HskHomeWidgetManager.getEnabledLevels(prefs);
@@ -2434,7 +2436,6 @@ class AppState extends ChangeNotifier {
     widgetDiaryTags = Set<String>.from(selectedTags);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('widget_diary_tags', selectedTags.toList());
-    // Ensure at least one source remains active if both HSK levels and diary tags are empty
     if (widgetEnabledLevels.isEmpty && widgetDiaryTags.isEmpty) {
       widgetEnabledLevels = {'hsk1'};
       await prefs.setStringList(
@@ -2447,7 +2448,7 @@ class AppState extends ChangeNotifier {
   Future<void> completeOnboarding() async {
     showOnboarding = false;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('onboarding_seen_v130', true);
+    await prefs.setBool('onboarding_seen_v140', true);
     notifyListeners();
   }
 
@@ -2464,7 +2465,6 @@ class AppState extends ChangeNotifier {
     if (enabled) {
       next.add(levelId);
     } else {
-      // Allow deselecting all HSK levels ONLY if at least 1 Profession/Daily topic is selected
       if (next.length <= 1 && widgetDiaryTags.isEmpty) return;
       next.remove(levelId);
     }
@@ -2582,7 +2582,7 @@ class AppState extends ChangeNotifier {
 }
 
 // ============================================================================
-// 5B. 5-CARD VINTAGE ONBOARDING SCREEN (90% IMAGE + 10% OVERLAY FOOTER)
+// 5B. SINGLE ROUNDED VINTAGE WELCOME SCREEN (SLIDE-UP REVEAL)
 // ============================================================================
 
 class OnboardingScreen extends StatefulWidget {
@@ -2593,21 +2593,35 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animController;
+  late final Animation<Offset> _slideAnimation;
+  late final Animation<double> _fadeAnimation;
 
-  static const List<String> _onboardImages = [
-    'assets/images/onboard_welcome.png',
-    'assets/images/onboard_download.png',
-    'assets/images/onboard_audio.png',
-    'assets/images/onboard_tts.png',
-    'assets/images/onboard_widget.png',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 520),
+    );
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.14),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _animController,
+      curve: Curves.easeIn,
+    );
+    _animController.forward();
+  }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _animController.dispose();
     super.dispose();
   }
 
@@ -2615,131 +2629,105 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     widget.appState.completeOnboarding();
   }
 
-  void _nextPage() {
-    if (_currentPage < _onboardImages.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      );
-    } else {
-      _finishOnboarding();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isLast = _currentPage == _onboardImages.length - 1;
-
     return Scaffold(
-      backgroundColor: kPorcelainWhite,
+      backgroundColor: const Color(0xFF4A060B),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top 90% Image Section
-            Expanded(
-              flex: 9,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _onboardImages.length,
-                onPageChanged: (idx) => setState(() => _currentPage = idx),
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        _onboardImages[index],
-                        fit: BoxFit.contain,
-                        width: double.infinity,
-                        height: double.infinity,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: kWarmCream,
-                          alignment: Alignment.center,
-                          child: Text(
-                            'HSK Study • Slide ${index + 1}',
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: kImperialRed,
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: SlideTransition(
+            position: _slideAnimation,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: _finishOnboarding,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(32),
+                          border: Border.all(
+                            color: kImperialGold.withValues(alpha: 0.72),
+                            width: 1.8,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.45),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(30),
+                          child: Image.asset(
+                            'assets/images/welcome.png',
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (_, __, ___) => Container(
+                              color: const Color(0xFF6B0B12),
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.all(24),
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    '汉语 HSK STUDY',
+                                    style: TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFFFFD54F),
+                                    ),
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    'Your Ultimate Offline Mandarin & HSK Mastery Suite\nCurated by AHM',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-
-            // Bottom 10% Semi-Transparent Navigation Footer
-            Expanded(
-              flex: 1,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                decoration: BoxDecoration(
-                  color: kPorcelainWhite.withValues(alpha: 0.92),
-                  border: Border(
-                    top: BorderSide(
-                      color: kImperialRed.withValues(alpha: 0.16),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFD4AF37),
+                        foregroundColor: const Color(0xFF4A060B),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        elevation: 4,
+                      ),
+                      onPressed: _finishOnboarding,
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 22),
+                      label: const Text(
+                        'START LEARNING',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: _finishOnboarding,
-                      child: Text(
-                        isLast ? '' : 'Skip',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        _onboardImages.length,
-                        (i) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 3.5),
-                          width: _currentPage == i ? 18 : 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: _currentPage == i
-                                ? kImperialRed
-                                : kImperialRed.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                      ),
-                    ),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: kImperialRed,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: _nextPage,
-                      child: Text(
-                        isLast ? "Let's Go!" : 'Next →',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -8352,7 +8340,7 @@ class CourseAudioFolderScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (SUPER-FAST PDFRX + TRACK DROPDOWN + PERSISTENT AUDIO BAR)
+// 13. PDF READER (SUPER-FAST PDFRX + VERTICAL THUMB JUMP + PERSISTENT AUDIO BAR)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -8569,41 +8557,6 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             actions: [
-              if (_totalPages > 0)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _showJumpDialog,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.45),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.find_in_page_rounded,
-                              size: 16, color: Colors.white),
-                          const SizedBox(width: 5),
-                          Text(
-                            '$_currentPage / $_totalPages',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               if (_hasAudio)
                 IconButton(
                   tooltip: _showAudioBar ? 'Hide Audio Bar' : 'Show Audio Bar',
@@ -8635,6 +8588,77 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                             pageDropShadow: null,
                             maxScale: 5.0,
                             minScale: 1.0,
+                            viewerOverlayBuilder:
+                                (context, size, handleLinkTap) => [
+                              PdfViewerScrollThumb(
+                                controller: _pdfController,
+                                orientation: ScrollbarOrientation.right,
+                                thumbSize: const Size(54, 44),
+                                thumbBuilder: (context, thumbSize, pageNumber,
+                                    controller) {
+                                  final pg = pageNumber ?? _currentPage;
+                                  return GestureDetector(
+                                    onTap: _showJumpDialog,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: kImperialRed,
+                                        borderRadius: const BorderRadius.only(
+                                          topLeft: Radius.circular(14),
+                                          bottomLeft: Radius.circular(14),
+                                        ),
+                                        border: Border.all(
+                                          color: kImperialGold,
+                                          width: 1.2,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.28),
+                                            blurRadius: 6,
+                                            offset: const Offset(-1, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            '$pg',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                              height: 1.1,
+                                            ),
+                                          ),
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                '/${_totalPages > 0 ? _totalPages : '-'}',
+                                                style: const TextStyle(
+                                                  color: Color(0xFFFFECB3),
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 2),
+                                              const Icon(
+                                                Icons.search_rounded,
+                                                size: 10,
+                                                color: Color(0xFFFFECB3),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                             onViewerReady: (document, controller) {
                               if (!mounted) return;
                               final safe = _initialPage.clamp(
@@ -10503,8 +10527,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: () async {
-                      final uri =
-                          Uri.parse('https://www.facebook.com/ahm.79316');
+                      final uri = Uri.parse(kDeveloperFacebookUrl);
                       await launchUrl(uri,
                           mode: LaunchMode.externalApplication);
                     },
