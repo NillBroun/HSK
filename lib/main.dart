@@ -8622,7 +8622,7 @@ class CourseAudioFolderScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (COMPACT LANDSCAPE THUMB + TAP-TO-JUMP + AUDIO BAR)
+// 13. PDF READER (CUSTOM VERTICAL SCALE THUMB WITH TAP-TO-JUMP + AUDIO BAR)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -8658,7 +8658,8 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
 
   bool _showAudioBar = true;
   int _lessonIdx = 0;
-  Offset? _thumbPointerDownPos;
+  bool _isDraggingThumb = false;
+  double _dragFraction = 0.0;
 
   bool get _hasAudio => widget.lessonNames.isNotEmpty;
 
@@ -8859,112 +8860,166 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
               : Column(
                   children: [
                     Expanded(
-                      child: Container(
-                        color: isDark ? kNightDark : Colors.white,
-                        child: PdfViewer.file(
-                          widget.filePath,
-                          controller: _pdfController,
-                          initialPageNumber: _initialPage,
-                          params: PdfViewerParams(
-                            backgroundColor:
-                                isDark ? kNightDark : Colors.white,
-                            pageDropShadow: null,
-                            maxScale: 5.0,
-                            minScale: 1.0,
-                            viewerOverlayBuilder:
-                                (context, size, handleLinkTap) => [
-                              PdfViewerScrollThumb(
-                                controller: _pdfController,
-                                orientation: ScrollbarOrientation.right,
-                                thumbSize: const Size(52, 24),
-                                thumbBuilder: (context, thumbSize, pageNumber,
-                                    controller) {
-                                  final pg = pageNumber ?? _currentPage;
-                                  return Listener(
-                                    behavior: HitTestBehavior.opaque,
-                                    onPointerDown: (e) {
-                                      _thumbPointerDownPos = e.position;
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          const double thumbHeight = 62.0;
+                          const double thumbWidth = 34.0;
+                          const double verticalMargin = 10.0;
+                          final double usableTrack = (constraints.maxHeight -
+                                  thumbHeight -
+                                  verticalMargin * 2)
+                              .clamp(1.0, double.infinity);
+
+                          final double pageFraction = _totalPages > 1
+                              ? ((_currentPage - 1) / (_totalPages - 1))
+                                  .clamp(0.0, 1.0)
+                              : 0.0;
+
+                          final double activeFraction = _isDraggingThumb
+                              ? _dragFraction
+                              : pageFraction;
+
+                          final double thumbTop =
+                              verticalMargin + activeFraction * usableTrack;
+
+                          return Stack(
+                            children: [
+                              Container(
+                                color: isDark ? kNightDark : Colors.white,
+                                child: PdfViewer.file(
+                                  widget.filePath,
+                                  controller: _pdfController,
+                                  initialPageNumber: _initialPage,
+                                  params: PdfViewerParams(
+                                    backgroundColor:
+                                        isDark ? kNightDark : Colors.white,
+                                    pageDropShadow: null,
+                                    maxScale: 5.0,
+                                    minScale: 1.0,
+                                    onViewerReady: (document, controller) {
+                                      if (!mounted) return;
+                                      final safe = _initialPage.clamp(
+                                        1,
+                                        document.pages.length,
+                                      );
+                                      setState(() {
+                                        _totalPages = document.pages.length;
+                                        _currentPage = safe;
+                                      });
+                                      if (safe > 1) {
+                                        controller.goToPage(pageNumber: safe);
+                                      }
+                                      _savePage(safe);
                                     },
-                                    onPointerUp: (e) {
-                                      final start = _thumbPointerDownPos;
-                                      _thumbPointerDownPos = null;
-                                      if (start != null &&
-                                          (e.position - start).distance < 10) {
-                                        _showJumpDialog();
+                                    onPageChanged: (page) {
+                                      if (page != null &&
+                                          page != _currentPage &&
+                                          !_isDraggingThumb) {
+                                        setState(() => _currentPage = page);
+                                        _savePage(page);
                                       }
                                     },
+                                  ),
+                                ),
+                              ),
+                              if (_totalPages > 0)
+                                Positioned(
+                                  right: 0,
+                                  top: thumbTop,
+                                  child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: _showJumpDialog,
+                                    onVerticalDragStart: (details) {
+                                      setState(() {
+                                        _isDraggingThumb = true;
+                                        _dragFraction = pageFraction;
+                                      });
+                                    },
+                                    onVerticalDragUpdate: (details) {
+                                      if (_totalPages <= 1) return;
+                                      final nextFrac = (_dragFraction +
+                                              details.delta.dy / usableTrack)
+                                          .clamp(0.0, 1.0);
+                                      final target = 1 +
+                                          (nextFrac * (_totalPages - 1))
+                                              .round();
+                                      setState(() {
+                                        _dragFraction = nextFrac;
+                                        _currentPage = target;
+                                      });
+                                      if (_pdfController.isReady) {
+                                        _pdfController.goToPage(
+                                          pageNumber: target,
+                                          anchor: PdfPageAnchor.top,
+                                        );
+                                      }
+                                    },
+                                    onVerticalDragEnd: (_) {
+                                      setState(() {
+                                        _isDraggingThumb = false;
+                                      });
+                                      _savePage(_currentPage);
+                                    },
+                                    onVerticalDragCancel: () {
+                                      setState(() {
+                                        _isDraggingThumb = false;
+                                      });
+                                    },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
+                                      width: thumbWidth,
+                                      height: thumbHeight,
                                       decoration: BoxDecoration(
                                         color: kImperialRed,
                                         borderRadius: const BorderRadius.only(
-                                          topLeft: Radius.circular(12),
-                                          bottomLeft: Radius.circular(12),
+                                          topLeft: Radius.circular(14),
+                                          bottomLeft: Radius.circular(14),
                                         ),
                                         border: Border.all(
                                           color: kImperialGold,
-                                          width: 1.1,
+                                          width: 1.2,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
                                             color: Colors.black
-                                                .withValues(alpha: 0.25),
-                                            blurRadius: 4,
-                                            offset: const Offset(-1, 1.5),
+                                                .withValues(alpha: 0.28),
+                                            blurRadius: 5,
+                                            offset: const Offset(-1, 2),
                                           ),
                                         ],
                                       ),
                                       alignment: Alignment.center,
-                                      child: Row(
+                                      child: Column(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
-                                        mainAxisSize: MainAxisSize.min,
                                         children: [
+                                          const Icon(
+                                            Icons.search_rounded,
+                                            size: 12,
+                                            color: Color(0xFFFFECB3),
+                                          ),
+                                          const SizedBox(height: 2),
                                           Text(
-                                            '$pg',
+                                            '$_currentPage',
                                             style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
+                                              height: 1.1,
                                             ),
                                           ),
-                                          const SizedBox(width: 3),
                                           const Icon(
-                                            Icons.search_rounded,
-                                            size: 11,
+                                            Icons.unfold_more_rounded,
+                                            size: 13,
                                             color: Color(0xFFFFECB3),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
                             ],
-                            onViewerReady: (document, controller) {
-                              if (!mounted) return;
-                              final safe = _initialPage.clamp(
-                                1,
-                                document.pages.length,
-                              );
-                              setState(() {
-                                _totalPages = document.pages.length;
-                                _currentPage = safe;
-                              });
-                              if (safe > 1) {
-                                controller.goToPage(pageNumber: safe);
-                              }
-                              _savePage(safe);
-                            },
-                            onPageChanged: (page) {
-                              if (page != null && page != _currentPage) {
-                                setState(() => _currentPage = page);
-                                _savePage(page);
-                              }
-                            },
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
                     if (_hasAudio && _showAudioBar)
