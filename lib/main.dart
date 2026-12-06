@@ -1560,6 +1560,96 @@ const List<HskLevelCard> kHskLevelCards = [
 List<HskCourseItem> get kAllCourses =>
     kHskLevelCards.expand((level) => level.courses).toList();
 
+class WordWheelItem {
+  final String word;
+  final String pinyin;
+  final String en;
+  final String bn;
+  final String formula;
+
+  const WordWheelItem({
+    required this.word,
+    required this.pinyin,
+    required this.en,
+    required this.bn,
+    required this.formula,
+  });
+
+  factory WordWheelItem.fromJson(Map<String, dynamic> json) {
+    return WordWheelItem(
+      word: (json['word'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      formula: (json['formula'] ?? '').toString(),
+    );
+  }
+}
+
+class WordWheelChart {
+  final String id;
+  final String categoryId;
+  final String root;
+  final String pinyin;
+  final String meaningEn;
+  final String meaningBn;
+  final List<WordWheelItem> items;
+
+  const WordWheelChart({
+    required this.id,
+    required this.categoryId,
+    required this.root,
+    required this.pinyin,
+    required this.meaningEn,
+    required this.meaningBn,
+    required this.items,
+  });
+
+  factory WordWheelChart.fromJson(
+      Map<String, dynamic> json, String categoryId) {
+    return WordWheelChart(
+      id: (json['id'] ?? '').toString(),
+      categoryId: categoryId,
+      root: (json['root'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      meaningEn: (json['meaning_en'] ?? '').toString(),
+      meaningBn: (json['meaning_bn'] ?? '').toString(),
+      items: (json['items'] as List<dynamic>? ?? [])
+          .map((e) => WordWheelItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class WordWheelCategory {
+  final String id;
+  final String titleEn;
+  final String titleBn;
+  final String descriptionBn;
+  final List<WordWheelChart> charts;
+
+  const WordWheelCategory({
+    required this.id,
+    required this.titleEn,
+    required this.titleBn,
+    required this.descriptionBn,
+    required this.charts,
+  });
+
+  factory WordWheelCategory.fromJson(Map<String, dynamic> json) {
+    final catId = (json['id'] ?? '').toString();
+    return WordWheelCategory(
+      id: catId,
+      titleEn: (json['title_en'] ?? '').toString(),
+      titleBn: (json['title_bn'] ?? '').toString(),
+      descriptionBn: (json['description_bn'] ?? '').toString(),
+      charts: (json['charts'] as List<dynamic>? ?? [])
+          .map((e) => WordWheelChart.fromJson(e as Map<String, dynamic>, catId))
+          .toList(),
+    );
+  }
+}
+
 // ============================================================================
 // 2. PINYIN NORMALIZER & UNIFIED REPOSITORY
 // ============================================================================
@@ -1595,6 +1685,7 @@ class VocabRepository {
   final List<DialogueChapter> hsk3DialogueChapters = [];
   final List<DialogueChapter> hsk4aDialogueChapters = [];
   final List<DialogueChapter> hsk4bDialogueChapters = [];
+  final List<WordWheelCategory> wordWheelCategories = [];
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
@@ -1642,6 +1733,7 @@ class VocabRepository {
     hsk3DialogueChapters.clear();
     hsk4aDialogueChapters.clear();
     hsk4bDialogueChapters.clear();
+    wordWheelCategories.clear();
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1723,6 +1815,17 @@ class VocabRepository {
           await rootBundle.loadString('assets/vocab/pinyin_tones.json');
       final decodedTones = jsonDecode(tonesRaw) as Map<String, dynamic>;
       pinyinTonesMastery = PinyinTonesMasteryData.fromJson(decodedTones);
+    } catch (_) {}
+
+    try {
+      final wheelRaw =
+          await rootBundle.loadString('assets/vocab/word_wheels.json');
+      final decodedWheel = jsonDecode(wheelRaw) as Map<String, dynamic>;
+      final rawCats = (decodedWheel['categories'] as List<dynamic>? ?? []);
+      wordWheelCategories.addAll(
+        rawCats.map(
+            (c) => WordWheelCategory.fromJson(c as Map<String, dynamic>)),
+      );
     } catch (_) {}
 
     _loaded = true;
@@ -3386,7 +3489,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN, HANZI & QUIZ)
+// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN, HANZI & WHEELS)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -4393,6 +4496,22 @@ class _HomeScreenState extends State<HomeScreen> {
                     tonesData: repo.pinyinTonesMastery,
                     appState: widget.appState,
                   ),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.hub_rounded, color: kImperialRed),
+            title: const Text('Hanzi Word Wheels', style: boldDrawerTitle),
+            subtitle:
+                const Text('Word Builder & Radicals (450+ Words • বাংলা)'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      HanziWordWheelsScreen(appState: widget.appState),
                 ),
               );
             },
@@ -6195,6 +6314,595 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
           ],
         ),
       ],
+    );
+  }
+}
+
+// ============================================================================
+// 7D. HANZI WORD WHEELS SCREEN (WORD BUILDER & CHARACTER RADICALS)
+// ============================================================================
+
+class HanziWordWheelsScreen extends StatefulWidget {
+  final AppState appState;
+  const HanziWordWheelsScreen({super.key, required this.appState});
+
+  @override
+  State<HanziWordWheelsScreen> createState() => _HanziWordWheelsScreenState();
+}
+
+class _HanziWordWheelsScreenState extends State<HanziWordWheelsScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+  int _selectedTabIndex = 0; // 0 = Word Builder, 1 = Character Radicals
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  List<WordWheelChart> _filterCharts(List<WordWheelChart> charts) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return charts;
+    final qClean = stripPinyinTones(q);
+
+    return charts.where((c) {
+      if (c.root.toLowerCase().contains(q)) return true;
+      if (c.pinyin.toLowerCase().contains(q)) return true;
+      if (qClean.isNotEmpty && stripPinyinTones(c.pinyin).contains(qClean)) {
+        return true;
+      }
+      if (c.meaningEn.toLowerCase().contains(q)) return true;
+      if (c.meaningBn.toLowerCase().contains(q)) return true;
+
+      for (final item in c.items) {
+        if (item.word.toLowerCase().contains(q)) return true;
+        if (item.pinyin.toLowerCase().contains(q)) return true;
+        if (qClean.isNotEmpty &&
+            stripPinyinTones(item.pinyin).contains(qClean)) {
+          return true;
+        }
+        if (item.en.toLowerCase().contains(q)) return true;
+        if (item.bn.toLowerCase().contains(q)) return true;
+      }
+      return false;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+    final categories = VocabRepository.instance.wordWheelCategories;
+
+    if (categories.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Hanzi Word Wheels')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Please ensure assets/vocab/word_wheels.json is added and listed in pubspec.yaml.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final safeIdx = _selectedTabIndex.clamp(0, categories.length - 1);
+    final activeCategory = categories[safeIdx];
+    final filteredCharts = _filterCharts(activeCategory.charts);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Hanzi Word Wheels'),
+      ),
+      body: Column(
+        children: [
+          Container(
+            color: isDark ? const Color(0xFF8E0000) : kImperialRed,
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: (v) => setState(() => _query = v),
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87),
+              decoration: InputDecoration(
+                hintText: 'Search Hanzi, Pinyin, English or বাংলা অর্থ...',
+                hintStyle: TextStyle(
+                  fontSize: 13,
+                  color: isDark ? Colors.white60 : Colors.black45,
+                ),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: isDark ? kNightCard : Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            color: isDark ? kNightCard : const Color(0xFFFDF8EE),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: List.generate(categories.length, (i) {
+                final cat = categories[i];
+                final selected = i == safeIdx;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(right: i == 0 ? 8 : 0),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => setState(() => _selectedTabIndex = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 9, horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? kImperialRed
+                              : (isDark ? Colors.black26 : Colors.white),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: selected
+                                ? kImperialRed
+                                : kImperialGold.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '${cat.titleBn} (${cat.charts.length})',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: selected ? Colors.white : kImperialRed,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              cat.titleEn,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: selected
+                                    ? Colors.white70
+                                    : (isDark
+                                        ? Colors.white60
+                                        : Colors.black54),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            color: isDark
+                ? Colors.black26
+                : kImperialGold.withValues(alpha: 0.14),
+            child: Text(
+              activeCategory.descriptionBn,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.amber.shade200 : const Color(0xFF5D090E),
+              ),
+            ),
+          ),
+          Expanded(
+            child: filteredCharts.isEmpty
+                ? const Center(
+                    child: Text('No matching Hanzi or word found.'),
+                  )
+                : GridView.builder(
+                    padding: const EdgeInsets.all(14),
+                    itemCount: filteredCharts.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.04,
+                    ),
+                    itemBuilder: (_, idx) {
+                      final chart = filteredCharts[idx];
+                      final isRadical =
+                          chart.categoryId == 'character_radicals';
+
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => WordWheelDetailScreen(
+                                chart: chart,
+                                appState: widget.appState,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: isDark ? kNightCard : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white12
+                                  : kImperialGold.withValues(alpha: 0.65),
+                              width: 1.3,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.06),
+                                blurRadius: 6,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: isRadical
+                                          ? Colors.teal.withValues(alpha: 0.14)
+                                          : kImperialRed
+                                              .withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Text(
+                                      isRadical ? 'Radical' : 'Builder',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: isRadical
+                                            ? Colors.teal
+                                            : kImperialRed,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${chart.items.length} words',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Container(
+                                width: 54,
+                                height: 54,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFFC62828),
+                                      Color(0xFF8E0000),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: kImperialGold,
+                                    width: 1.6,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  chart.root,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: chart.root.length > 2
+                                        ? 14
+                                        : (chart.root.length == 2 ? 19 : 25),
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                children: [
+                                  Text(
+                                    chart.pinyin,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: kImperialRed,
+                                    ),
+                                  ),
+                                  Text(
+                                    chart.meaningBn.isNotEmpty
+                                        ? chart.meaningBn
+                                        : chart.meaningEn,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WordWheelDetailScreen extends StatelessWidget {
+  final WordWheelChart chart;
+  final AppState appState;
+
+  const WordWheelDetailScreen({
+    super.key,
+    required this.chart,
+    required this.appState,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = appState.isDarkMode;
+
+    return AnimatedBuilder(
+      animation: appState,
+      builder: (context, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('${chart.root} (${chart.pinyin})'),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // Center Hub Root Card
+              InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => TtsService.instance.speak(chart.root),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFB71C1C), Color(0xFF6A070D)],
+                    ),
+                    border: Border.all(color: kImperialGold, width: 1.8),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 68,
+                        height: 68,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFFFF8E1),
+                          border: Border.all(color: kImperialGold, width: 2),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          chart.root,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: chart.root.length > 2
+                                ? 17
+                                : (chart.root.length == 2 ? 23 : 32),
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF6A070D),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    chart.pinyin,
+                                    style: const TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFFFFE082),
+                                    ),
+                                  ),
+                                ),
+                                const Icon(Icons.volume_up_rounded,
+                                    color: Colors.white, size: 22),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              chart.meaningBn,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              chart.meaningEn,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Connected Words (${chart.items.length}) • Tap to listen, ★ to save:',
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...chart.items.map((item) {
+                final favKey = 'wheel_${chart.id}::${item.word}::${item.pinyin}';
+                final isFav = appState.favoriteWordKeys.contains(favKey);
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: isDark ? kNightCard : Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => TtsService.instance.speak(item.word),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 11),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white12
+                                : kImperialGold.withValues(alpha: 0.55),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: kImperialRed.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                item.word,
+                                style: const TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                  color: kImperialRed,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.pinyin,
+                                    style: const TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${item.bn} (${item.en})',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? Colors.white70
+                                          : Colors.black87,
+                                    ),
+                                  ),
+                                  if (item.formula.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      item.formula,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? Colors.amber.shade200
+                                            : const Color(0xFF7A4F01),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Listen',
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(
+                                Icons.volume_up_rounded,
+                                color: kImperialRed,
+                                size: 22,
+                              ),
+                              onPressed: () =>
+                                  TtsService.instance.speak(item.word),
+                            ),
+                            IconButton(
+                              tooltip: isFav
+                                  ? 'Remove from Favorites'
+                                  : 'Save to Favorites',
+                              visualDensity: VisualDensity.compact,
+                              icon: Icon(
+                                isFav
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                color: isFav ? Colors.amber : Colors.grey,
+                                size: 24,
+                              ),
+                              onPressed: () =>
+                                  appState.toggleFavoriteWord(favKey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -8018,12 +8726,49 @@ class _HanziPadPainter extends CustomPainter {
 }
 
 // ============================================================================
-// 11. FAVORITES SCREEN
+// 11. FAVORITES SCREEN (INCLUDING WORD WHEEL SAVED WORDS)
 // ============================================================================
 
 class FavoritesScreen extends StatelessWidget {
   final AppState appState;
   const FavoritesScreen({super.key, required this.appState});
+
+  List<VocabWord> _collectAllSavedWords(
+      VocabRepository repo, Set<String> favKeys) {
+    final result = <VocabWord>[];
+
+    // 1. Standard HSK / Department / Daily words
+    for (final w in repo.allWords) {
+      if (favKeys.contains(w.uniqueKey)) {
+        result.add(w);
+      }
+    }
+
+    // 2. Saved words from Hanzi Word Wheels
+    for (final cat in repo.wordWheelCategories) {
+      for (final chart in cat.charts) {
+        for (final item in chart.items) {
+          final wheelKey = 'wheel_${chart.id}::${item.word}::${item.pinyin}';
+          if (favKeys.contains(wheelKey)) {
+            result.add(
+              VocabWord(
+                hanzi: item.word,
+                pinyin: item.pinyin,
+                en: item.en,
+                bn: item.bn,
+                pron: item.formula,
+                tag: chart.root,
+                groupId: 'wheel_${chart.id}',
+                groupTitle: 'Word Wheel (${chart.root})',
+              ),
+            );
+          }
+        }
+      }
+    }
+
+    return result;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -8035,9 +8780,8 @@ class FavoritesScreen extends StatelessWidget {
             .map((k) => repo.resolvePinnedSlice(k))
             .whereType<PinnedVocabSlice>()
             .toList();
-        final favWords = repo.allWords
-            .where((w) => appState.favoriteWordKeys.contains(w.uniqueKey))
-            .toList();
+        final favWords =
+            _collectAllSavedWords(repo, appState.favoriteWordKeys);
 
         return DefaultTabController(
           length: 2,
