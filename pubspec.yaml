@@ -68,3 +68,4 @@ flutter:
     - assets/vocab/hsk4_b_dialogues.json
     - assets/vocab/pinyin_chart.json
     - assets/vocab/pinyin_tones.json
+    - assets/vocab/word_wheels.json
