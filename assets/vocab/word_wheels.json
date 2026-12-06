@@ -1,0 +1,5351 @@
+{
+  "version": "1.0.0",
+  "total_charts": 76,
+  "categories": [
+    {
+      "id": "word_builder",
+      "title_en": "Word Builder",
+      "title_bn": "শব্দ গঠন",
+      "description_bn": "একটি মূল শব্দের সাথে অন্য শব্দ জোড়া লাগিয়ে তৈরি যৌগিক শব্দ",
+      "charts": [
+        {
+          "id": "wb_sheng",
+          "root": "生",
+          "pinyin": "shēng",
+          "meaning_en": "to be born / life / raw",
+          "meaning_bn": "জন্ম / জীবন / কাঁচা",
+          "items": [
+            {
+              "word": "学生",
+              "pinyin": "xuésheng",
+              "en": "student",
+              "bn": "ছাত্র/ছাত্রী",
+              "formula": "学 (পড়া) + 生 (জন্ম)"
+            },
+            {
+              "word": "先生",
+              "pinyin": "xiānsheng",
+              "en": "Mr. / sir / teacher",
+              "bn": "জনাব / শিক্ষক",
+              "formula": "先 (আগে) + 生 (জন্ম)"
+            },
+            {
+              "word": "医生",
+              "pinyin": "yīshēng",
+              "en": "doctor",
+              "bn": "ডাক্তার",
+              "formula": "医 (চিকিৎসা) + 生 (ব্যক্তি)"
+            },
+            {
+              "word": "生日",
+              "pinyin": "shēngrì",
+              "en": "birthday",
+              "bn": "জন্মদিন",
+              "formula": "生 (জন্ম) + 日 (দিন)"
+            },
+            {
+              "word": "生活",
+              "pinyin": "shēnghuó",
+              "en": "life / to live",
+              "bn": "জীবন / জীবনযাপন",
+              "formula": "生 (জীবন) + 活 (বাঁচা)"
+            },
+            {
+              "word": "生气",
+              "pinyin": "shēngqì",
+              "en": "angry / to get angry",
+              "bn": "রাগ করা",
+              "formula": "生 (তৈরি) + 气 (রাগ/বাতাস)"
+            },
+            {
+              "word": "出生",
+              "pinyin": "chūshēng",
+              "en": "to be born",
+              "bn": "জন্মগ্রহণ করা",
+              "formula": "出 (বের হওয়া) + 生 (জন্ম)"
+            },
+            {
+              "word": "发生",
+              "pinyin": "fāshēng",
+              "en": "to happen / occur",
+              "bn": "ঘটা / সংঘটিত হওয়া",
+              "formula": "发 (প্রকাশ) + 生 (জন্ম)"
+            },
+            {
+              "word": "生病",
+              "pinyin": "shēngbìng",
+              "en": "to get sick",
+              "bn": "অসুস্থ হওয়া",
+              "formula": "生 (হওয়া) + 病 (অসুখ)"
+            },
+            {
+              "word": "陌生",
+              "pinyin": "mòshēng",
+              "en": "unfamiliar / strange",
+              "bn": "অপরিচিত / অচেনা",
+              "formula": "陌 (অচেনা) + 生 (কাঁচা)"
+            },
+            {
+              "word": "生意",
+              "pinyin": "shēngyi",
+              "en": "business / trade",
+              "bn": "ব্যবসা / বাণিজ্য",
+              "formula": "生 (জীবিকা) + 意 (ভাবনা)"
+            },
+            {
+              "word": "生词",
+              "pinyin": "shēngcí",
+              "en": "new word",
+              "bn": "নতুন শব্দ",
+              "formula": "生 (নতুন/কাঁচা) + 词 (শব্দ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_bao",
+          "root": "报",
+          "pinyin": "bào",
+          "meaning_en": "to report / newspaper / repay",
+          "meaning_bn": "রিপোর্ট করা / সংবাদপত্র / প্রতিদান",
+          "items": [
+            {
+              "word": "报纸",
+              "pinyin": "bàozhǐ",
+              "en": "newspaper",
+              "bn": "খবরের কাগজ",
+              "formula": "报 (খবর) + 纸 (কাগজ)"
+            },
+            {
+              "word": "报名",
+              "pinyin": "bàomíng",
+              "en": "to sign up / register",
+              "bn": "নাম লেখানো / নিবন্ধন",
+              "formula": "报 (জানানো) + 名 (নাম)"
+            },
+            {
+              "word": "报告",
+              "pinyin": "bàogào",
+              "en": "report / to report",
+              "bn": "প্রতিবেদন / রিপোর্ট দেওয়া",
+              "formula": "报 (রিপোর্ট) + 告 (বলা)"
+            },
+            {
+              "word": "报警",
+              "pinyin": "bàojǐng",
+              "en": "to call the police",
+              "bn": "পুলিশে খবর দেওয়া",
+              "formula": "报 (খবর) + 警 (পুলিশ)"
+            },
+            {
+              "word": "报道",
+              "pinyin": "bàodào",
+              "en": "news report",
+              "bn": "সংবাদ প্রতিবেদন",
+              "formula": "报 (রিপোর্ট) + 道 (বলা)"
+            },
+            {
+              "word": "报价",
+              "pinyin": "bàojià",
+              "en": "price quote",
+              "bn": "দরপত্র / দাম জানানো",
+              "formula": "报 (জানানো) + 价 (দাম)"
+            },
+            {
+              "word": "海报",
+              "pinyin": "hǎibào",
+              "en": "poster",
+              "bn": "পোস্টার",
+              "formula": "海 (সমুদ্র/বিশাল) + 报 (বিজ্ঞপ্তি)"
+            },
+            {
+              "word": "预报",
+              "pinyin": "yùbào",
+              "en": "forecast",
+              "bn": "পূর্বাভাস",
+              "formula": "预 (আগে) + 报 (খবর)"
+            },
+            {
+              "word": "报仇",
+              "pinyin": "bàochóu",
+              "en": "to take revenge",
+              "bn": "প্রতিশোধ নেওয়া",
+              "formula": "报 (প্রতিদান) + 仇 (শত্রুতা)"
+            },
+            {
+              "word": "报应",
+              "pinyin": "bàoyìng",
+              "en": "retribution / karma",
+              "bn": "কর্মফল",
+              "formula": "报 (প্রতিদান) + 应 (সাড়া)"
+            },
+            {
+              "word": "回报",
+              "pinyin": "huíbào",
+              "en": "return / reward",
+              "bn": "প্রতিদান / পুরস্কার",
+              "formula": "回 (ফিরে আসা) + 报 (প্রতিদান)"
+            },
+            {
+              "word": "举报",
+              "pinyin": "jǔbào",
+              "en": "to report a crime",
+              "bn": "অভিযোগ দায়ের করা",
+              "formula": "举 (তোলা) + 报 (রিপোর্ট)"
+            }
+          ]
+        },
+        {
+          "id": "wb_bu",
+          "root": "不",
+          "pinyin": "bù / bú",
+          "meaning_en": "not / no",
+          "meaning_bn": "না / নয়",
+          "items": [
+            {
+              "word": "不是",
+              "pinyin": "bú shì",
+              "en": "is not / no",
+              "bn": "না / নয়",
+              "formula": "不 (না) + 是 (হওয়া)"
+            },
+            {
+              "word": "不要",
+              "pinyin": "bú yào",
+              "en": "don't want / don't",
+              "bn": "চাই না / করো না",
+              "formula": "不 (না) + 要 (চাওয়া)"
+            },
+            {
+              "word": "不会",
+              "pinyin": "bú huì",
+              "en": "can't (skill) / won't",
+              "bn": "পারি না / হবে না",
+              "formula": "不 (না) + 会 (পারা)"
+            },
+            {
+              "word": "不能",
+              "pinyin": "bù néng",
+              "en": "cannot / not allowed",
+              "bn": "পারা যাবে না / নিষেধ",
+              "formula": "不 (না) + 能 (সক্ষম)"
+            },
+            {
+              "word": "不用",
+              "pinyin": "bú yòng",
+              "en": "no need to",
+              "bn": "প্রয়োজন নেই",
+              "formula": "不 (না) + 用 (ব্যবহার)"
+            },
+            {
+              "word": "不行",
+              "pinyin": "bù xíng",
+              "en": "not okay / won't do",
+              "bn": "চলবে না / হবে না",
+              "formula": "不 (না) + 行 (ঠিক আছে)"
+            },
+            {
+              "word": "不错",
+              "pinyin": "bú cuò",
+              "en": "not bad / pretty good",
+              "bn": "মন্দ না / বেশ ভালো",
+              "formula": "不 (না) + 错 (ভুল)"
+            },
+            {
+              "word": "不太",
+              "pinyin": "bú tài",
+              "en": "not too / not very",
+              "bn": "খুব একটা না",
+              "formula": "不 (না) + 太 (অত্যধিক)"
+            },
+            {
+              "word": "不知道",
+              "pinyin": "bù zhīdào",
+              "en": "don't know",
+              "bn": "জানি না",
+              "formula": "不 (না) + 知道 (জানা)"
+            },
+            {
+              "word": "不客气",
+              "pinyin": "bú kèqi",
+              "en": "you're welcome",
+              "bn": "স্বাগতম / লজ্জা পাবেন না",
+              "formula": "不 (না) + 客气 (ভদ্রতা)"
+            },
+            {
+              "word": "不好意思",
+              "pinyin": "bù hǎoyìsi",
+              "en": "excuse me / sorry",
+              "bn": "দুঃখিত / মাফ করবেন",
+              "formula": "不 (না) + 好意思 (সংকোচ)"
+            },
+            {
+              "word": "对不起",
+              "pinyin": "duìbuqǐ",
+              "en": "sorry",
+              "bn": "দুঃখিত",
+              "formula": "对 + 不 (না) + 起"
+            }
+          ]
+        },
+        {
+          "id": "wb_zuoyou",
+          "root": "左右",
+          "pinyin": "zuǒ yòu",
+          "meaning_en": "left & right",
+          "meaning_bn": "বাম ও ডান",
+          "items": [
+            {
+              "word": "左边",
+              "pinyin": "zuǒbian",
+              "en": "left side",
+              "bn": "বাম পাশ",
+              "formula": "左 (বাম) + 边 (পাশ)"
+            },
+            {
+              "word": "左手",
+              "pinyin": "zuǒshǒu",
+              "en": "left hand",
+              "bn": "বাম হাত",
+              "formula": "左 (বাম) + 手 (হাত)"
+            },
+            {
+              "word": "左转",
+              "pinyin": "zuǒzhuǎn",
+              "en": "turn left",
+              "bn": "বামে ঘোরো",
+              "formula": "左 (বাম) + 转 (ঘোরা)"
+            },
+            {
+              "word": "左脚",
+              "pinyin": "zuǒjiǎo",
+              "en": "left foot",
+              "bn": "বাম পা",
+              "formula": "左 (বাম) + 脚 (পা)"
+            },
+            {
+              "word": "看左",
+              "pinyin": "kàn zuǒ",
+              "en": "look left",
+              "bn": "বামে তাকাও",
+              "formula": "看 (দেখা) + 左 (বাম)"
+            },
+            {
+              "word": "左侧",
+              "pinyin": "zuǒcè",
+              "en": "left side",
+              "bn": "বাম দিক",
+              "formula": "左 (বাম) + 侧 (দিক)"
+            },
+            {
+              "word": "右拐",
+              "pinyin": "yòuguǎi",
+              "en": "turn right",
+              "bn": "ডানে মোড় নাও",
+              "formula": "右 (ডান) + 拐 (মোড়)"
+            },
+            {
+              "word": "右上",
+              "pinyin": "yòushàng",
+              "en": "upper right",
+              "bn": "ডান ওপরের দিক",
+              "formula": "右 (ডান) + 上 (উপর)"
+            },
+            {
+              "word": "右下",
+              "pinyin": "yòuxià",
+              "en": "lower right",
+              "bn": "ডান নিচের দিক",
+              "formula": "右 (ডান) + 下 (নিচ)"
+            },
+            {
+              "word": "右面",
+              "pinyin": "yòumiàn",
+              "en": "right side",
+              "bn": "ডান পাশ",
+              "formula": "右 (ডান) + 面 (দিক)"
+            },
+            {
+              "word": "右前",
+              "pinyin": "yòuqián",
+              "en": "front right",
+              "bn": "ডান সামনে",
+              "formula": "右 (ডান) + 前 (সামনে)"
+            },
+            {
+              "word": "右眼",
+              "pinyin": "yòuyǎn",
+              "en": "right eye",
+              "bn": "ডান চোখ",
+              "formula": "右 (ডান) + 眼 (চোখ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_nannv",
+          "root": "男女",
+          "pinyin": "nán nǚ",
+          "meaning_en": "male & female",
+          "meaning_bn": "পুরুষ ও নারী",
+          "items": [
+            {
+              "word": "男人",
+              "pinyin": "nánrén",
+              "en": "man / men",
+              "bn": "পুরুষ মানুষ",
+              "formula": "男 (পুরুষ) + 人 (মানুষ)"
+            },
+            {
+              "word": "男孩",
+              "pinyin": "nánhái",
+              "en": "boy",
+              "bn": "বালক / ছেলে",
+              "formula": "男 (পুরুষ) + 孩 (শিশু)"
+            },
+            {
+              "word": "男生",
+              "pinyin": "nánshēng",
+              "en": "male student / boy",
+              "bn": "ছাত্র / ছেলে",
+              "formula": "男 (পুরুষ) + 生 (ছাত্র)"
+            },
+            {
+              "word": "男友",
+              "pinyin": "nányǒu",
+              "en": "boyfriend",
+              "bn": "প্রেমিক",
+              "formula": "男 (পুরুষ) + 友 (বন্ধু)"
+            },
+            {
+              "word": "男的",
+              "pinyin": "nán de",
+              "en": "the male one",
+              "bn": "পুরুষটি",
+              "formula": "男 (পুরুষ) + 的"
+            },
+            {
+              "word": "男厕",
+              "pinyin": "náncè",
+              "en": "men's restroom",
+              "bn": "পুরুষদের টয়লেট",
+              "formula": "男 (পুরুষ) + 厕 (টয়লেট)"
+            },
+            {
+              "word": "女儿",
+              "pinyin": "nǚ'ér",
+              "en": "daughter",
+              "bn": "মেয়ে / কন্যা",
+              "formula": "女 (নারী) + 儿 (সন্তান)"
+            },
+            {
+              "word": "女士",
+              "pinyin": "nǚshì",
+              "en": "lady / Ms.",
+              "bn": "ভদ্রমহিলা / মিস",
+              "formula": "女 (নারী) + 士 (ব্যক্তি)"
+            },
+            {
+              "word": "女性",
+              "pinyin": "nǚxìng",
+              "en": "female / women",
+              "bn": "নারী জাতি",
+              "formula": "女 (নারী) + 性 (লিঙ্গ)"
+            },
+            {
+              "word": "美女",
+              "pinyin": "měinǚ",
+              "en": "beautiful woman",
+              "bn": "সুন্দরী নারী",
+              "formula": "美 (সুন্দর) + 女 (নারী)"
+            },
+            {
+              "word": "女神",
+              "pinyin": "nǚshén",
+              "en": "goddess",
+              "bn": "দেবী / অনন্যা নারী",
+              "formula": "女 (নারী) + 神 (দেবী)"
+            },
+            {
+              "word": "少女",
+              "pinyin": "shàonǚ",
+              "en": "young girl",
+              "bn": "তরুণী / কিশোরী",
+              "formula": "少 (তরুণ) + 女 (নারী)"
+            }
+          ]
+        },
+        {
+          "id": "wb_aihen",
+          "root": "爱恨",
+          "pinyin": "ài hèn",
+          "meaning_en": "love & hate",
+          "meaning_bn": "ভালোবাসা ও ঘৃণা",
+          "items": [
+            {
+              "word": "我爱",
+              "pinyin": "wǒ ài",
+              "en": "I love",
+              "bn": "আমি ভালোবাসি",
+              "formula": "我 (আমি) + 爱 (ভালোবাসা)"
+            },
+            {
+              "word": "不爱",
+              "pinyin": "bú ài",
+              "en": "don't love / like",
+              "bn": "ভালোবাসি না",
+              "formula": "不 (না) + 爱 (ভালোবাসা)"
+            },
+            {
+              "word": "可爱",
+              "pinyin": "kě'ài",
+              "en": "cute / lovable",
+              "bn": "আদুরে / কিউট",
+              "formula": "可 (যোগ্য) + 爱 (ভালোবাসা)"
+            },
+            {
+              "word": "爱心",
+              "pinyin": "àixīn",
+              "en": "compassion / love",
+              "bn": "দয়া / মমতা",
+              "formula": "爱 (ভালোবাসা) + 心 (হৃদয়)"
+            },
+            {
+              "word": "爱情",
+              "pinyin": "àiqíng",
+              "en": "romantic love",
+              "bn": "প্রেম / ভালোবাসা",
+              "formula": "爱 (ভালোবাসা) + 情 (অনুভূতি)"
+            },
+            {
+              "word": "爱人",
+              "pinyin": "àirén",
+              "en": "spouse / lover",
+              "bn": "জীবনসঙ্গী / প্রিয়জন",
+              "formula": "爱 (ভালোবাসা) + 人 (মানুষ)"
+            },
+            {
+              "word": "恨死",
+              "pinyin": "hènsǐ",
+              "en": "hate to death",
+              "bn": "প্রচণ্ড ঘৃণা করা",
+              "formula": "恨 (ঘৃণা) + 死 (মৃত্যু/চরম)"
+            },
+            {
+              "word": "痛恨",
+              "pinyin": "tònghèn",
+              "en": "deeply hate / detest",
+              "bn": "তীব্র ঘৃণা করা",
+              "formula": "痛 (তীব্র) + 恨 (ঘৃণা)"
+            },
+            {
+              "word": "仇恨",
+              "pinyin": "chóuhèn",
+              "en": "hatred",
+              "bn": "শত্রুতা / বিদ্বেষ",
+              "formula": "仇 (শত্রু) + 恨 (ঘৃণা)"
+            },
+            {
+              "word": "憎恨",
+              "pinyin": "zēnghèn",
+              "en": "to loathe",
+              "bn": "ঘৃণা করা",
+              "formula": "憎 (ঘৃণা) + 恨 (ঘৃণা)"
+            },
+            {
+              "word": "怨恨",
+              "pinyin": "yuànhèn",
+              "en": "resentment / grudge",
+              "bn": "ক্ষোভ ও ঘৃণা",
+              "formula": "怨 (ক্ষোভ) + 恨 (ঘৃণা)"
+            },
+            {
+              "word": "恨你",
+              "pinyin": "hèn nǐ",
+              "en": "hate you",
+              "bn": "তোমাকে ঘৃণা করি",
+              "formula": "恨 (ঘৃণা) + 你 (তুমি)"
+            }
+          ]
+        },
+        {
+          "id": "wb_tingshuo",
+          "root": "听说",
+          "pinyin": "tīng shuō",
+          "meaning_en": "listen & speak",
+          "meaning_bn": "শোনা ও বলা",
+          "items": [
+            {
+              "word": "好听",
+              "pinyin": "hǎotīng",
+              "en": "pleasant to hear",
+              "bn": "শুনতে সুন্দর / শ্রুতিমধুর",
+              "formula": "好 (ভালো) + 听 (শোনা)"
+            },
+            {
+              "word": "听懂",
+              "pinyin": "tīngdǒng",
+              "en": "understand by listening",
+              "bn": "শুনে বুঝতে পারা",
+              "formula": "听 (শোনা) + 懂 (বোঝা)"
+            },
+            {
+              "word": "听见",
+              "pinyin": "tīngjiàn",
+              "en": "to hear",
+              "bn": "শুনতে পাওয়া",
+              "formula": "听 (শোনা) + 见 (অনুভব)"
+            },
+            {
+              "word": "请听",
+              "pinyin": "qǐng tīng",
+              "en": "please listen",
+              "bn": "অনুগ্রহ করে শুনুন",
+              "formula": "请 (অনুরোধ) + 听 (শোনা)"
+            },
+            {
+              "word": "在听",
+              "pinyin": "zài tīng",
+              "en": "is listening",
+              "bn": "শুনছে",
+              "formula": "在 (চলমান) + 听 (শোনা)"
+            },
+            {
+              "word": "听力",
+              "pinyin": "tīnglì",
+              "en": "listening skills",
+              "bn": "শোনার দক্ষতা",
+              "formula": "听 (শোনা) + 力 (শক্তি)"
+            },
+            {
+              "word": "会说",
+              "pinyin": "huì shuō",
+              "en": "can speak",
+              "bn": "বলতে পারা",
+              "formula": "会 (পারা) + 说 (বলা)"
+            },
+            {
+              "word": "说话",
+              "pinyin": "shuōhuà",
+              "en": "to speak / talk",
+              "bn": "কথা বলা",
+              "formula": "说 (বলা) + 话 (কথা)"
+            },
+            {
+              "word": "别说",
+              "pinyin": "bié shuō",
+              "en": "don't say",
+              "bn": "বলো না",
+              "formula": "别 (না) + 说 (বলা)"
+            },
+            {
+              "word": "再说",
+              "pinyin": "zài shuō",
+              "en": "say again / moreover",
+              "bn": "আবার বলো / তাছাড়া",
+              "formula": "再 (আবার) + 说 (বলা)"
+            },
+            {
+              "word": "说错",
+              "pinyin": "shuōcuò",
+              "en": "misspoke",
+              "bn": "ভুল বলা",
+              "formula": "说 (বলা) + 错 (ভুল)"
+            },
+            {
+              "word": "不说",
+              "pinyin": "bù shuō",
+              "en": "not say",
+              "bn": "বলব না",
+              "formula": "不 (না) + 说 (বলা)"
+            }
+          ]
+        },
+        {
+          "id": "wb_duicuo",
+          "root": "对错",
+          "pinyin": "duì cuò",
+          "meaning_en": "correct & wrong",
+          "meaning_bn": "সঠিক ও ভুল",
+          "items": [
+            {
+              "word": "对面",
+              "pinyin": "duìmiàn",
+              "en": "opposite / across",
+              "bn": "বিপরীত দিকে / সামনাসামনি",
+              "formula": "对 (মুখোমুখি) + 面 (দিক)"
+            },
+            {
+              "word": "对了",
+              "pinyin": "duì le",
+              "en": "right! / by the way",
+              "bn": "ঠিক! / যাই হোক",
+              "formula": "对 (সঠিক) + 了"
+            },
+            {
+              "word": "对吗",
+              "pinyin": "duì ma",
+              "en": "is that right?",
+              "bn": "ঠিক কি?",
+              "formula": "对 (সঠিক) + 吗 (প্রশ্ন)"
+            },
+            {
+              "word": "很对",
+              "pinyin": "hěn duì",
+              "en": "very right",
+              "bn": "একদম ঠিক",
+              "formula": "很 (খুব) + 对 (সঠিক)"
+            },
+            {
+              "word": "对的",
+              "pinyin": "duì de",
+              "en": "correct / right one",
+              "bn": "সঠিকটি",
+              "formula": "对 (সঠিক) + 的"
+            },
+            {
+              "word": "都对",
+              "pinyin": "dōu duì",
+              "en": "all correct",
+              "bn": "সবগুলোই সঠিক",
+              "formula": "都 (সব) + 对 (সঠিক)"
+            },
+            {
+              "word": "没错",
+              "pinyin": "méi cuò",
+              "en": "that's right / no mistake",
+              "bn": "ভুল নেই / একদম ঠিক",
+              "formula": "没 (নেই) + 错 (ভুল)"
+            },
+            {
+              "word": "说错",
+              "pinyin": "shuōcuò",
+              "en": "said it wrong",
+              "bn": "ভুল বলা",
+              "formula": "说 (বলা) + 错 (ভুল)"
+            },
+            {
+              "word": "写错",
+              "pinyin": "xiěcuò",
+              "en": "wrote it wrong",
+              "bn": "ভুল লেখা",
+              "formula": "写 (লেখা) + 错 (ভুল)"
+            },
+            {
+              "word": "有错",
+              "pinyin": "yǒucuò",
+              "en": "at fault / has mistake",
+              "bn": "ভুল আছে",
+              "formula": "有 (আছে) + 错 (ভুল)"
+            },
+            {
+              "word": "不错",
+              "pinyin": "bú cuò",
+              "en": "not bad / pretty good",
+              "bn": "বেশ ভালো",
+              "formula": "不 (না) + 错 (ভুল)"
+            },
+            {
+              "word": "错过",
+              "pinyin": "cuòguò",
+              "en": "to miss (a chance/bus)",
+              "bn": "সুযোগ/বাস হারানো",
+              "formula": "错 (ভুল) + 过 (পার)"
+            }
+          ]
+        },
+        {
+          "id": "wb_shen",
+          "root": "神",
+          "pinyin": "shén",
+          "meaning_en": "spirit / god / mind",
+          "meaning_bn": "আত্মা / দেবতা / মন",
+          "items": [
+            {
+              "word": "精神",
+              "pinyin": "jīngshén",
+              "en": "spirit / vitality",
+              "bn": "উদ্দীপনা / মানসিক শক্তি",
+              "formula": "精 (সার) + 神 (আত্মা)"
+            },
+            {
+              "word": "神经",
+              "pinyin": "shénjīng",
+              "en": "nerve",
+              "bn": "স্নায়ু",
+              "formula": "神 (মন) + 经 (পথ)"
+            },
+            {
+              "word": "眼神",
+              "pinyin": "yǎnshén",
+              "en": "expression in eyes",
+              "bn": "চোখের দৃষ্টি/ভাব",
+              "formula": "眼 (চোখ) + 神 (ভাব)"
+            },
+            {
+              "word": "留神",
+              "pinyin": "liúshén",
+              "en": "be careful",
+              "bn": "সতর্ক থাকা",
+              "formula": "留 (রাখা) + 神 (মনোযোগ)"
+            },
+            {
+              "word": "神秘",
+              "pinyin": "shénmì",
+              "en": "mysterious",
+              "bn": "রহস্যময়",
+              "formula": "神 (অলৌকিক) + 秘 (গোপন)"
+            },
+            {
+              "word": "神奇",
+              "pinyin": "shénqí",
+              "en": "magical / amazing",
+              "bn": "বিস্ময়কর / জাদুকরী",
+              "formula": "神 (অলৌকিক) + 奇 (অদ্ভুত)"
+            },
+            {
+              "word": "神情",
+              "pinyin": "shénqíng",
+              "en": "facial expression",
+              "bn": "মুখের অভিব্যক্তি",
+              "formula": "神 (ভাব) + 情 (অনুভূতি)"
+            },
+            {
+              "word": "女神",
+              "pinyin": "nǚshén",
+              "en": "goddess",
+              "bn": "দেবী",
+              "formula": "女 (নারী) + 神 (দেবতা)"
+            },
+            {
+              "word": "神仙",
+              "pinyin": "shénxiān",
+              "en": "immortal / deity",
+              "bn": "অমর দেবতা",
+              "formula": "神 (দেবতা) + 仙 (অমর)"
+            },
+            {
+              "word": "神话",
+              "pinyin": "shénhuà",
+              "en": "myth / legend",
+              "bn": "পৌরাণিক কাহিনী",
+              "formula": "神 (দেবতা) + 话 (গল্প)"
+            },
+            {
+              "word": "天神",
+              "pinyin": "tiānshén",
+              "en": "heavenly god",
+              "bn": "স্বর্গের দেবতা",
+              "formula": "天 (আকাশ) + 神 (দেবতা)"
+            },
+            {
+              "word": "财神",
+              "pinyin": "cáishén",
+              "en": "God of Wealth",
+              "bn": "সম্পদের দেবতা",
+              "formula": "财 (সম্পদ) + 神 (দেবতা)"
+            }
+          ]
+        },
+        {
+          "id": "wb_qi",
+          "root": "气",
+          "pinyin": "qì",
+          "meaning_en": "air / gas / breath / temper",
+          "meaning_bn": "বাতাস / শ্বাস / মেজাজ",
+          "items": [
+            {
+              "word": "天气",
+              "pinyin": "tiānqì",
+              "en": "weather",
+              "bn": "আবহাওয়া",
+              "formula": "天 (আকাশ) + 气 (বাতাস)"
+            },
+            {
+              "word": "空气",
+              "pinyin": "kōngqì",
+              "en": "air",
+              "bn": "বায়ু / বাতাস",
+              "formula": "空 (শূন্য) + 气 (বাতাস)"
+            },
+            {
+              "word": "生气",
+              "pinyin": "shēngqì",
+              "en": "angry / get angry",
+              "bn": "রাগ করা",
+              "formula": "生 (তৈরি) + 气 (রাগ)"
+            },
+            {
+              "word": "客气",
+              "pinyin": "kèqi",
+              "en": "polite / courteous",
+              "bn": "ভদ্র / সৌজন্যমূলক",
+              "formula": "客 (অতিথি) + 气 (আচরণ)"
+            },
+            {
+              "word": "力气",
+              "pinyin": "lìqi",
+              "en": "physical strength",
+              "bn": "শারীরিক শক্তি",
+              "formula": "力 (শক্তি) + 气 (দম)"
+            },
+            {
+              "word": "运气",
+              "pinyin": "yùnqi",
+              "en": "luck",
+              "bn": "ভাগ্য",
+              "formula": "运 (চলা) + 气 (ভাগ্য)"
+            },
+            {
+              "word": "脾气",
+              "pinyin": "píqi",
+              "en": "temper",
+              "bn": "মেজাজ",
+              "formula": "脾 (প্লীহা) + 气 (মেজাজ)"
+            },
+            {
+              "word": "勇气",
+              "pinyin": "yǒngqì",
+              "en": "courage",
+              "bn": "সাহস",
+              "formula": "勇 (সাহসী) + 气 (মনোবল)"
+            },
+            {
+              "word": "气温",
+              "pinyin": "qìwēn",
+              "en": "air temperature",
+              "bn": "তাপমাত্রা",
+              "formula": "气 (বাতাস) + 温 (উষ্ণ)"
+            },
+            {
+              "word": "叹气",
+              "pinyin": "tànqì",
+              "en": "to sigh",
+              "bn": "দীর্ঘশ্বাস ফেলা",
+              "formula": "叹 (হাহাকার) + 气 (শ্বাস)"
+            },
+            {
+              "word": "香气",
+              "pinyin": "xiāngqì",
+              "en": "fragrance",
+              "bn": "সুগন্ধ",
+              "formula": "香 (সুগন্ধি) + 气 (বাতাস)"
+            },
+            {
+              "word": "小气",
+              "pinyin": "xiǎoqì",
+              "en": "stingy",
+              "bn": "কৃপণ / সংকীর্ণমনা",
+              "formula": "小 (ছোট) + 气 (মন)"
+            }
+          ]
+        },
+        {
+          "id": "wb_tian",
+          "root": "天",
+          "pinyin": "tiān",
+          "meaning_en": "sky / day / weather",
+          "meaning_bn": "আকাশ / দিন / আবহাওয়া",
+          "items": [
+            {
+              "word": "今天",
+              "pinyin": "jīntiān",
+              "en": "today",
+              "bn": "আজ",
+              "formula": "今 (বর্তমান) + 天 (দিন)"
+            },
+            {
+              "word": "每天",
+              "pinyin": "měitiān",
+              "en": "every day",
+              "bn": "প্রতিদিন",
+              "formula": "每 (প্রতি) + 天 (দিন)"
+            },
+            {
+              "word": "半天",
+              "pinyin": "bàntiān",
+              "en": "half a day / long time",
+              "bn": "আধাবেলা / অনেকক্ষণ",
+              "formula": "半 (অর্ধেক) + 天 (দিন)"
+            },
+            {
+              "word": "白天",
+              "pinyin": "báitiān",
+              "en": "daytime",
+              "bn": "দিনের বেলা",
+              "formula": "白 (সাদা/আলো) + 天 (দিন)"
+            },
+            {
+              "word": "晴天",
+              "pinyin": "qíngtiān",
+              "en": "sunny day",
+              "bn": "রৌদ্রোজ্জ্বল দিন",
+              "formula": "晴 (পরিষ্কার) + 天 (আকাশ)"
+            },
+            {
+              "word": "阴天",
+              "pinyin": "yīntiān",
+              "en": "cloudy day",
+              "bn": "মেঘলা দিন",
+              "formula": "阴 (মেঘলা) + 天 (আকাশ)"
+            },
+            {
+              "word": "夏天",
+              "pinyin": "xiàtiān",
+              "en": "summer",
+              "bn": "গ্রীষ্মকাল",
+              "formula": "夏 (গ্রীষ্ম) + 天 (ঋতু)"
+            },
+            {
+              "word": "天空",
+              "pinyin": "tiānkōng",
+              "en": "sky",
+              "bn": "আকাশ",
+              "formula": "天 (আকাশ) + 空 (শূন্য)"
+            },
+            {
+              "word": "天上",
+              "pinyin": "tiānshàng",
+              "en": "in the sky",
+              "bn": "আকাশে / ওপরে",
+              "formula": "天 (আকাশ) + 上 (উপর)"
+            },
+            {
+              "word": "天堂",
+              "pinyin": "tiāntáng",
+              "en": "paradise / heaven",
+              "bn": "স্বর্গ",
+              "formula": "天 (স্বর্গ) + 堂 (হল)"
+            },
+            {
+              "word": "天气",
+              "pinyin": "tiānqì",
+              "en": "weather",
+              "bn": "আবহাওয়া",
+              "formula": "天 (আকাশ) + 气 (বাতাস)"
+            },
+            {
+              "word": "聊天",
+              "pinyin": "liáotiān",
+              "en": "to chat",
+              "bn": "গল্প করা / আড্ডা দেওয়া",
+              "formula": "聊 (গল্প) + 天 (কথা)"
+            }
+          ]
+        },
+        {
+          "id": "wb_shifei",
+          "root": "是非",
+          "pinyin": "shì fēi",
+          "meaning_en": "to be/yes & not/non-",
+          "meaning_bn": "হওয়া/হ্যাঁ এবং নয়/অ-",
+          "items": [
+            {
+              "word": "是的",
+              "pinyin": "shì de",
+              "en": "yes / that's right",
+              "bn": "হ্যাঁ / ঠিক তাই",
+              "formula": "是 (হওয়া) + 的"
+            },
+            {
+              "word": "不是",
+              "pinyin": "bú shì",
+              "en": "is not",
+              "bn": "নয়",
+              "formula": "不 (না) + 是 (হওয়া)"
+            },
+            {
+              "word": "就是",
+              "pinyin": "jiù shì",
+              "en": "exactly / is just",
+              "bn": "ঠিক এটাই",
+              "formula": "就 (ঠিক) + 是 (হওয়া)"
+            },
+            {
+              "word": "也是",
+              "pinyin": "yě shì",
+              "en": "also is",
+              "bn": "এটাও",
+              "formula": "也 (ও) + 是 (হওয়া)"
+            },
+            {
+              "word": "都是",
+              "pinyin": "dōu shì",
+              "en": "all are",
+              "bn": "সবাই / সবগুলোই",
+              "formula": "都 (সব) + 是 (হওয়া)"
+            },
+            {
+              "word": "还是",
+              "pinyin": "háishi",
+              "en": "or / still is",
+              "bn": "নাকি / তবুও",
+              "formula": "还 (এখনও) + 是 (হওয়া)"
+            },
+            {
+              "word": "非常",
+              "pinyin": "fēicháng",
+              "en": "very / extremely",
+              "bn": "অত্যন্ত / খুবই",
+              "formula": "非 (নয়) + 常 (সাধারণ)"
+            },
+            {
+              "word": "非洲",
+              "pinyin": "Fēizhōu",
+              "en": "Africa",
+              "bn": "আফ্রিকা",
+              "formula": "非 + 洲 (মহাদেশ)"
+            },
+            {
+              "word": "非法",
+              "pinyin": "fēifǎ",
+              "en": "illegal",
+              "bn": "অবৈধ / বেআইনি",
+              "formula": "非 (নয়) + 法 (আইন)"
+            },
+            {
+              "word": "非凡",
+              "pinyin": "fēifán",
+              "en": "extraordinary",
+              "bn": "অসাধারণ",
+              "formula": "非 (নয়) + 凡 (সাধারণ)"
+            },
+            {
+              "word": "并非",
+              "pinyin": "bìngfēi",
+              "en": "is not at all",
+              "bn": "মোটেও নয়",
+              "formula": "并 (মোটেও) + 非 (নয়)"
+            },
+            {
+              "word": "除非",
+              "pinyin": "chúfēi",
+              "en": "unless",
+              "bn": "যদি না",
+              "formula": "除 (ছাড়া) + 非 (নয়)"
+            }
+          ]
+        },
+        {
+          "id": "wb_haohuai",
+          "root": "好坏",
+          "pinyin": "hǎo huài",
+          "meaning_en": "good & bad",
+          "meaning_bn": "ভালো ও খারাপ",
+          "items": [
+            {
+              "word": "你好",
+              "pinyin": "nǐ hǎo",
+              "en": "hello",
+              "bn": "হ্যালো / কেমন আছেন",
+              "formula": "你 (তুমি) + 好 (ভালো)"
+            },
+            {
+              "word": "不好",
+              "pinyin": "bù hǎo",
+              "en": "not good / bad",
+              "bn": "ভালো না / খারাপ",
+              "formula": "不 (না) + 好 (ভালো)"
+            },
+            {
+              "word": "好吃",
+              "pinyin": "hǎochī",
+              "en": "delicious",
+              "bn": "সুস্বাদু",
+              "formula": "好 (ভালো) + 吃 (খাওয়া)"
+            },
+            {
+              "word": "好看",
+              "pinyin": "hǎokàn",
+              "en": "good-looking",
+              "bn": "দেখতে সুন্দর",
+              "formula": "好 (ভালো) + 看 (দেখা)"
+            },
+            {
+              "word": "好人",
+              "pinyin": "hǎorén",
+              "en": "good person",
+              "bn": "ভালো মানুষ",
+              "formula": "好 (ভালো) + 人 (মানুষ)"
+            },
+            {
+              "word": "好友",
+              "pinyin": "hǎoyǒu",
+              "en": "good friend",
+              "bn": "ভালো বন্ধু",
+              "formula": "好 (ভালো) + 友 (বন্ধু)"
+            },
+            {
+              "word": "坏人",
+              "pinyin": "huàirén",
+              "en": "bad person",
+              "bn": "খারাপ মানুষ",
+              "formula": "坏 (খারাপ) + 人 (মানুষ)"
+            },
+            {
+              "word": "坏蛋",
+              "pinyin": "huàidàn",
+              "en": "bad guy / rascal",
+              "bn": "দুষ্টু লোক / বদমাশ",
+              "formula": "坏 (খারাপ) + 蛋 (ডিম)"
+            },
+            {
+              "word": "坏事",
+              "pinyin": "huàishì",
+              "en": "bad thing / evil deed",
+              "bn": "খারাপ কাজ / বিপদ",
+              "formula": "坏 (খারাপ) + 事 (কাজ)"
+            },
+            {
+              "word": "坏了",
+              "pinyin": "huài le",
+              "en": "broken / spoiled",
+              "bn": "নষ্ট হয়ে গেছে",
+              "formula": "坏 (নষ্ট) + 了"
+            },
+            {
+              "word": "破坏",
+              "pinyin": "pòhuài",
+              "en": "to destroy / damage",
+              "bn": "ধ্বংস করা / নষ্ট করা",
+              "formula": "破 (ভাঙা) + 坏 (নষ্ট)"
+            },
+            {
+              "word": "变坏",
+              "pinyin": "biànhuài",
+              "en": "to go bad",
+              "bn": "খারাপ হয়ে যাওয়া",
+              "formula": "变 (পরিবর্তন) + 坏 (খারাপ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_zhenjia",
+          "root": "真假",
+          "pinyin": "zhēn jiǎ",
+          "meaning_en": "real & fake / holiday",
+          "meaning_bn": "আসল ও নকল / ছুটি",
+          "items": [
+            {
+              "word": "真好",
+              "pinyin": "zhēn hǎo",
+              "en": "so good / really nice",
+              "bn": "সত্যিই দারুণ",
+              "formula": "真 (সত্যি) + 好 (ভালো)"
+            },
+            {
+              "word": "真是",
+              "pinyin": "zhēn shì",
+              "en": "really is",
+              "bn": "সত্যিই তাই",
+              "formula": "真 (সত্যি) + 是 (হওয়া)"
+            },
+            {
+              "word": "真的",
+              "pinyin": "zhēn de",
+              "en": "really / truly",
+              "bn": "সত্যি / আসল",
+              "formula": "真 (সত্য) + 的"
+            },
+            {
+              "word": "真正",
+              "pinyin": "zhēnzhèng",
+              "en": "genuine / truly",
+              "bn": "প্রকৃত / খাঁটি",
+              "formula": "真 (আসল) + 正 (সঠিক)"
+            },
+            {
+              "word": "真心",
+              "pinyin": "zhēnxīn",
+              "en": "sincere / heartfelt",
+              "bn": "আন্তরিক / মন থেকে",
+              "formula": "真 (সত্য) + 心 (হৃদয়)"
+            },
+            {
+              "word": "真话",
+              "pinyin": "zhēnhuà",
+              "en": "truth / true words",
+              "bn": "সত্য কথা",
+              "formula": "真 (সত্য) + 话 (কথা)"
+            },
+            {
+              "word": "假期",
+              "pinyin": "jiàqī",
+              "en": "vacation",
+              "bn": "ছুটির সময়",
+              "formula": "假 (ছুটি) + 期 (সময়কাল)"
+            },
+            {
+              "word": "假日",
+              "pinyin": "jiàrì",
+              "en": "holiday / day off",
+              "bn": "ছুটির দিন",
+              "formula": "假 (ছুটি) + 日 (দিন)"
+            },
+            {
+              "word": "假货",
+              "pinyin": "jiǎhuò",
+              "en": "fake products",
+              "bn": "নকল পণ্য",
+              "formula": "假 (নকল) + 货 (পণ্য)"
+            },
+            {
+              "word": "假话",
+              "pinyin": "jiǎhuà",
+              "en": "lie / false words",
+              "bn": "মিথ্যা কথা",
+              "formula": "假 (মিথ্যা) + 话 (কথা)"
+            },
+            {
+              "word": "假装",
+              "pinyin": "jiǎzhuāng",
+              "en": "to pretend",
+              "bn": "ভান করা",
+              "formula": "假 (নকল) + 装 (সাজা)"
+            },
+            {
+              "word": "假的",
+              "pinyin": "jiǎ de",
+              "en": "fake / not real",
+              "bn": "নকল / মিথ্যা",
+              "formula": "假 (নকল) + 的"
+            }
+          ]
+        },
+        {
+          "id": "wb_yinyang",
+          "root": "阴阳",
+          "pinyin": "yīn yáng",
+          "meaning_en": "shade/moon & sun/bright",
+          "meaning_bn": "ছায়া/চাঁদ ও রোদ/সূর্য",
+          "items": [
+            {
+              "word": "阴天",
+              "pinyin": "yīntiān",
+              "en": "cloudy day",
+              "bn": "মেঘলা দিন",
+              "formula": "阴 (মেঘলা) + 天 (আকাশ)"
+            },
+            {
+              "word": "阴影",
+              "pinyin": "yīnyǐng",
+              "en": "shadow",
+              "bn": "ছায়া",
+              "formula": "阴 (ছায়া) + 影 (ছায়া)"
+            },
+            {
+              "word": "阴历",
+              "pinyin": "yīnlì",
+              "en": "lunar calendar",
+              "bn": "চান্দ্র পঞ্জিকা",
+              "formula": "阴 (চাঁদ) + 历 (পঞ্জিকা)"
+            },
+            {
+              "word": "阴凉",
+              "pinyin": "yīnliáng",
+              "en": "cool shade",
+              "bn": "শীতল ছায়া",
+              "formula": "阴 (ছায়া) + 凉 (ঠান্ডা)"
+            },
+            {
+              "word": "阴险",
+              "pinyin": "yīnxiǎn",
+              "en": "sinister / sly",
+              "bn": "কুটিল / ধূর্ত",
+              "formula": "阴 (অন্ধকার) + 险 (বিপজ্জনক)"
+            },
+            {
+              "word": "太阳",
+              "pinyin": "tàiyáng",
+              "en": "sun",
+              "bn": "সূর্য",
+              "formula": "太 (মহান) + 阳 (সূর্য)"
+            },
+            {
+              "word": "阳光",
+              "pinyin": "yángguāng",
+              "en": "sunshine",
+              "bn": "সূর্যের আলো / রোদ",
+              "formula": "阳 (সূর্য) + 光 (আলো)"
+            },
+            {
+              "word": "阳台",
+              "pinyin": "yángtái",
+              "en": "balcony",
+              "bn": "বারান্দা",
+              "formula": "阳 (রোদ) + 台 (মঞ্চ)"
+            },
+            {
+              "word": "夕阳",
+              "pinyin": "xīyáng",
+              "en": "sunset",
+              "bn": "অস্তগামী সূর্য",
+              "formula": "夕 (সন্ধ্যা) + 阳 (সূর্য)"
+            },
+            {
+              "word": "阳历",
+              "pinyin": "yánglì",
+              "en": "solar calendar",
+              "bn": "সৌর পঞ্জিকা",
+              "formula": "阳 (সূর্য) + 历 (পঞ্জিকা)"
+            }
+          ]
+        },
+        {
+          "id": "wb_se",
+          "root": "色",
+          "pinyin": "sè",
+          "meaning_en": "color / look / scene",
+          "meaning_bn": "রঙ / চেহারা / দৃশ্য",
+          "items": [
+            {
+              "word": "颜色",
+              "pinyin": "yánsè",
+              "en": "color",
+              "bn": "রঙ",
+              "formula": "颜 (মুখ/রঙ) + 色 (রঙ)"
+            },
+            {
+              "word": "黑色",
+              "pinyin": "hēisè",
+              "en": "black",
+              "bn": "কালো রঙ",
+              "formula": "黑 (কালো) + 色 (রঙ)"
+            },
+            {
+              "word": "白色",
+              "pinyin": "báisè",
+              "en": "white",
+              "bn": "সাদা রঙ",
+              "formula": "白 (সাদা) + 色 (রঙ)"
+            },
+            {
+              "word": "特色",
+              "pinyin": "tèsè",
+              "en": "feature / specialty",
+              "bn": "বৈশিষ্ট্য / বিশেষত্ব",
+              "formula": "特 (বিশেষ) + 色 (রঙ)"
+            },
+            {
+              "word": "景色",
+              "pinyin": "jǐngsè",
+              "en": "scenery / view",
+              "bn": "প্রাকৃতিক দৃশ্য",
+              "formula": "景 (দৃশ্য) + 色 (রঙ)"
+            },
+            {
+              "word": "角色",
+              "pinyin": "juésè",
+              "en": "role",
+              "bn": "চরিত্র / ভূমিকা",
+              "formula": "角 (চরিত্র) + 色 (রঙ)"
+            },
+            {
+              "word": "脸色",
+              "pinyin": "liǎnsè",
+              "en": "complexion / expression",
+              "bn": "মুখের ভাব / চেহারার রঙ",
+              "formula": "脸 (মুখ) + 色 (রঙ)"
+            },
+            {
+              "word": "出色",
+              "pinyin": "chūsè",
+              "en": "outstanding / excellent",
+              "bn": "অসাধারণ / চমৎকার",
+              "formula": "出 (বের হওয়া) + 色 (রঙ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xing",
+          "root": "性",
+          "pinyin": "xìng",
+          "meaning_en": "nature / gender / quality",
+          "meaning_bn": "প্রকৃতি / লিঙ্গ / গুণ",
+          "items": [
+            {
+              "word": "男性",
+              "pinyin": "nánxìng",
+              "en": "male",
+              "bn": "পুরুষ",
+              "formula": "男 (পুরুষ) + 性 (লিঙ্গ)"
+            },
+            {
+              "word": "女性",
+              "pinyin": "nǚxìng",
+              "en": "female",
+              "bn": "নারী",
+              "formula": "女 (নারী) + 性 (লিঙ্গ)"
+            },
+            {
+              "word": "个性",
+              "pinyin": "gèxìng",
+              "en": "personality / individuality",
+              "bn": "ব্যক্তিত্ব",
+              "formula": "个 (ব্যক্তি) + 性 (প্রকৃতি)"
+            },
+            {
+              "word": "性格",
+              "pinyin": "xìnggé",
+              "en": "personality / character",
+              "bn": "চরিত্র / স্বভাব",
+              "formula": "性 (প্রকৃতি) + 格 (ধরন)"
+            },
+            {
+              "word": "性别",
+              "pinyin": "xìngbié",
+              "en": "gender / sex",
+              "bn": "লিঙ্গ",
+              "formula": "性 (লিঙ্গ) + 别 (পার্থক্য)"
+            },
+            {
+              "word": "理性",
+              "pinyin": "lǐxìng",
+              "en": "rationality / reason",
+              "bn": "যুক্তিবাদী / বিবেক",
+              "formula": "理 (যুক্তি) + 性 (প্রকৃতি)"
+            },
+            {
+              "word": "感性",
+              "pinyin": "gǎnxìng",
+              "en": "emotional / perceptual",
+              "bn": "আবেগপ্রবণ",
+              "formula": "感 (অনুভূতি) + 性 (প্রকৃতি)"
+            },
+            {
+              "word": "弹性",
+              "pinyin": "tánxìng",
+              "en": "elasticity / flexibility",
+              "bn": "স্থিতিস্থাপকতা / নমনীয়তা",
+              "formula": "弹 (স্থিতিস্থাপক) + 性 (গুণ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_lianmian",
+          "root": "脸面",
+          "pinyin": "liǎn miàn",
+          "meaning_en": "face / surface / noodles",
+          "meaning_bn": "মুখমণ্ডল / উপরিভাগ / নুডলস",
+          "items": [
+            {
+              "word": "洗脸",
+              "pinyin": "xǐliǎn",
+              "en": "wash one's face",
+              "bn": "মুখ ধোয়া",
+              "formula": "洗 (ধোয়া) + 脸 (মুখ)"
+            },
+            {
+              "word": "脸红",
+              "pinyin": "liǎnhóng",
+              "en": "blush / face turns red",
+              "bn": "লজ্জায় মুখ লাল হওয়া",
+              "formula": "脸 (মুখ) + 红 (লাল)"
+            },
+            {
+              "word": "笑脸",
+              "pinyin": "xiàoliǎn",
+              "en": "smiling face",
+              "bn": "হাসিমুখ",
+              "formula": "笑 (হাসি) + 脸 (মুখ)"
+            },
+            {
+              "word": "脸色",
+              "pinyin": "liǎnsè",
+              "en": "facial expression",
+              "bn": "মুখের ভাব",
+              "formula": "脸 (মুখ) + 色 (রঙ)"
+            },
+            {
+              "word": "脸蛋",
+              "pinyin": "liǎndàn",
+              "en": "cheeks / cute face",
+              "bn": "গাল / মিষ্টি মুখ",
+              "formula": "脸 (মুখ) + 蛋 (ডিম)"
+            },
+            {
+              "word": "面包",
+              "pinyin": "miànbāo",
+              "en": "bread",
+              "bn": "পাউরুটি",
+              "formula": "面 (আটা) + 包 (প্যাকেট)"
+            },
+            {
+              "word": "面条",
+              "pinyin": "miàntiáo",
+              "en": "noodles",
+              "bn": "নুডলস",
+              "formula": "面 (আটা) + 条 (ফালি)"
+            },
+            {
+              "word": "见面",
+              "pinyin": "jiànmiàn",
+              "en": "meet each other",
+              "bn": "দেখা করা",
+              "formula": "见 (দেখা) + 面 (মুখ)"
+            },
+            {
+              "word": "对面",
+              "pinyin": "duìmiàn",
+              "en": "opposite / across",
+              "bn": "বিপরীত পাশে",
+              "formula": "对 (মুখোমুখি) + 面 (দিক)"
+            },
+            {
+              "word": "前面",
+              "pinyin": "qiánmiàn",
+              "en": "front / ahead",
+              "bn": "সামনে",
+              "formula": "前 (সামনে) + 面 (দিক)"
+            }
+          ]
+        },
+        {
+          "id": "wb_zongjiao",
+          "root": "宗教",
+          "pinyin": "zōng jiào",
+          "meaning_en": "clan/sect & teaching",
+          "meaning_bn": "বংশ/সম্প্রদায় ও শিক্ষা",
+          "items": [
+            {
+              "word": "正宗",
+              "pinyin": "zhèngzōng",
+              "en": "authentic",
+              "bn": "খাঁটি / আসল",
+              "formula": "正 (সঠিক) + 宗 (মূলধারা)"
+            },
+            {
+              "word": "祖宗",
+              "pinyin": "zǔzōng",
+              "en": "ancestors",
+              "bn": "পূর্বপুরুষ",
+              "formula": "祖 (পূর্বপুরুষ) + 宗 (বংশ)"
+            },
+            {
+              "word": "宗师",
+              "pinyin": "zōngshī",
+              "en": "grandmaster",
+              "bn": "মহাগুরু",
+              "formula": "宗 (সম্প্রদায়) + 师 (গুরু)"
+            },
+            {
+              "word": "宗族",
+              "pinyin": "zōngzú",
+              "en": "clan",
+              "bn": "গোত্র / বংশ",
+              "formula": "宗 (বংশ) + 族 (গোত্র)"
+            },
+            {
+              "word": "宗教",
+              "pinyin": "zōngjiào",
+              "en": "religion",
+              "bn": "ধর্ম",
+              "formula": "宗 (সম্প্রদায়) + 教 (শিক্ষা)"
+            },
+            {
+              "word": "教室",
+              "pinyin": "jiàoshì",
+              "en": "classroom",
+              "bn": "শ্রেণিকক্ষ",
+              "formula": "教 (শিক্ষা) + 室 (কক্ষ)"
+            },
+            {
+              "word": "教练",
+              "pinyin": "jiàoliàn",
+              "en": "coach / trainer",
+              "bn": "প্রশিক্ষক / কোচ",
+              "formula": "教 (শেখানো) + 练 (অনুশীলন)"
+            },
+            {
+              "word": "教师",
+              "pinyin": "jiàoshī",
+              "en": "teacher",
+              "bn": "শিক্ষক",
+              "formula": "教 (শিক্ষা) + 师 (গুরু)"
+            },
+            {
+              "word": "教育",
+              "pinyin": "jiàoyù",
+              "en": "education",
+              "bn": "শিক্ষা",
+              "formula": "教 (শেখানো) + 育 (লালন)"
+            },
+            {
+              "word": "教学",
+              "pinyin": "jiàoxué",
+              "en": "teaching",
+              "bn": "শিক্ষাদান",
+              "formula": "教 (শেখানো) + 学 (পড়া)"
+            }
+          ]
+        },
+        {
+          "id": "wb_jiu",
+          "root": "就",
+          "pinyin": "jiù",
+          "meaning_en": "just / then / right away",
+          "meaning_bn": "ঠিক / তাহলে / শীঘ্রই",
+          "items": [
+            {
+              "word": "就行",
+              "pinyin": "jiù xíng",
+              "en": "that'll do",
+              "bn": "হলেই চলবে",
+              "formula": "就 (শুধু) + 行 (ঠিক)"
+            },
+            {
+              "word": "就是",
+              "pinyin": "jiù shì",
+              "en": "exactly / that is",
+              "bn": "ঠিক এটাই",
+              "formula": "就 (ঠিক) + 是 (হওয়া)"
+            },
+            {
+              "word": "就可以",
+              "pinyin": "jiù kěyǐ",
+              "en": "then it's okay / can",
+              "bn": "তাহলেই চলবে",
+              "formula": "就 + 可以 (পারা)"
+            },
+            {
+              "word": "就这",
+              "pinyin": "jiù zhè",
+              "en": "just this",
+              "bn": "শুধু এটাই",
+              "formula": "就 (শুধু) + 这 (এটা)"
+            },
+            {
+              "word": "就好",
+              "pinyin": "jiù hǎo",
+              "en": "that's fine",
+              "bn": "হলেই ভালো",
+              "formula": "就 (শুধু) + 好 (ভালো)"
+            },
+            {
+              "word": "就要",
+              "pinyin": "jiù yào",
+              "en": "about to",
+              "bn": "এখনই হতে যাচ্ছে",
+              "formula": "就 (শীঘ্রই) + 要 (চাওয়া)"
+            }
+          ]
+        },
+        {
+          "id": "wb_gua",
+          "root": "瓜",
+          "pinyin": "guā",
+          "meaning_en": "melon / gourd",
+          "meaning_bn": "তরমুজ / লাউ-কুমড়া জাতীয় ফল",
+          "items": [
+            {
+              "word": "西瓜",
+              "pinyin": "xīguā",
+              "en": "watermelon",
+              "bn": "তরমুজ",
+              "formula": "西 (পশ্চিম) + 瓜 (ফল)"
+            },
+            {
+              "word": "南瓜",
+              "pinyin": "nánguā",
+              "en": "pumpkin",
+              "bn": "মিষ্টি কুমড়া",
+              "formula": "南 (দক্ষিণ) + 瓜 (ফল)"
+            },
+            {
+              "word": "黄瓜",
+              "pinyin": "huángguā",
+              "en": "cucumber",
+              "bn": "শসা",
+              "formula": "黄 (হলুদ) + 瓜 (ফল)"
+            },
+            {
+              "word": "苦瓜",
+              "pinyin": "kǔguā",
+              "en": "bitter melon",
+              "bn": "করলা",
+              "formula": "苦 (তিতা) + 瓜 (ফল)"
+            },
+            {
+              "word": "冬瓜",
+              "pinyin": "dōngguā",
+              "en": "winter melon",
+              "bn": "চালকুমড়া",
+              "formula": "冬 (শীত) + 瓜 (ফল)"
+            },
+            {
+              "word": "瓜子",
+              "pinyin": "guāzǐ",
+              "en": "melon seeds",
+              "bn": "তরমুজ/সূর্যমুখীর বীজ",
+              "formula": "瓜 (ফল) + 子 (বীজ)"
+            },
+            {
+              "word": "傻瓜",
+              "pinyin": "shǎguā",
+              "en": "fool / silly",
+              "bn": "বোকা",
+              "formula": "傻 (বোকা) + 瓜 (ফল)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xin_tree",
+          "root": "心",
+          "pinyin": "xīn",
+          "meaning_en": "heart / mind",
+          "meaning_bn": "হৃদয় / মন",
+          "items": [
+            {
+              "word": "开心",
+              "pinyin": "kāixīn",
+              "en": "happy",
+              "bn": "খুশি / আনন্দিত",
+              "formula": "开 (খোলা) + 心 (মন)"
+            },
+            {
+              "word": "小心",
+              "pinyin": "xiǎoxīn",
+              "en": "careful",
+              "bn": "সাবধান",
+              "formula": "小 (ছোট) + 心 (মন)"
+            },
+            {
+              "word": "放心",
+              "pinyin": "fàngxīn",
+              "en": "relieved / rest assured",
+              "bn": "নিশ্চিন্ত হওয়া",
+              "formula": "放 (ছাড়া) + 心 (মন)"
+            },
+            {
+              "word": "开门",
+              "pinyin": "kāimén",
+              "en": "open the door",
+              "bn": "দরজা খোলা",
+              "formula": "开 (খোলা) + 门 (দরজা)"
+            },
+            {
+              "word": "开车",
+              "pinyin": "kāichē",
+              "en": "drive a car",
+              "bn": "গাড়ি চালানো",
+              "formula": "开 (চালানো) + 车 (গাড়ি)"
+            },
+            {
+              "word": "开始",
+              "pinyin": "kāishǐ",
+              "en": "begin / start",
+              "bn": "শুরু করা",
+              "formula": "开 (খোলা) + 始 (শুরু)"
+            },
+            {
+              "word": "小孩",
+              "pinyin": "xiǎohái",
+              "en": "child",
+              "bn": "ছোট বাচ্চা",
+              "formula": "小 (ছোট) + 孩 (শিশু)"
+            },
+            {
+              "word": "小学",
+              "pinyin": "xiǎoxué",
+              "en": "primary school",
+              "bn": "প্রাথমিক বিদ্যালয়",
+              "formula": "小 (ছোট) + 学 (স্কুল)"
+            },
+            {
+              "word": "小狗",
+              "pinyin": "xiǎogǒu",
+              "en": "puppy",
+              "bn": "কুকুরছানা",
+              "formula": "小 (ছোট) + 狗 (কুকুর)"
+            },
+            {
+              "word": "放学",
+              "pinyin": "fàngxué",
+              "en": "school is over",
+              "bn": "স্কুল ছুটি হওয়া",
+              "formula": "放 (ছাড়া) + 学 (পড়া)"
+            },
+            {
+              "word": "放假",
+              "pinyin": "fàngjià",
+              "en": "have a holiday",
+              "bn": "ছুটি হওয়া",
+              "formula": "放 (ছাড়া) + 假 (ছুটি)"
+            },
+            {
+              "word": "放手",
+              "pinyin": "fàngshǒu",
+              "en": "let go",
+              "bn": "হাত ছেড়ে দেওয়া",
+              "formula": "放 (ছাড়া) + 手 (হাত)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xin_levels",
+          "root": "想快忙",
+          "pinyin": "xiǎng kuài máng",
+          "meaning_en": "think / fast / busy",
+          "meaning_bn": "ভাবা / দ্রুত / ব্যস্ত",
+          "items": [
+            {
+              "word": "想你",
+              "pinyin": "xiǎng nǐ",
+              "en": "miss you",
+              "bn": "তোমাকে মনে পড়ে",
+              "formula": "想 (মনে করা) + 你 (তুমি)"
+            },
+            {
+              "word": "想家",
+              "pinyin": "xiǎngjiā",
+              "en": "homesick / miss home",
+              "bn": "বাড়ির জন্য মন কেমন করা",
+              "formula": "想 (মনে করা) + 家 (বাড়ি)"
+            },
+            {
+              "word": "想吃",
+              "pinyin": "xiǎng chī",
+              "en": "want to eat",
+              "bn": "খেতে ইচ্ছে করছে",
+              "formula": "想 (চাওয়া) + 吃 (খাওয়া)"
+            },
+            {
+              "word": "快点",
+              "pinyin": "kuàidiǎn",
+              "en": "hurry up / faster",
+              "bn": "তাড়াতাড়ি করো",
+              "formula": "快 (দ্রুত) + 点 (একটু)"
+            },
+            {
+              "word": "快乐",
+              "pinyin": "kuàilè",
+              "en": "happy / joyful",
+              "bn": "আনন্দিত / সুখী",
+              "formula": "快 (আনন্দ) + 乐 (খুশি)"
+            },
+            {
+              "word": "快走",
+              "pinyin": "kuài zǒu",
+              "en": "walk fast / hurry away",
+              "bn": "দ্রুত হাঁটো",
+              "formula": "快 (দ্রুত) + 走 (হাঁটা)"
+            },
+            {
+              "word": "忙吗",
+              "pinyin": "máng ma",
+              "en": "are you busy?",
+              "bn": "ব্যস্ত আছো কি?",
+              "formula": "忙 (ব্যস্ত) + 吗 (প্রশ্ন)"
+            },
+            {
+              "word": "很忙",
+              "pinyin": "hěn máng",
+              "en": "very busy",
+              "bn": "খুব ব্যস্ত",
+              "formula": "很 (খুব) + 忙 (ব্যস্ত)"
+            },
+            {
+              "word": "帮忙",
+              "pinyin": "bāngmáng",
+              "en": "help / lend a hand",
+              "bn": "সাহায্য করা",
+              "formula": "帮 (সাহায্য) + 忙 (কাজ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_di_tree",
+          "root": "地",
+          "pinyin": "dì",
+          "meaning_en": "earth / ground / place",
+          "meaning_bn": "পৃথিবী / মাটি / স্থান",
+          "items": [
+            {
+              "word": "地图",
+              "pinyin": "dìtú",
+              "en": "map",
+              "bn": "মানচিত্র",
+              "formula": "地 (ভূমি) + 图 (ছবি)"
+            },
+            {
+              "word": "地铁",
+              "pinyin": "dìtiě",
+              "en": "subway / metro",
+              "bn": "পাতাল রেল / মেট্রো",
+              "formula": "地 (মাটি) + 铁 (লোহা)"
+            },
+            {
+              "word": "地方",
+              "pinyin": "dìfang",
+              "en": "place",
+              "bn": "জায়গা / স্থান",
+              "formula": "地 (ভূমি) + 方 (দিক)"
+            },
+            {
+              "word": "图片",
+              "pinyin": "túpiàn",
+              "en": "picture / photo",
+              "bn": "ছবি",
+              "formula": "图 (ছবি) + 片 (টুকরো)"
+            },
+            {
+              "word": "图书",
+              "pinyin": "túshū",
+              "en": "books",
+              "bn": "বইপুস্তক",
+              "formula": "图 (ছবি) + 书 (বই)"
+            },
+            {
+              "word": "图画",
+              "pinyin": "túhuà",
+              "en": "drawing / painting",
+              "bn": "চিত্রকর্ম / আঁকা ছবি",
+              "formula": "图 (ছবি) + 画 (আঁকা)"
+            },
+            {
+              "word": "铁路",
+              "pinyin": "tiělù",
+              "en": "railway",
+              "bn": "রেলপথ",
+              "formula": "铁 (লোহা) + 路 (রাস্তা)"
+            },
+            {
+              "word": "钢铁",
+              "pinyin": "gāngtiě",
+              "en": "steel",
+              "bn": "ইস্পাত",
+              "formula": "钢 (ইস্পাত) + 铁 (লোহা)"
+            },
+            {
+              "word": "铁门",
+              "pinyin": "tiěmén",
+              "en": "iron door",
+              "bn": "লোহার দরজা",
+              "formula": "铁 (লোহা) + 门 (দরজা)"
+            },
+            {
+              "word": "方法",
+              "pinyin": "fāngfǎ",
+              "en": "method / way",
+              "bn": "পদ্ধতি / উপায়",
+              "formula": "方 (দিক) + 法 (নিয়ম)"
+            },
+            {
+              "word": "方向",
+              "pinyin": "fāngxiàng",
+              "en": "direction",
+              "bn": "দিকনির্দেশনা",
+              "formula": "方 (দিক) + 向 (অভিমুখ)"
+            },
+            {
+              "word": "方面",
+              "pinyin": "fāngmiàn",
+              "en": "aspect / side",
+              "bn": "দিক / ক্ষেত্র",
+              "formula": "方 (দিক) + 面 (পাশ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_ren_tree",
+          "root": "人",
+          "pinyin": "rén",
+          "meaning_en": "person / people",
+          "meaning_bn": "মানুষ / ব্যক্তি",
+          "items": [
+            {
+              "word": "人们",
+              "pinyin": "rénmen",
+              "en": "people",
+              "bn": "মানুষজন",
+              "formula": "人 (মানুষ) + 们 (বহুবচন)"
+            },
+            {
+              "word": "男人",
+              "pinyin": "nánrén",
+              "en": "man",
+              "bn": "পুরুষ",
+              "formula": "男 (পুরুষ) + 人 (মানুষ)"
+            },
+            {
+              "word": "女人",
+              "pinyin": "nǚrén",
+              "en": "woman",
+              "bn": "নারী",
+              "formula": "女 (নারী) + 人 (মানুষ)"
+            },
+            {
+              "word": "我们",
+              "pinyin": "wǒmen",
+              "en": "we / us",
+              "bn": "আমরা",
+              "formula": "我 (আমি) + 们 (বহুবচন)"
+            },
+            {
+              "word": "你们",
+              "pinyin": "nǐmen",
+              "en": "you (plural)",
+              "bn": "তোমরা",
+              "formula": "你 (তুমি) + 们 (বহুবচন)"
+            },
+            {
+              "word": "他们",
+              "pinyin": "tāmen",
+              "en": "they",
+              "bn": "তারা",
+              "formula": "他 (সে) + 们 (বহুবচন)"
+            },
+            {
+              "word": "男朋友",
+              "pinyin": "nánpéngyou",
+              "en": "boyfriend",
+              "bn": "প্রেমিক",
+              "formula": "男 + 朋友 (বন্ধু)"
+            },
+            {
+              "word": "男孩儿",
+              "pinyin": "nánháir",
+              "en": "boy",
+              "bn": "ছেলে শিশু",
+              "formula": "男 + 孩儿 (শিশু)"
+            },
+            {
+              "word": "女朋友",
+              "pinyin": "nǚpéngyou",
+              "en": "girlfriend",
+              "bn": "প্রেমিকা",
+              "formula": "女 + 朋友 (বন্ধু)"
+            },
+            {
+              "word": "女生",
+              "pinyin": "nǚshēng",
+              "en": "female student",
+              "bn": "ছাত্রী",
+              "formula": "女 + 生 (ছাত্র)"
+            }
+          ]
+        },
+        {
+          "id": "wb_nihao",
+          "root": "你好",
+          "pinyin": "nǐ hǎo",
+          "meaning_en": "you & good (hello)",
+          "meaning_bn": "তুমি ও ভালো (হ্যালো)",
+          "items": [
+            {
+              "word": "你好",
+              "pinyin": "nǐ hǎo",
+              "en": "hello",
+              "bn": "হ্যালো",
+              "formula": "你 (তুমি) + 好 (ভালো)"
+            },
+            {
+              "word": "你们",
+              "pinyin": "nǐmen",
+              "en": "you (plural)",
+              "bn": "তোমরা",
+              "formula": "你 (তুমি) + 们 (বহুবচন)"
+            },
+            {
+              "word": "你的",
+              "pinyin": "nǐ de",
+              "en": "your",
+              "bn": "তোমার",
+              "formula": "你 (তুমি) + 的 (র/এর)"
+            },
+            {
+              "word": "你家",
+              "pinyin": "nǐ jiā",
+              "en": "your home / family",
+              "bn": "তোমার বাড়ি/পরিবার",
+              "formula": "你 (তুমি) + 家 (বাড়ি)"
+            },
+            {
+              "word": "好吃",
+              "pinyin": "hǎochī",
+              "en": "delicious",
+              "bn": "সুস্বাদু",
+              "formula": "好 (ভালো) + 吃 (খাওয়া)"
+            },
+            {
+              "word": "好看",
+              "pinyin": "hǎokàn",
+              "en": "beautiful",
+              "bn": "সুন্দর",
+              "formula": "好 (ভালো) + 看 (দেখা)"
+            },
+            {
+              "word": "好朋友",
+              "pinyin": "hǎo péngyou",
+              "en": "good friend",
+              "bn": "ভালো বন্ধু",
+              "formula": "好 (ভালো) + 朋友 (বন্ধু)"
+            }
+          ]
+        },
+        {
+          "id": "wb_wanshengjie",
+          "root": "万圣节",
+          "pinyin": "Wànshèngjié",
+          "meaning_en": "Halloween / ten thousand / holy / festival",
+          "meaning_bn": "হ্যালোইন / দশ হাজার / পবিত্র / উৎসব",
+          "items": [
+            {
+              "word": "一万",
+              "pinyin": "yí wàn",
+              "en": "ten thousand",
+              "bn": "দশ হাজার",
+              "formula": "一 (এক) + 万 (দশ হাজার)"
+            },
+            {
+              "word": "万岁",
+              "pinyin": "wànsuì",
+              "en": "long live",
+              "bn": "দীর্ঘজীবী হোক",
+              "formula": "万 (অযুত) + 岁 (বছর)"
+            },
+            {
+              "word": "万一",
+              "pinyin": "wànyī",
+              "en": "in case / what if",
+              "bn": "যদি কোনোভাবে",
+              "formula": "万 + 一"
+            },
+            {
+              "word": "圣诞节",
+              "pinyin": "Shèngdànjié",
+              "en": "Christmas",
+              "bn": "বড়দিন",
+              "formula": "圣 + 诞 + 节"
+            },
+            {
+              "word": "圣诞老人",
+              "pinyin": "Shèngdàn Lǎorén",
+              "en": "Santa Claus",
+              "bn": "সান্তা ক্লজ",
+              "formula": "圣诞 + 老人 (বৃদ্ধ)"
+            },
+            {
+              "word": "圣诞树",
+              "pinyin": "Shèngdànshù",
+              "en": "Christmas tree",
+              "bn": "ক্রিসমাস ট্রি",
+              "formula": "圣诞 + 树 (গাছ)"
+            },
+            {
+              "word": "节日",
+              "pinyin": "jiérì",
+              "en": "festival / holiday",
+              "bn": "উৎসবের দিন",
+              "formula": "节 (উৎসব) + 日 (দিন)"
+            },
+            {
+              "word": "节目",
+              "pinyin": "jiémù",
+              "en": "program / show",
+              "bn": "অনুষ্ঠান",
+              "formula": "节 (পর্ব) + 目 (তালিকা)"
+            },
+            {
+              "word": "过节",
+              "pinyin": "guòjié",
+              "en": "celebrate a festival",
+              "bn": "উৎসব উদযাপন করা",
+              "formula": "过 (পার করা) + 节 (উৎসব)"
+            }
+          ]
+        },
+        {
+          "id": "wb_lao",
+          "root": "老",
+          "pinyin": "lǎo",
+          "meaning_en": "old / senior / teacher",
+          "meaning_bn": "বৃদ্ধ / পুরনো / শিক্ষক",
+          "items": [
+            {
+              "word": "老师",
+              "pinyin": "lǎoshī",
+              "en": "teacher",
+              "bn": "শিক্ষক",
+              "formula": "老 (গুরুজন) + 师 (শিক্ষক)"
+            },
+            {
+              "word": "老家",
+              "pinyin": "lǎojiā",
+              "en": "hometown",
+              "bn": "গ্রামের বাড়ি / জন্মস্থান",
+              "formula": "老 (আদি) + 家 (বাড়ি)"
+            },
+            {
+              "word": "活到老",
+              "pinyin": "huó dào lǎo",
+              "en": "live to old age",
+              "bn": "বৃদ্ধ বয়স পর্যন্ত বাঁচা",
+              "formula": "活 + 到 + 老"
+            },
+            {
+              "word": "生活",
+              "pinyin": "shēnghuó",
+              "en": "daily life",
+              "bn": "জীবনযাপন",
+              "formula": "生 + 活"
+            },
+            {
+              "word": "人生",
+              "pinyin": "rénshēng",
+              "en": "human life",
+              "bn": "মানবজীবন",
+              "formula": "人 + 生"
+            },
+            {
+              "word": "家人",
+              "pinyin": "jiārén",
+              "en": "family members",
+              "bn": "পরিবারের সদস্য",
+              "formula": "家 + 人"
+            }
+          ]
+        },
+        {
+          "id": "wb_huoche",
+          "root": "火车山星",
+          "pinyin": "huǒ chē shān xīng",
+          "meaning_en": "fire / vehicle / mountain / star",
+          "meaning_bn": "আগুন / গাড়ি / পাহাড় / তারা",
+          "items": [
+            {
+              "word": "火车",
+              "pinyin": "huǒchē",
+              "en": "train",
+              "bn": "ট্রেন / রেলগাড়ি",
+              "formula": "火 (আগুন) + 车 (গাড়ি)"
+            },
+            {
+              "word": "火山",
+              "pinyin": "huǒshān",
+              "en": "volcano",
+              "bn": "আগ্নেয়গিরি",
+              "formula": "火 (আগুন) + 山 (পাহাড়)"
+            },
+            {
+              "word": "火星",
+              "pinyin": "Huǒxīng",
+              "en": "Mars",
+              "bn": "মঙ্গল গ্রহ",
+              "formula": "火 (আগুন) + 星 (তারা)"
+            },
+            {
+              "word": "山上",
+              "pinyin": "shānshàng",
+              "en": "on the mountain",
+              "bn": "পাহাড়ের ওপরে",
+              "formula": "山 (পাহাড়) + 上 (উপর)"
+            },
+            {
+              "word": "上山",
+              "pinyin": "shàngshān",
+              "en": "go up a mountain",
+              "bn": "পাহাড়ে ওঠা",
+              "formula": "上 (ওঠা) + 山 (পাহাড়)"
+            },
+            {
+              "word": "下山",
+              "pinyin": "xiàshān",
+              "en": "go down a mountain",
+              "bn": "পাহাড় থেকে নামা",
+              "formula": "下 (নামা) + 山 (পাহাড়)"
+            },
+            {
+              "word": "星星",
+              "pinyin": "xīngxing",
+              "en": "star",
+              "bn": "তারা / নক্ষত্র",
+              "formula": "星 + 星"
+            },
+            {
+              "word": "星期",
+              "pinyin": "xīngqī",
+              "en": "week",
+              "bn": "সপ্তাহ",
+              "formula": "星 + 期 (সময়কাল)"
+            },
+            {
+              "word": "明星",
+              "pinyin": "míngxīng",
+              "en": "celebrity / star",
+              "bn": "তারকা / সেলিব্রিটি",
+              "formula": "明 (উজ্জ্বল) + 星 (তারা)"
+            },
+            {
+              "word": "汽车",
+              "pinyin": "qìchē",
+              "en": "car / automobile",
+              "bn": "মোটরগাড়ি",
+              "formula": "汽 (বাষ্প/গ্যাস) + 车 (গাড়ি)"
+            },
+            {
+              "word": "车站",
+              "pinyin": "chēzhàn",
+              "en": "station",
+              "bn": "স্টেশন",
+              "formula": "车 (গাড়ি) + 站 (স্টেশন)"
+            },
+            {
+              "word": "车票",
+              "pinyin": "chēpiào",
+              "en": "ticket",
+              "bn": "গাড়ির টিকিট",
+              "formula": "车 (গাড়ি) + 票 (টিকিট)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xinan",
+          "root": "西南子",
+          "pinyin": "xī nán zi",
+          "meaning_en": "west / south / child-suffix",
+          "meaning_bn": "পশ্চিম / দক্ষিণ / প্রত্যয়",
+          "items": [
+            {
+              "word": "西边",
+              "pinyin": "xībiān",
+              "en": "west side",
+              "bn": "পশ্চিম দিক",
+              "formula": "西 (পশ্চিম) + 边 (পাশ)"
+            },
+            {
+              "word": "西方",
+              "pinyin": "xīfāng",
+              "en": "the West",
+              "bn": "পাশ্চাত্য",
+              "formula": "西 (পশ্চিম) + 方 (দিক)"
+            },
+            {
+              "word": "西餐",
+              "pinyin": "xīcān",
+              "en": "Western food",
+              "bn": "পশ্চিমা খাবার",
+              "formula": "西 (পশ্চিম) + 餐 (খাবার)"
+            },
+            {
+              "word": "南方",
+              "pinyin": "nánfāng",
+              "en": "the south",
+              "bn": "দক্ষিণাঞ্চল",
+              "formula": "南 (দক্ষিণ) + 方 (দিক)"
+            },
+            {
+              "word": "南边",
+              "pinyin": "nánbiān",
+              "en": "south side",
+              "bn": "দক্ষিণ দিক",
+              "formula": "南 (দক্ষিণ) + 边 (পাশ)"
+            },
+            {
+              "word": "南方人",
+              "pinyin": "nánfāngrén",
+              "en": "southerner",
+              "bn": "দক্ষিণাঞ্চলের মানুষ",
+              "formula": "南方 + 人 (মানুষ)"
+            },
+            {
+              "word": "孩子",
+              "pinyin": "háizi",
+              "en": "child",
+              "bn": "শিশু / সন্তান",
+              "formula": "孩 (শিশু) + 子"
+            },
+            {
+              "word": "儿子",
+              "pinyin": "érzi",
+              "en": "son",
+              "bn": "ছেলে / পুত্র",
+              "formula": "儿 (পুত্র) + 子"
+            },
+            {
+              "word": "桌子",
+              "pinyin": "zhuōzi",
+              "en": "table",
+              "bn": "টেবিল",
+              "formula": "桌 (টেবিল) + 子"
+            }
+          ]
+        },
+        {
+          "id": "wb_dingxia",
+          "root": "定下服衣",
+          "pinyin": "dìng xià fú yī",
+          "meaning_en": "decide / down / serve / clothes",
+          "meaning_bn": "সিদ্ধান্ত / নিচ / সেবা / পোশাক",
+          "items": [
+            {
+              "word": "定下",
+              "pinyin": "dìngxià",
+              "en": "decide / settle",
+              "bn": "সিদ্ধান্ত নেওয়া",
+              "formula": "定 (স্থির) + 下 (নিচে)"
+            },
+            {
+              "word": "下雨",
+              "pinyin": "xiàyǔ",
+              "en": "to rain",
+              "bn": "বৃষ্টি হওয়া",
+              "formula": "下 (পড়া) + 雨 (বৃষ্টি)"
+            },
+            {
+              "word": "雨衣",
+              "pinyin": "yǔyī",
+              "en": "raincoat",
+              "bn": "রেইনকোট",
+              "formula": "雨 (বৃষ্টি) + 衣 (কাপড়)"
+            },
+            {
+              "word": "必定",
+              "pinyin": "bìdìng",
+              "en": "certainly",
+              "bn": "নিশ্চিতভাবে",
+              "formula": "必 (অবশ্যই) + 定 (স্থির)"
+            },
+            {
+              "word": "务必",
+              "pinyin": "wùbì",
+              "en": "must / be sure to",
+              "bn": "অবশ্যই করতে হবে",
+              "formula": "务 (কাজ) + 必 (অবশ্যই)"
+            },
+            {
+              "word": "服务",
+              "pinyin": "fúwù",
+              "en": "service",
+              "bn": "সেবা",
+              "formula": "服 (সেবা) + 务 (কাজ)"
+            },
+            {
+              "word": "衣服",
+              "pinyin": "yīfu",
+              "en": "clothes",
+              "bn": "জামাকাপড়",
+              "formula": "衣 (কাপড়) + 服 (পোশাক)"
+            }
+          ]
+        },
+        {
+          "id": "wb_yaotong",
+          "root": "腰痛心",
+          "pinyin": "yāo tòng xīn",
+          "meaning_en": "waist / pain / heart",
+          "meaning_bn": "কোমর / ব্যথা / মন",
+          "items": [
+            {
+              "word": "弯腰",
+              "pinyin": "wānyāo",
+              "en": "bend at the waist",
+              "bn": "কোমর বাঁকানো",
+              "formula": "弯 (বাঁকা) + 腰 (কোমর)"
+            },
+            {
+              "word": "腰痛",
+              "pinyin": "yāotòng",
+              "en": "lower back pain",
+              "bn": "কোমর ব্যথা",
+              "formula": "腰 (কোমর) + 痛 (ব্যথা)"
+            },
+            {
+              "word": "痛心",
+              "pinyin": "tòngxīn",
+              "en": "heartbroken",
+              "bn": "মর্মাহত / ব্যথিত",
+              "formula": "痛 (ব্যথা) + 心 (হৃদয়)"
+            },
+            {
+              "word": "转弯",
+              "pinyin": "zhuǎnwān",
+              "en": "make a turn",
+              "bn": "মোড় নেওয়া",
+              "formula": "转 (ঘোরা) + 弯 (বাঁক)"
+            },
+            {
+              "word": "好转",
+              "pinyin": "hǎozhuǎn",
+              "en": "to improve / get better",
+              "bn": "উন্নতি হওয়া",
+              "formula": "好 (ভালো) + 转 (পরিবর্তন)"
+            },
+            {
+              "word": "心情好",
+              "pinyin": "xīnqíng hǎo",
+              "en": "in a good mood",
+              "bn": "মন ভালো থাকা",
+              "formula": "心情 (মেজাজ) + 好 (ভালো)"
+            }
+          ]
+        },
+        {
+          "id": "wb_ganxie",
+          "root": "感谢解理",
+          "pinyin": "gǎn xiè jiě lǐ",
+          "meaning_en": "thank / solve / understand",
+          "meaning_bn": "ধন্যবাদ / সমাধান / বোঝা",
+          "items": [
+            {
+              "word": "感谢",
+              "pinyin": "gǎnxiè",
+              "en": "to thank / gratitude",
+              "bn": "কৃতজ্ঞতা / ধন্যবাদ",
+              "formula": "感 (অনুভব) + 谢 (ধন্যবাদ)"
+            },
+            {
+              "word": "谢谢",
+              "pinyin": "xièxie",
+              "en": "thank you",
+              "bn": "ধন্যবাদ",
+              "formula": "谢 + 谢"
+            },
+            {
+              "word": "谢天谢地",
+              "pinyin": "xiè tiān xiè dì",
+              "en": "thank goodness",
+              "bn": "আল্লাহর রহমত / ভাগ্যিস",
+              "formula": "谢天 + 谢地"
+            },
+            {
+              "word": "情感",
+              "pinyin": "qínggǎn",
+              "en": "emotion / feeling",
+              "bn": "আবেগ / অনুভূতি",
+              "formula": "情 + 感"
+            },
+            {
+              "word": "心情",
+              "pinyin": "xīnqíng",
+              "en": "mood",
+              "bn": "মন-মেজাজ",
+              "formula": "心 + 情"
+            },
+            {
+              "word": "决心",
+              "pinyin": "juéxīn",
+              "en": "determination",
+              "bn": "দৃঢ় সংকল্প",
+              "formula": "决 (সিদ্ধান্ত) + 心 (মন)"
+            },
+            {
+              "word": "解决",
+              "pinyin": "jiějué",
+              "en": "to solve / resolve",
+              "bn": "সমাধান করা",
+              "formula": "解 (খোলা) + 决 (সিদ্ধান্ত)"
+            },
+            {
+              "word": "地理",
+              "pinyin": "dìlǐ",
+              "en": "geography",
+              "bn": "ভূগোল",
+              "formula": "地 (পৃথিবী) + 理 (বিজ্ঞান)"
+            },
+            {
+              "word": "理解",
+              "pinyin": "lǐjiě",
+              "en": "to understand",
+              "bn": "বুঝতে পারা",
+              "formula": "理 (যুক্তি) + 解 (বোঝা)"
+            }
+          ]
+        },
+        {
+          "id": "wb_jiaguo",
+          "root": "家国大长",
+          "pinyin": "jiā guó dà zhǎng",
+          "meaning_en": "home / country / big / grow",
+          "meaning_bn": "বাড়ি / দেশ / বড় / বেড়ে ওঠা",
+          "items": [
+            {
+              "word": "家中",
+              "pinyin": "jiāzhōng",
+              "en": "at home",
+              "bn": "বাড়িতে",
+              "formula": "家 (বাড়ি) + 中 (মধ্যে)"
+            },
+            {
+              "word": "中国",
+              "pinyin": "Zhōngguó",
+              "en": "China",
+              "bn": "চীন",
+              "formula": "中 (মধ্য) + 国 (দেশ)"
+            },
+            {
+              "word": "国家",
+              "pinyin": "guójiā",
+              "en": "country / nation",
+              "bn": "রাষ্ট্র / দেশ",
+              "formula": "国 (দেশ) + 家 (পরিবার)"
+            },
+            {
+              "word": "人家",
+              "pinyin": "rénjiā",
+              "en": "someone's home / others",
+              "bn": "অন্যের বাড়ি / অন্যরা",
+              "formula": "人 (মানুষ) + 家 (বাড়ি)"
+            },
+            {
+              "word": "大人",
+              "pinyin": "dàrén",
+              "en": "adult",
+              "bn": "বড় মানুষ / প্রাপ্তবয়স্ক",
+              "formula": "大 (বড়) + 人 (মানুষ)"
+            },
+            {
+              "word": "长大",
+              "pinyin": "zhǎngdà",
+              "en": "grow up",
+              "bn": "বড় হয়ে ওঠা",
+              "formula": "长 (বেড়ে ওঠা) + 大 (বড়)"
+            },
+            {
+              "word": "家长",
+              "pinyin": "jiāzhǎng",
+              "en": "parent / guardian",
+              "bn": "অভিভাবক",
+              "formula": "家 (পরিবার) + 长 (প্রধান)"
+            }
+          ]
+        },
+        {
+          "id": "wb_beijing",
+          "root": "北京河剧",
+          "pinyin": "Běijīng hé jù",
+          "meaning_en": "Beijing / river / drama",
+          "meaning_bn": "বেইজিং / নদী / নাটক",
+          "items": [
+            {
+              "word": "河北",
+              "pinyin": "Héběi",
+              "en": "Hebei province",
+              "bn": "হপেই প্রদেশ",
+              "formula": "河 (নদী) + 北 (উত্তর)"
+            },
+            {
+              "word": "北京",
+              "pinyin": "Běijīng",
+              "en": "Beijing",
+              "bn": "বেইজিং",
+              "formula": "北 (উত্তর) + 京 (রাজধানী)"
+            },
+            {
+              "word": "京剧",
+              "pinyin": "jīngjù",
+              "en": "Peking Opera",
+              "bn": "পিকিং অপেরা",
+              "formula": "京 (বেইজিং) + 剧 (নাটক)"
+            },
+            {
+              "word": "小河",
+              "pinyin": "xiǎohé",
+              "en": "small river / stream",
+              "bn": "ছোট নদী / খাল",
+              "formula": "小 (ছোট) + 河 (নদী)"
+            },
+            {
+              "word": "大小",
+              "pinyin": "dàxiǎo",
+              "en": "size",
+              "bn": "আকার / ছোট-বড়",
+              "formula": "大 (বড়) + 小 (ছোট)"
+            },
+            {
+              "word": "院长",
+              "pinyin": "yuànzhǎng",
+              "en": "director / dean",
+              "bn": "পরিচালক / অধ্যক্ষ",
+              "formula": "院 (প্রতিষ্ঠান) + 长 (প্রধান)"
+            },
+            {
+              "word": "剧院",
+              "pinyin": "jùyuàn",
+              "en": "theater",
+              "bn": "নাট্যশালা / থিয়েটার",
+              "formula": "剧 (নাটক) + 院 (ভবন)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xiangni",
+          "root": "想吃好",
+          "pinyin": "xiǎng chī hǎo",
+          "meaning_en": "miss / eat / good",
+          "meaning_bn": "মনে করা / খাওয়া / ভালো",
+          "items": [
+            {
+              "word": "想你",
+              "pinyin": "xiǎng nǐ",
+              "en": "miss you",
+              "bn": "তোমাকে মনে পড়ে",
+              "formula": "想 + 你"
+            },
+            {
+              "word": "好想",
+              "pinyin": "hǎo xiǎng",
+              "en": "really want / miss a lot",
+              "bn": "খুব ইচ্ছে করছে",
+              "formula": "好 (খুব) + 想 (চাওয়া)"
+            },
+            {
+              "word": "吃好",
+              "pinyin": "chī hǎo",
+              "en": "eat well",
+              "bn": "ভালোভাবে খাওয়া",
+              "formula": "吃 (খাওয়া) + 好 (ভালো)"
+            }
+          ]
+        },
+        {
+          "id": "wb_xiguan",
+          "root": "习惯学习",
+          "pinyin": "xíguàn xuéxí",
+          "meaning_en": "habit / study / family",
+          "meaning_bn": "অভ্যাস / পড়াশোনা / আত্মীয়",
+          "items": [
+            {
+              "word": "惯例",
+              "pinyin": "guànlì",
+              "en": "custom / routine",
+              "bn": "প্রচলিত নিয়ম",
+              "formula": "惯 (অভ্যাস) + 例 (উদাহরণ)"
+            },
+            {
+              "word": "例外",
+              "pinyin": "lìwài",
+              "en": "exception",
+              "bn": "ব্যতিক্রম",
+              "formula": "例 (নিয়ম) + 外 (বাইরে)"
+            },
+            {
+              "word": "外婆",
+              "pinyin": "wàipó",
+              "en": "maternal grandmother",
+              "bn": "নানী",
+              "formula": "外 (বাইরে) + 婆 (দাদী/নানী)"
+            },
+            {
+              "word": "婆媳",
+              "pinyin": "póxí",
+              "en": "mother & daughter-in-law",
+              "bn": "শাশুড়ি-বউমা",
+              "formula": "婆 + 媳"
+            },
+            {
+              "word": "媳妇",
+              "pinyin": "xífu",
+              "en": "daughter-in-law / wife",
+              "bn": "পুত্রবধূ / স্ত্রী",
+              "formula": "媳 + 妇"
+            },
+            {
+              "word": "习惯",
+              "pinyin": "xíguàn",
+              "en": "habit",
+              "bn": "অভ্যাস",
+              "formula": "习 (অনুশীলন) + 惯 (অভ্যাস)"
+            },
+            {
+              "word": "学习",
+              "pinyin": "xuéxí",
+              "en": "to study / learn",
+              "bn": "পড়াশোনা করা",
+              "formula": "学 (শেখা) + 习 (অনুশীলন)"
+            },
+            {
+              "word": "科学",
+              "pinyin": "kēxué",
+              "en": "science",
+              "bn": "বিজ্ঞান",
+              "formula": "科 (শাখা) + 学 (বিদ্যা)"
+            },
+            {
+              "word": "妇科",
+              "pinyin": "fùkē",
+              "en": "gynecology",
+              "bn": "স্ত্রীরোগ বিদ্যা",
+              "formula": "妇 (নারী) + 科 (বিভাগ)"
+            }
+          ]
+        },
+        {
+          "id": "wb_de",
+          "root": "的",
+          "pinyin": "de",
+          "meaning_en": "possessive / descriptive particle",
+          "meaning_bn": "র / এর (সম্বন্ধ পদ)",
+          "items": [
+            {
+              "word": "我的",
+              "pinyin": "wǒ de",
+              "en": "my / mine",
+              "bn": "আমার",
+              "formula": "我 (আমি) + 的"
+            },
+            {
+              "word": "好的",
+              "pinyin": "hǎo de",
+              "en": "okay / good",
+              "bn": "ঠিক আছে / ভালো",
+              "formula": "好 (ভালো) + 的"
+            },
+            {
+              "word": "真的",
+              "pinyin": "zhēn de",
+              "en": "really / true",
+              "bn": "সত্যি",
+              "formula": "真 (সত্য) + 的"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "character_radicals",
+      "title_en": "Character Radicals",
+      "title_bn": "অক্ষর গঠন",
+      "description_bn": "মূল র‍্যাডিক্যাল বা সংকেত যুক্ত হয়ে তৈরি নতুন একক হানজি",
+      "charts": [
+        {
+          "id": "rad_ma",
+          "root": "马",
+          "pinyin": "mǎ",
+          "meaning_en": "horse (phonetic/radical)",
+          "meaning_bn": "ঘোড়া (উচ্চারণ ও অর্থ সংকেত)",
+          "items": [
+            {
+              "word": "妈",
+              "pinyin": "mā",
+              "en": "mom",
+              "bn": "মা",
+              "formula": "女 (নারী) + 马 (mǎ ধ্বনি)"
+            },
+            {
+              "word": "吗",
+              "pinyin": "ma",
+              "en": "question particle",
+              "bn": "প্রশ্নবোধক চিহ্ন",
+              "formula": "口 (মুখ) + 马 (mǎ ধ্বনি)"
+            },
+            {
+              "word": "骑",
+              "pinyin": "qí",
+              "en": "to ride",
+              "bn": "চড়া (ঘোড়া/সাইকেল)",
+              "formula": "马 (ঘোড়া) + 奇 (qí ধ্বনি)"
+            },
+            {
+              "word": "码",
+              "pinyin": "mǎ",
+              "en": "number / code",
+              "bn": "নম্বর / কোড",
+              "formula": "石 (পাথর) + 马 (mǎ ধ্বনি)"
+            },
+            {
+              "word": "骂",
+              "pinyin": "mà",
+              "en": "to scold",
+              "bn": "বকা দেওয়া",
+              "formula": "口口 (দুই মুখ) + 马"
+            },
+            {
+              "word": "驾",
+              "pinyin": "jià",
+              "en": "to drive",
+              "bn": "গাড়ি চালানো",
+              "formula": "加 (যোগ) + 马 (ঘোড়া)"
+            },
+            {
+              "word": "验",
+              "pinyin": "yàn",
+              "en": "to test / check",
+              "bn": "পরীক্ষা করা",
+              "formula": "马 + 佥"
+            },
+            {
+              "word": "骗",
+              "pinyin": "piàn",
+              "en": "to cheat",
+              "bn": "প্রতারণা করা",
+              "formula": "马 + 扁"
+            },
+            {
+              "word": "蚂",
+              "pinyin": "mǎ",
+              "en": "ant (in 蚂蚁)",
+              "bn": "পিঁপড়া",
+              "formula": "虫 (পোকা) + 马 (mǎ ধ্বনি)"
+            },
+            {
+              "word": "玛",
+              "pinyin": "mǎ",
+              "en": "agate / used in names",
+              "bn": "রত্ন / নামে ব্যবহৃত",
+              "formula": "王 (রত্ন) + 马 (mǎ ধ্বনি)"
+            },
+            {
+              "word": "驴",
+              "pinyin": "lǘ",
+              "en": "donkey",
+              "bn": "গাধা",
+              "formula": "马 (ঘোড়া) + 户"
+            },
+            {
+              "word": "闯",
+              "pinyin": "chuǎng",
+              "en": "to rush in",
+              "bn": "দরজা ঠেলে ঢোকা",
+              "formula": "门 (দরজা) + 马 (ঘোড়া)"
+            }
+          ]
+        },
+        {
+          "id": "rad_niu",
+          "root": "牛",
+          "pinyin": "niú",
+          "meaning_en": "cow / ox / cattle",
+          "meaning_bn": "গরু / ষাঁড়",
+          "items": [
+            {
+              "word": "件",
+              "pinyin": "jiàn",
+              "en": "measure word for items",
+              "bn": "টি / খানা (গণনার একক)",
+              "formula": "亻 (মানুষ) + 牛"
+            },
+            {
+              "word": "物",
+              "pinyin": "wù",
+              "en": "thing / object",
+              "bn": "বস্তু / জিনিস",
+              "formula": "牛 + 勿"
+            },
+            {
+              "word": "特",
+              "pinyin": "tè",
+              "en": "special",
+              "bn": "বিশেষ",
+              "formula": "牛 + 寺"
+            },
+            {
+              "word": "告",
+              "pinyin": "gào",
+              "en": "to tell",
+              "bn": "বলা / জানানো",
+              "formula": "牛 + 口 (মুখ)"
+            },
+            {
+              "word": "解",
+              "pinyin": "jiě",
+              "en": "to untie / explain",
+              "bn": "খোলা / ব্যাখ্যা করা",
+              "formula": "角 (শিং) + 刀 (ছুরি) + 牛"
+            },
+            {
+              "word": "靠",
+              "pinyin": "kào",
+              "en": "to lean / rely on",
+              "bn": "হেলান দেওয়া / নির্ভর করা",
+              "formula": "告 + 非"
+            },
+            {
+              "word": "造",
+              "pinyin": "zào",
+              "en": "to make / build",
+              "bn": "তৈরি করা / নির্মাণ",
+              "formula": "辶 (চলা) + 告"
+            },
+            {
+              "word": "酷",
+              "pinyin": "kù",
+              "en": "cool / cruel",
+              "bn": "দারুণ / নিষ্ঠুর",
+              "formula": "酉 + 告"
+            },
+            {
+              "word": "牢",
+              "pinyin": "láo",
+              "en": "prison / firm",
+              "bn": "কারাগার / মজবুত",
+              "formula": "宀 (ছাদ) + 牛"
+            },
+            {
+              "word": "牵",
+              "pinyin": "qiān",
+              "en": "to lead / pull",
+              "bn": "টেনে নিয়ে যাওয়া",
+              "formula": "大 + 冖 + 牛"
+            },
+            {
+              "word": "牺",
+              "pinyin": "xī",
+              "en": "sacrifice",
+              "bn": "উৎসর্গ",
+              "formula": "牛 + 西"
+            },
+            {
+              "word": "牲",
+              "pinyin": "shēng",
+              "en": "livestock",
+              "bn": "গবাদি পশু",
+              "formula": "牛 + 生"
+            }
+          ]
+        },
+        {
+          "id": "rad_ren",
+          "root": "人 / 亻",
+          "pinyin": "rén",
+          "meaning_en": "person radical",
+          "meaning_bn": "মানুষ র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "你",
+              "pinyin": "nǐ",
+              "en": "you",
+              "bn": "তুমি",
+              "formula": "亻 (মানুষ) + 尔"
+            },
+            {
+              "word": "他",
+              "pinyin": "tā",
+              "en": "he / him",
+              "bn": "সে (পুরুষ)",
+              "formula": "亻 (মানুষ) + 也"
+            },
+            {
+              "word": "们",
+              "pinyin": "men",
+              "en": "plural marker",
+              "bn": "বহুবচন চিহ্ন",
+              "formula": "亻 (মানুষ) + 门"
+            },
+            {
+              "word": "住",
+              "pinyin": "zhù",
+              "en": "live / stay",
+              "bn": "বসবাস করা / থাকা",
+              "formula": "亻 (মানুষ) + 主"
+            },
+            {
+              "word": "休",
+              "pinyin": "xiū",
+              "en": "rest",
+              "bn": "বিশ্রাম নেওয়া",
+              "formula": "亻 (মানুষ) + 木 (গাছ)"
+            },
+            {
+              "word": "信",
+              "pinyin": "xìn",
+              "en": "believe / letter",
+              "bn": "বিশ্বাস / চিঠি",
+              "formula": "亻 (মানুষ) + 言 (কথা)"
+            },
+            {
+              "word": "认",
+              "pinyin": "rèn",
+              "en": "recognize",
+              "bn": "চিনতে পারা",
+              "formula": "讠 (কথা) + 人 (মানুষ)"
+            }
+          ]
+        },
+        {
+          "id": "rad_kou",
+          "root": "口",
+          "pinyin": "kǒu",
+          "meaning_en": "mouth radical",
+          "meaning_bn": "মুখ র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "吃",
+              "pinyin": "chī",
+              "en": "to eat",
+              "bn": "খাওয়া",
+              "formula": "口 (মুখ) + 乞"
+            },
+            {
+              "word": "唱",
+              "pinyin": "chàng",
+              "en": "to sing",
+              "bn": "গান গাওয়া",
+              "formula": "口 (মুখ) + 昌"
+            },
+            {
+              "word": "吗",
+              "pinyin": "ma",
+              "en": "question particle",
+              "bn": "প্রশ্নবোধক চিহ্ন",
+              "formula": "口 (মুখ) + 马"
+            },
+            {
+              "word": "吧",
+              "pinyin": "ba",
+              "en": "suggestion particle",
+              "bn": "প্রস্তাব/অনুরোধ চিহ্ন",
+              "formula": "口 (মুখ) + 巴"
+            },
+            {
+              "word": "呢",
+              "pinyin": "ne",
+              "en": "question particle",
+              "bn": "প্রশ্ন/চলমান চিহ্ন",
+              "formula": "口 (মুখ) + 尼"
+            },
+            {
+              "word": "啊",
+              "pinyin": "a",
+              "en": "ah / exclamation",
+              "bn": "আহ / বিস্ময়",
+              "formula": "口 (মুখ) + 阿"
+            },
+            {
+              "word": "呀",
+              "pinyin": "ya",
+              "en": "ah / oh",
+              "bn": "ওহ / বিস্ময়",
+              "formula": "口 (মুখ) + 牙"
+            },
+            {
+              "word": "哦",
+              "pinyin": "ò / ó",
+              "en": "oh / I see",
+              "bn": "ওহ / বুঝেছি",
+              "formula": "口 (মুখ) + 我"
+            }
+          ]
+        },
+        {
+          "id": "rad_shui",
+          "root": "水 / 氵",
+          "pinyin": "shuǐ",
+          "meaning_en": "water radical",
+          "meaning_bn": "পানি র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "河",
+              "pinyin": "hé",
+              "en": "river",
+              "bn": "নদী",
+              "formula": "氵 (পানি) + 可"
+            },
+            {
+              "word": "江",
+              "pinyin": "jiāng",
+              "en": "large river",
+              "bn": "বড় নদী",
+              "formula": "氵 (পানি) + 工"
+            },
+            {
+              "word": "海",
+              "pinyin": "hǎi",
+              "en": "sea",
+              "bn": "সমুদ্র",
+              "formula": "氵 (পানি) + 每"
+            },
+            {
+              "word": "洋",
+              "pinyin": "yáng",
+              "en": "ocean",
+              "bn": "মহাসাগর",
+              "formula": "氵 (পানি) + 羊"
+            },
+            {
+              "word": "沙",
+              "pinyin": "shā",
+              "en": "sand",
+              "bn": "বালি",
+              "formula": "氵 (পানি) + 少 (অল্প)"
+            },
+            {
+              "word": "法",
+              "pinyin": "fǎ",
+              "en": "method / law",
+              "bn": "পদ্ধতি / আইন",
+              "formula": "氵 (পানি) + 去"
+            },
+            {
+              "word": "池",
+              "pinyin": "chí",
+              "en": "pond / pool",
+              "bn": "পুকুর",
+              "formula": "氵 (পানি) + 也"
+            },
+            {
+              "word": "没",
+              "pinyin": "méi",
+              "en": "not have",
+              "bn": "নেই",
+              "formula": "氵 (পানি) + 殳"
+            }
+          ]
+        },
+        {
+          "id": "rad_shou",
+          "root": "手 / 扌",
+          "pinyin": "shǒu",
+          "meaning_en": "hand radical",
+          "meaning_bn": "হাত র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "打",
+              "pinyin": "dǎ",
+              "en": "hit / play / make call",
+              "bn": "মারা / খেলা / ফোন করা",
+              "formula": "扌 (হাত) + 丁"
+            },
+            {
+              "word": "找",
+              "pinyin": "zhǎo",
+              "en": "look for / find",
+              "bn": "খোঁজা",
+              "formula": "扌 (হাত) + 戈"
+            },
+            {
+              "word": "拉",
+              "pinyin": "lā",
+              "en": "pull",
+              "bn": "টানা",
+              "formula": "扌 (হাত) + 立"
+            },
+            {
+              "word": "拍",
+              "pinyin": "pāi",
+              "en": "clap / pat / take photo",
+              "bn": "তালি দেওয়া / ছবি তোলা",
+              "formula": "扌 (হাত) + 白"
+            },
+            {
+              "word": "拿",
+              "pinyin": "ná",
+              "en": "take / hold",
+              "bn": "নেওয়া / ধরা",
+              "formula": "合 + 手 (হাত)"
+            },
+            {
+              "word": "看",
+              "pinyin": "kàn",
+              "en": "look / see / watch",
+              "bn": "দেখা",
+              "formula": "手 (হাত) + 目 (চোখ)"
+            },
+            {
+              "word": "描",
+              "pinyin": "miáo",
+              "en": "to draw / trace",
+              "bn": "আঁকা",
+              "formula": "扌 (হাত) + 苗"
+            }
+          ]
+        },
+        {
+          "id": "rad_mu_eye",
+          "root": "目",
+          "pinyin": "mù",
+          "meaning_en": "eye radical",
+          "meaning_bn": "চোখ র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "眼",
+              "pinyin": "yǎn",
+              "en": "eye",
+              "bn": "চোখ",
+              "formula": "目 (চোখ) + 艮"
+            },
+            {
+              "word": "睛",
+              "pinyin": "jīng",
+              "en": "eyeball",
+              "bn": "চোখের মণি",
+              "formula": "目 (চোখ) + 青"
+            },
+            {
+              "word": "睡",
+              "pinyin": "shuì",
+              "en": "sleep",
+              "bn": "ঘুমানো",
+              "formula": "目 (চোখ) + 垂"
+            },
+            {
+              "word": "泪",
+              "pinyin": "lèi",
+              "en": "tear",
+              "bn": "চোখের জল",
+              "formula": "氵 (পানি) + 目 (চোখ)"
+            },
+            {
+              "word": "眉",
+              "pinyin": "méi",
+              "en": "eyebrow",
+              "bn": "ভ্রু",
+              "formula": "ভ্রু আকৃতি + 目 (চোখ)"
+            },
+            {
+              "word": "直",
+              "pinyin": "zhí",
+              "en": "straight",
+              "bn": "সোজা",
+              "formula": "十 + 目 + ∟"
+            },
+            {
+              "word": "相",
+              "pinyin": "xiāng",
+              "en": "mutual / appearance",
+              "bn": "পারস্পরিক / চেহারা",
+              "formula": "木 (গাছ) + 目 (চোখ)"
+            },
+            {
+              "word": "省",
+              "pinyin": "shěng",
+              "en": "save / province",
+              "bn": "সাশ্রয় করা / প্রদেশ",
+              "formula": "少 + 目 (চোখ)"
+            },
+            {
+              "word": "着",
+              "pinyin": "zhe / zháo",
+              "en": "continuous particle",
+              "bn": "চলমান ক্রিয়া চিহ্ন",
+              "formula": "羊 + 目 (চোখ)"
+            }
+          ]
+        },
+        {
+          "id": "rad_yu",
+          "root": "雨",
+          "pinyin": "yǔ",
+          "meaning_en": "rain radical",
+          "meaning_bn": "বৃষ্টি র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "雪",
+              "pinyin": "xuě",
+              "en": "snow",
+              "bn": "তুষার / বরফ",
+              "formula": "雨 (বৃষ্টি) + 彐"
+            },
+            {
+              "word": "雷",
+              "pinyin": "léi",
+              "en": "thunder",
+              "bn": "বজ্রপাত",
+              "formula": "雨 (বৃষ্টি) + 田"
+            },
+            {
+              "word": "雾",
+              "pinyin": "wù",
+              "en": "fog",
+              "bn": "কুয়াশা",
+              "formula": "雨 (বৃষ্টি) + 务"
+            },
+            {
+              "word": "零",
+              "pinyin": "líng",
+              "en": "zero",
+              "bn": "শূন্য",
+              "formula": "雨 (বৃষ্টি) + 令"
+            },
+            {
+              "word": "需",
+              "pinyin": "xū",
+              "en": "need",
+              "bn": "প্রয়োজন",
+              "formula": "雨 (বৃষ্টি) + 而"
+            },
+            {
+              "word": "震",
+              "pinyin": "zhèn",
+              "en": "shake / earthquake",
+              "bn": "কম্পন / ভূমিকম্প",
+              "formula": "雨 (বৃষ্টি) + 辰"
+            }
+          ]
+        },
+        {
+          "id": "rad_tu",
+          "root": "土",
+          "pinyin": "tǔ",
+          "meaning_en": "earth / soil radical",
+          "meaning_bn": "মাটি র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "地",
+              "pinyin": "dì",
+              "en": "ground / land",
+              "bn": "মাটি / ভূমি",
+              "formula": "土 (মাটি) + 也"
+            },
+            {
+              "word": "坐",
+              "pinyin": "zuò",
+              "en": "sit",
+              "bn": "বসা",
+              "formula": "人 + 人 + 土 (মাটি)"
+            },
+            {
+              "word": "坏",
+              "pinyin": "huài",
+              "en": "bad / broken",
+              "bn": "খারাপ / নষ্ট",
+              "formula": "土 (মাটি) + 不"
+            },
+            {
+              "word": "城",
+              "pinyin": "chéng",
+              "en": "city",
+              "bn": "শহর / নগর",
+              "formula": "土 (মাটি) + 成"
+            },
+            {
+              "word": "坡",
+              "pinyin": "pō",
+              "en": "slope",
+              "bn": "ঢালু জমি / পাহাড়ের ঢাল",
+              "formula": "土 (মাটি) + 皮"
+            },
+            {
+              "word": "里",
+              "pinyin": "lǐ",
+              "en": "inside",
+              "bn": "ভেতরে",
+              "formula": "田 (মাঠ) + 土 (মাটি)"
+            },
+            {
+              "word": "在",
+              "pinyin": "zài",
+              "en": "be at / exist",
+              "bn": "আছে / অবস্থান করা",
+              "formula": "才 + 土 (মাটি)"
+            }
+          ]
+        },
+        {
+          "id": "rad_yi",
+          "root": "衣 / 衤",
+          "pinyin": "yī",
+          "meaning_en": "clothing radical",
+          "meaning_bn": "কাপড় র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "裤",
+              "pinyin": "kù",
+              "en": "pants / trousers",
+              "bn": "প্যান্ট",
+              "formula": "衤 (কাপড়) + 库"
+            },
+            {
+              "word": "裙",
+              "pinyin": "qún",
+              "en": "skirt",
+              "bn": "স্কার্ট",
+              "formula": "衤 (কাপড়) + 君"
+            },
+            {
+              "word": "袜",
+              "pinyin": "wà",
+              "en": "socks",
+              "bn": "মোজা",
+              "formula": "衤 (কাপড়) + 末"
+            },
+            {
+              "word": "被",
+              "pinyin": "bèi",
+              "en": "quilt / passive marker",
+              "bn": "লেপ-কম্বল / দ্বারা",
+              "formula": "衤 (কাপড়) + 皮"
+            },
+            {
+              "word": "初",
+              "pinyin": "chū",
+              "en": "beginning / first",
+              "bn": "শুরু / প্রথম",
+              "formula": "衤 (কাপড়) + 刀 (কাঁচি/ছুরি)"
+            },
+            {
+              "word": "袋",
+              "pinyin": "dài",
+              "en": "bag / sack",
+              "bn": "ব্যাগ / থলে",
+              "formula": "代 + 衣 (কাপড়)"
+            },
+            {
+              "word": "装",
+              "pinyin": "zhuāng",
+              "en": "dress / pack / install",
+              "bn": "পোশাক / প্যাক করা",
+              "formula": "壮 + 衣 (কাপড়)"
+            },
+            {
+              "word": "表",
+              "pinyin": "biǎo",
+              "en": "watch / surface / form",
+              "bn": "ঘড়ি / তালিকা",
+              "formula": "衣 + 毛"
+            }
+          ]
+        },
+        {
+          "id": "rad_huo",
+          "root": "火 / 灬",
+          "pinyin": "huǒ",
+          "meaning_en": "fire radical",
+          "meaning_bn": "আগুন র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "热",
+              "pinyin": "rè",
+              "en": "hot / heat",
+              "bn": "গরম",
+              "formula": "执 + 灬 (আগুন)"
+            },
+            {
+              "word": "灯",
+              "pinyin": "dēng",
+              "en": "lamp / light",
+              "bn": "বাতি / লাইট",
+              "formula": "火 (আগুন) + 丁"
+            },
+            {
+              "word": "烧",
+              "pinyin": "shāo",
+              "en": "burn / heat water",
+              "bn": "পোড়ানো / গরম করা",
+              "formula": "火 (আগুন) + 尧"
+            },
+            {
+              "word": "炒",
+              "pinyin": "chǎo",
+              "en": "stir-fry",
+              "bn": "ভাজা (চাইনিজ ফ্রাই)",
+              "formula": "火 (আগুন) + 少"
+            },
+            {
+              "word": "烤",
+              "pinyin": "kǎo",
+              "en": "roast / bake",
+              "bn": "রোস্ট করা / সেঁকা",
+              "formula": "火 (আগুন) + 考"
+            },
+            {
+              "word": "烟",
+              "pinyin": "yān",
+              "en": "smoke / cigarette",
+              "bn": "ধোঁয়া / সিগারেট",
+              "formula": "火 (আগুন) + 因"
+            },
+            {
+              "word": "烦",
+              "pinyin": "fán",
+              "en": "annoyed / troublesome",
+              "bn": "বিরক্ত / ঝামেলা",
+              "formula": "火 (আগুন) + 页"
+            },
+            {
+              "word": "秋",
+              "pinyin": "qiū",
+              "en": "autumn / fall",
+              "bn": "শরৎকাল",
+              "formula": "禾 (শস্য) + 火 (আগুন)"
+            }
+          ]
+        },
+        {
+          "id": "rad_shi",
+          "root": "示 / 礻",
+          "pinyin": "shì",
+          "meaning_en": "altar / ritual radical",
+          "meaning_bn": "প্রার্থনা ও উপহার র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "祝",
+              "pinyin": "zhù",
+              "en": "wish / bless",
+              "bn": "শুভকামনা জানানো",
+              "formula": "礻 + 兄"
+            },
+            {
+              "word": "礼",
+              "pinyin": "lǐ",
+              "en": "gift / courtesy",
+              "bn": "উপহার / ভদ্রতা",
+              "formula": "礻 + 乚"
+            },
+            {
+              "word": "社",
+              "pinyin": "shè",
+              "en": "society / community",
+              "bn": "সমাজ",
+              "formula": "礻 + 土 (মাটি)"
+            },
+            {
+              "word": "福",
+              "pinyin": "fú",
+              "en": "blessing / fortune",
+              "bn": "সৌভাগ্য / আশীর্বাদ",
+              "formula": "礻 + 畐"
+            },
+            {
+              "word": "祖",
+              "pinyin": "zǔ",
+              "en": "ancestor",
+              "bn": "পূর্বপুরুষ",
+              "formula": "礻 + 且"
+            },
+            {
+              "word": "神",
+              "pinyin": "shén",
+              "en": "god / spirit",
+              "bn": "দেবতা / আত্মা",
+              "formula": "礻 + 申"
+            },
+            {
+              "word": "视",
+              "pinyin": "shì",
+              "en": "look / view",
+              "bn": "দৃষ্টি / দেখা",
+              "formula": "礻 + 见 (দেখা)"
+            },
+            {
+              "word": "票",
+              "pinyin": "piào",
+              "en": "ticket",
+              "bn": "টিকিট",
+              "formula": "西 + 示"
+            }
+          ]
+        },
+        {
+          "id": "rad_quan",
+          "root": "犭",
+          "pinyin": "quǎn",
+          "meaning_en": "dog / animal radical",
+          "meaning_bn": "প্রাণী র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "狗",
+              "pinyin": "gǒu",
+              "en": "dog",
+              "bn": "কুকুর",
+              "formula": "犭 (প্রাণী) + 句"
+            },
+            {
+              "word": "猫",
+              "pinyin": "māo",
+              "en": "cat",
+              "bn": "বিড়াল",
+              "formula": "犭 (প্রাণী) + 苗"
+            },
+            {
+              "word": "猪",
+              "pinyin": "zhū",
+              "en": "pig",
+              "bn": "শূকর",
+              "formula": "犭 (প্রাণী) + 者"
+            },
+            {
+              "word": "猴",
+              "pinyin": "hóu",
+              "en": "monkey",
+              "bn": "বানর",
+              "formula": "犭 (প্রাণী) + 侯"
+            },
+            {
+              "word": "狼",
+              "pinyin": "láng",
+              "en": "wolf",
+              "bn": "নেকড়ে",
+              "formula": "犭 (প্রাণী) + 良"
+            },
+            {
+              "word": "狮",
+              "pinyin": "shī",
+              "en": "lion",
+              "bn": "সিংহ",
+              "formula": "犭 (প্রাণী) + 师"
+            },
+            {
+              "word": "狐",
+              "pinyin": "hú",
+              "en": "fox",
+              "bn": "শিয়াল",
+              "formula": "犭 (প্রাণী) + 瓜"
+            },
+            {
+              "word": "猜",
+              "pinyin": "cāi",
+              "en": "guess",
+              "bn": "অনুমান করা",
+              "formula": "犭 (প্রাণী) + 青"
+            },
+            {
+              "word": "独",
+              "pinyin": "dú",
+              "en": "alone",
+              "bn": "একা",
+              "formula": "犭 (প্রাণী) + 虫"
+            },
+            {
+              "word": "狂",
+              "pinyin": "kuáng",
+              "en": "crazy / wild",
+              "bn": "পাগল / উন্মত্ত",
+              "formula": "犭 (প্রাণী) + 王"
+            },
+            {
+              "word": "犯",
+              "pinyin": "fàn",
+              "en": "to violate / commit",
+              "bn": "অপরাধ করা",
+              "formula": "犭 (প্রাণী) + 卩"
+            },
+            {
+              "word": "猛",
+              "pinyin": "měng",
+              "en": "fierce",
+              "bn": "হিংস্র / প্রচণ্ড",
+              "formula": "犭 (প্রাণী) + 孟"
+            }
+          ]
+        },
+        {
+          "id": "rad_ne",
+          "root": "疒",
+          "pinyin": "nè",
+          "meaning_en": "sickness radical",
+          "meaning_bn": "অসুখ র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "病",
+              "pinyin": "bìng",
+              "en": "sick / illness",
+              "bn": "অসুস্থ / রোগ",
+              "formula": "疒 (অসুখ) + 丙"
+            },
+            {
+              "word": "疼",
+              "pinyin": "téng",
+              "en": "ache / hurt",
+              "bn": "ব্যথা করা",
+              "formula": "疒 (অসুখ) + 冬"
+            },
+            {
+              "word": "痛",
+              "pinyin": "tòng",
+              "en": "pain",
+              "bn": "তীব্র ব্যথা",
+              "formula": "疒 (অসুখ) + 甬"
+            },
+            {
+              "word": "瘦",
+              "pinyin": "shòu",
+              "en": "thin / slim",
+              "bn": "রোগা / চিকন",
+              "formula": "疒 (অসুখ) + 叟"
+            },
+            {
+              "word": "痒",
+              "pinyin": "yǎng",
+              "en": "itchy",
+              "bn": "চুলকানি",
+              "formula": "疒 (অসুখ) + 羊"
+            },
+            {
+              "word": "疗",
+              "pinyin": "liáo",
+              "en": "to treat / cure",
+              "bn": "চিকিৎসা করা",
+              "formula": "疒 (অসুখ) + 了"
+            },
+            {
+              "word": "症",
+              "pinyin": "zhèng",
+              "en": "symptom",
+              "bn": "রোগের লক্ষণ",
+              "formula": "疒 (অসুখ) + 正"
+            },
+            {
+              "word": "疲",
+              "pinyin": "pí",
+              "en": "tired / fatigue",
+              "bn": "ক্লান্ত",
+              "formula": "疒 (অসুখ) + 皮"
+            },
+            {
+              "word": "疯",
+              "pinyin": "fēng",
+              "en": "crazy",
+              "bn": "পাগল",
+              "formula": "疒 (অসুখ) + 风"
+            },
+            {
+              "word": "疫",
+              "pinyin": "yì",
+              "en": "epidemic",
+              "bn": "মহামারী",
+              "formula": "疒 (অসুখ) + 殳"
+            },
+            {
+              "word": "痰",
+              "pinyin": "tán",
+              "en": "phlegm",
+              "bn": "কফ",
+              "formula": "疒 (অসুখ) + 炎"
+            },
+            {
+              "word": "癌",
+              "pinyin": "ái",
+              "en": "cancer",
+              "bn": "ক্যান্সার",
+              "formula": "疒 (অসুখ) + 嵒"
+            }
+          ]
+        },
+        {
+          "id": "rad_he",
+          "root": "禾",
+          "pinyin": "hé",
+          "meaning_en": "grain / crop radical",
+          "meaning_bn": "শস্য র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "和",
+              "pinyin": "hé",
+              "en": "and / harmony",
+              "bn": "এবং / শান্তি",
+              "formula": "禾 (শস্য) + 口"
+            },
+            {
+              "word": "秋",
+              "pinyin": "qiū",
+              "en": "autumn",
+              "bn": "শরৎকাল",
+              "formula": "禾 (শস্য) + 火"
+            },
+            {
+              "word": "科",
+              "pinyin": "kē",
+              "en": "science / branch",
+              "bn": "বিজ্ঞান / শাখা",
+              "formula": "禾 (শস্য) + 斗"
+            },
+            {
+              "word": "种",
+              "pinyin": "zhǒng / zhòng",
+              "en": "seed / kind / plant",
+              "bn": "বীজ / ধরন / রোপণ",
+              "formula": "禾 (শস্য) + 中"
+            },
+            {
+              "word": "租",
+              "pinyin": "zū",
+              "en": "to rent",
+              "bn": "ভাড়া নেওয়া",
+              "formula": "禾 (শস্য) + 且"
+            },
+            {
+              "word": "季",
+              "pinyin": "jì",
+              "en": "season",
+              "bn": "ঋতু",
+              "formula": "禾 (শস্য) + 子"
+            },
+            {
+              "word": "香",
+              "pinyin": "xiāng",
+              "en": "fragrant / delicious",
+              "bn": "সুগন্ধি / সুস্বাদু",
+              "formula": "禾 (শস্য) + 日"
+            },
+            {
+              "word": "积",
+              "pinyin": "jī",
+              "en": "to accumulate",
+              "bn": "জমা করা",
+              "formula": "禾 (শস্য) + 只"
+            },
+            {
+              "word": "程",
+              "pinyin": "chéng",
+              "en": "journey / rule",
+              "bn": "যাত্রা / প্রক্রিয়া",
+              "formula": "禾 (শস্য) + 呈"
+            },
+            {
+              "word": "秒",
+              "pinyin": "miǎo",
+              "en": "second (time)",
+              "bn": "সেকেন্ড",
+              "formula": "禾 (শস্য) + 少"
+            },
+            {
+              "word": "利",
+              "pinyin": "lì",
+              "en": "sharp / profit",
+              "bn": "ধারালো / লাভ",
+              "formula": "禾 (শস্য) + 刂"
+            },
+            {
+              "word": "稳",
+              "pinyin": "wěn",
+              "en": "stable / steady",
+              "bn": "স্থির / মজবুত",
+              "formula": "禾 (শস্য) + 急"
+            }
+          ]
+        },
+        {
+          "id": "rad_ge",
+          "root": "革",
+          "pinyin": "gé",
+          "meaning_en": "leather / reform",
+          "meaning_bn": "চামড়া / সংস্কার",
+          "items": [
+            {
+              "word": "鞋",
+              "pinyin": "xié",
+              "en": "shoe",
+              "bn": "জুতা",
+              "formula": "革 (চামড়া) + 圭"
+            },
+            {
+              "word": "靴",
+              "pinyin": "xuē",
+              "en": "boots",
+              "bn": "বুট জুতা",
+              "formula": "革 (চামড়া) + 化"
+            },
+            {
+              "word": "鞭",
+              "pinyin": "biān",
+              "en": "whip",
+              "bn": "চাবুক",
+              "formula": "革 (চামড়া) + 便"
+            },
+            {
+              "word": "靶",
+              "pinyin": "bǎ",
+              "en": "target",
+              "bn": "লক্ষ্যবস্তু",
+              "formula": "革 (চামড়া) + 巴"
+            },
+            {
+              "word": "霸",
+              "pinyin": "bà",
+              "en": "tyrant / dominate",
+              "bn": "আধিপত্য",
+              "formula": "雨 + 革 + 月"
+            },
+            {
+              "word": "改革",
+              "pinyin": "gǎigé",
+              "en": "reform",
+              "bn": "সংস্কার",
+              "formula": "改 + 革"
+            },
+            {
+              "word": "革命",
+              "pinyin": "gémìng",
+              "en": "revolution",
+              "bn": "বিপ্লব",
+              "formula": "革 + 命"
+            },
+            {
+              "word": "皮革",
+              "pinyin": "pígé",
+              "en": "leather",
+              "bn": "চামড়া",
+              "formula": "皮 + 革"
+            },
+            {
+              "word": "革新",
+              "pinyin": "géxīn",
+              "en": "innovate",
+              "bn": "নবায়ন / উদ্ভাবন",
+              "formula": "革 + 新"
+            },
+            {
+              "word": "变革",
+              "pinyin": "biàngé",
+              "en": "transformation",
+              "bn": "পরিবর্তন",
+              "formula": "变 + 革"
+            }
+          ]
+        },
+        {
+          "id": "rad_mi",
+          "root": "米",
+          "pinyin": "mǐ",
+          "meaning_en": "rice / meter radical",
+          "meaning_bn": "চাল / মিটার র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "粉",
+              "pinyin": "fěn",
+              "en": "powder / noodles",
+              "bn": "গুঁড়ো / চালের নুডলস",
+              "formula": "米 (চাল) + 分"
+            },
+            {
+              "word": "粥",
+              "pinyin": "zhōu",
+              "en": "porridge / congee",
+              "bn": "জাউ / খিচুড়ি",
+              "formula": "弓 + 米 (চাল) + 弓"
+            },
+            {
+              "word": "糕",
+              "pinyin": "gāo",
+              "en": "cake",
+              "bn": "কেক / পিঠা",
+              "formula": "米 (চাল) + 羔"
+            },
+            {
+              "word": "糖",
+              "pinyin": "táng",
+              "en": "sugar / candy",
+              "bn": "চিনি / মিষ্টি",
+              "formula": "米 (চাল) + 唐"
+            },
+            {
+              "word": "粮",
+              "pinyin": "liáng",
+              "en": "grain / food",
+              "bn": "খাদ্যশস্য",
+              "formula": "米 (চাল) + 良"
+            },
+            {
+              "word": "粒",
+              "pinyin": "lì",
+              "en": "grain / particle",
+              "bn": "দানা / কণা",
+              "formula": "米 (চাল) + 立"
+            },
+            {
+              "word": "精",
+              "pinyin": "jīng",
+              "en": "refined / essence",
+              "bn": "পরিশোধিত / সার",
+              "formula": "米 (চাল) + 青"
+            },
+            {
+              "word": "粗",
+              "pinyin": "cū",
+              "en": "coarse / thick",
+              "bn": "মোটা / খসখসে",
+              "formula": "米 (চাল) + 且"
+            },
+            {
+              "word": "类",
+              "pinyin": "lèi",
+              "en": "kind / type",
+              "bn": "ধরন / শ্রেণি",
+              "formula": "米 (চাল) + 大"
+            }
+          ]
+        },
+        {
+          "id": "rad_qing",
+          "root": "青",
+          "pinyin": "qīng",
+          "meaning_en": "green / blue (phonetic)",
+          "meaning_bn": "সবুজ-নীল (উচ্চারণ সংকেত)",
+          "items": [
+            {
+              "word": "请",
+              "pinyin": "qǐng",
+              "en": "please / invite",
+              "bn": "অনুগ্রহ করে / আমন্ত্রণ",
+              "formula": "讠 (কথা) + 青"
+            },
+            {
+              "word": "情",
+              "pinyin": "qíng",
+              "en": "feeling / emotion",
+              "bn": "অনুভূতি / পরিস্থিতি",
+              "formula": "忄 (হৃদয়) + 青"
+            },
+            {
+              "word": "晴",
+              "pinyin": "qíng",
+              "en": "sunny / clear",
+              "bn": "রৌদ্রোজ্জ্বল",
+              "formula": "日 (সূর্য) + 青"
+            },
+            {
+              "word": "清",
+              "pinyin": "qīng",
+              "en": "clear / pure",
+              "bn": "পরিষ্কার / স্বচ্ছ",
+              "formula": "氵 (পানি) + 青"
+            },
+            {
+              "word": "静",
+              "pinyin": "jìng",
+              "en": "quiet / calm",
+              "bn": "শান্ত / নীরব",
+              "formula": "青 + 争"
+            },
+            {
+              "word": "睛",
+              "pinyin": "jīng",
+              "en": "eyeball",
+              "bn": "চোখের মণি",
+              "formula": "目 (চোখ) + 青"
+            },
+            {
+              "word": "精",
+              "pinyin": "jīng",
+              "en": "refined / spirit",
+              "bn": "উৎকৃষ্ট / উদ্দীপনা",
+              "formula": "米 (চাল) + 青"
+            },
+            {
+              "word": "猜",
+              "pinyin": "cāi",
+              "en": "guess",
+              "bn": "অনুমান করা",
+              "formula": "犭 (প্রাণী) + 青"
+            },
+            {
+              "word": "蜻",
+              "pinyin": "qīng",
+              "en": "dragonfly",
+              "bn": "ফড়িং",
+              "formula": "虫 (পোকা) + 青"
+            },
+            {
+              "word": "靖",
+              "pinyin": "jìng",
+              "en": "peaceful",
+              "bn": "শান্তিপূর্ণ",
+              "formula": "立 + 青"
+            }
+          ]
+        },
+        {
+          "id": "rad_men",
+          "root": "门",
+          "pinyin": "mén",
+          "meaning_en": "door / gate",
+          "meaning_bn": "দরজা / ফটক",
+          "items": [
+            {
+              "word": "问",
+              "pinyin": "wèn",
+              "en": "ask",
+              "bn": "জিজ্ঞাসা করা",
+              "formula": "门 (দরজা) + 口 (মুখ)"
+            },
+            {
+              "word": "间",
+              "pinyin": "jiān",
+              "en": "room / between",
+              "bn": "কক্ষ / মাঝখানে",
+              "formula": "门 (দরজা) + 日 (সূর্য)"
+            },
+            {
+              "word": "闭",
+              "pinyin": "bì",
+              "en": "close / shut",
+              "bn": "বন্ধ করা",
+              "formula": "门 (দরজা) + 才"
+            },
+            {
+              "word": "闹",
+              "pinyin": "nào",
+              "en": "noisy",
+              "bn": "কোলাহলপূর্ণ",
+              "formula": "门 (দরজা) + 市 (বাজার)"
+            },
+            {
+              "word": "闲",
+              "pinyin": "xián",
+              "en": "idle / leisure",
+              "bn": "অবসর",
+              "formula": "门 (দরজা) + 木 (গাছ)"
+            },
+            {
+              "word": "开门",
+              "pinyin": "kāimén",
+              "en": "open the door",
+              "bn": "দরজা খোলা",
+              "formula": "开 + 门"
+            },
+            {
+              "word": "关门",
+              "pinyin": "guānmén",
+              "en": "close the door",
+              "bn": "দরজা বন্ধ করা",
+              "formula": "关 + 门"
+            },
+            {
+              "word": "门口",
+              "pinyin": "ménkǒu",
+              "en": "doorway / entrance",
+              "bn": "দরজার সামনে / প্রবেশপথ",
+              "formula": "门 + 口"
+            },
+            {
+              "word": "门票",
+              "pinyin": "ménpiào",
+              "en": "admission ticket",
+              "bn": "প্রবেশ টিকিট",
+              "formula": "门 + 票"
+            },
+            {
+              "word": "门铃",
+              "pinyin": "ménlíng",
+              "en": "doorbell",
+              "bn": "কলিং বেল",
+              "formula": "门 + 铃"
+            }
+          ]
+        },
+        {
+          "id": "rad_nv",
+          "root": "女",
+          "pinyin": "nǚ",
+          "meaning_en": "woman / female radical",
+          "meaning_bn": "নারী র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "妈",
+              "pinyin": "mā",
+              "en": "mother",
+              "bn": "মা",
+              "formula": "女 (নারী) + 马"
+            },
+            {
+              "word": "她",
+              "pinyin": "tā",
+              "en": "she / her",
+              "bn": "সে (নারী)",
+              "formula": "女 (নারী) + 也"
+            },
+            {
+              "word": "姐",
+              "pinyin": "jiě",
+              "en": "older sister",
+              "bn": "বড় বোন",
+              "formula": "女 (নারী) + 且"
+            },
+            {
+              "word": "妹",
+              "pinyin": "mèi",
+              "en": "younger sister",
+              "bn": "ছোট বোন",
+              "formula": "女 (নারী) + 未"
+            },
+            {
+              "word": "奶",
+              "pinyin": "nǎi",
+              "en": "milk / grandmother",
+              "bn": "দুধ / দাদী",
+              "formula": "女 (নারী) + 乃"
+            },
+            {
+              "word": "好",
+              "pinyin": "hǎo",
+              "en": "good / well",
+              "bn": "ভালো",
+              "formula": "女 (নারী) + 子 (সন্তান)"
+            },
+            {
+              "word": "要",
+              "pinyin": "yào",
+              "en": "want / need",
+              "bn": "চাওয়া / প্রয়োজন",
+              "formula": "覀 + 女 (নারী)"
+            },
+            {
+              "word": "安",
+              "pinyin": "ān",
+              "en": "safe / peaceful",
+              "bn": "নিরাপদ / শান্ত",
+              "formula": "宀 (ছাদ) + 女 (নারী)"
+            },
+            {
+              "word": "姓",
+              "pinyin": "xìng",
+              "en": "surname",
+              "bn": "বংশনাম / পদবি",
+              "formula": "女 (নারী) + 生"
+            },
+            {
+              "word": "妆",
+              "pinyin": "zhuāng",
+              "en": "makeup",
+              "bn": "সাজগোজ",
+              "formula": "丬 + 女 (নারী)"
+            }
+          ]
+        },
+        {
+          "id": "rad_zou",
+          "root": "走 / 辶",
+          "pinyin": "zǒu",
+          "meaning_en": "walk / movement radical",
+          "meaning_bn": "হাঁটা ও চলাচল র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "起",
+              "pinyin": "qǐ",
+              "en": "rise / get up / start",
+              "bn": "ওঠা / শুরু করা",
+              "formula": "走 (চলা) + 己"
+            },
+            {
+              "word": "赶",
+              "pinyin": "gǎn",
+              "en": "rush / catch up",
+              "bn": "তাড়াহুড়ো করা / ধরা",
+              "formula": "走 (চলা) + 干"
+            },
+            {
+              "word": "趣",
+              "pinyin": "qù",
+              "en": "interest / fun",
+              "bn": "আগ্রহ / মজা",
+              "formula": "走 (চলা) + 取"
+            },
+            {
+              "word": "超",
+              "pinyin": "chāo",
+              "en": "exceed / super",
+              "bn": "অতিক্রম করা / অতি",
+              "formula": "走 (চলা) + 召"
+            },
+            {
+              "word": "越",
+              "pinyin": "yuè",
+              "en": "cross / more",
+              "bn": "পার হওয়া / আরও",
+              "formula": "走 (চলা) + 戉"
+            },
+            {
+              "word": "运",
+              "pinyin": "yùn",
+              "en": "move / transport / luck",
+              "bn": "পরিবহন / ভাগ্য",
+              "formula": "辶 (চলা) + 云"
+            },
+            {
+              "word": "近",
+              "pinyin": "jìn",
+              "en": "near / close",
+              "bn": "কাছে / নিকট",
+              "formula": "辶 (চলা) + 斤"
+            },
+            {
+              "word": "远",
+              "pinyin": "yuǎn",
+              "en": "far / distant",
+              "bn": "দূরে",
+              "formula": "辶 (চলা) + 元"
+            },
+            {
+              "word": "边",
+              "pinyin": "biān",
+              "en": "side / edge",
+              "bn": "পাশ / কিনারা",
+              "formula": "辶 (চলা) + 力"
+            },
+            {
+              "word": "过",
+              "pinyin": "guò",
+              "en": "pass / cross",
+              "bn": "পার হওয়া / অতীত",
+              "formula": "辶 (চলা) + 寸"
+            },
+            {
+              "word": "送",
+              "pinyin": "sòng",
+              "en": "send / deliver / gift",
+              "bn": "পাঠানো / উপহার দেওয়া",
+              "formula": "辶 (চলা) + 关"
+            },
+            {
+              "word": "还",
+              "pinyin": "hái / huán",
+              "en": "still / return",
+              "bn": "এখনও / ফেরত দেওয়া",
+              "formula": "辶 (চলা) + 不"
+            }
+          ]
+        },
+        {
+          "id": "rad_bao_roof",
+          "root": "宀",
+          "pinyin": "mián",
+          "meaning_en": "roof / house radical",
+          "meaning_bn": "ছাদ ও ঘর র‍্যাডিক্যাল",
+          "items": [
+            {
+              "word": "家",
+              "pinyin": "jiā",
+              "en": "home / family",
+              "bn": "বাড়ি / পরিবার",
+              "formula": "宀 (ছাদ) + 豕"
+            },
+            {
+              "word": "客",
+              "pinyin": "kè",
+              "en": "guest",
+              "bn": "অতিথি",
+              "formula": "宀 (ছাদ) + 各"
+            },
+            {
+              "word": "室",
+              "pinyin": "shì",
+              "en": "room",
+              "bn": "কক্ষ / ঘর",
+              "formula": "宀 (ছাদ) + 至"
+            },
+            {
+              "word": "安",
+              "pinyin": "ān",
+              "en": "safe / peace",
+              "bn": "নিরাপদ / শান্তি",
+              "formula": "宀 (ছাদ) + 女"
+            },
+            {
+              "word": "定",
+              "pinyin": "dìng",
+              "en": "decide / fixed",
+              "bn": "নির্ধারিত / স্থির",
+              "formula": "宀 (ছাদ) + 正"
+            },
+            {
+              "word": "完",
+              "pinyin": "wán",
+              "en": "finish / complete",
+              "bn": "শেষ হওয়া / সম্পূর্ণ",
+              "formula": "宀 (ছাদ) + 元"
+            },
+            {
+              "word": "宝",
+              "pinyin": "bǎo",
+              "en": "treasure",
+              "bn": "রত্ন / সম্পদ",
+              "formula": "宀 (ছাদ) + 玉"
+            },
+            {
+              "word": "字",
+              "pinyin": "zì",
+              "en": "character / word",
+              "bn": "অক্ষর / বর্ণ",
+              "formula": "宀 (ছাদ) + 子"
+            },
+            {
+              "word": "容",
+              "pinyin": "róng",
+              "en": "contain / allow",
+              "bn": "ধারণ করা / অনুমতি",
+              "formula": "宀 (ছাদ) + 谷"
+            },
+            {
+              "word": "宫",
+              "pinyin": "gōng",
+              "en": "palace",
+              "bn": "রাজপ্রাসাদ",
+              "formula": "宀 (ছাদ) + 吕"
+            },
+            {
+              "word": "宿",
+              "pinyin": "sù",
+              "en": "stay overnight",
+              "bn": "রাত কাটানো",
+              "formula": "宀 (ছাদ) + 亻 + 百"
+            },
+            {
+              "word": "害",
+              "pinyin": "hài",
+              "en": "harm / afraid",
+              "bn": "ক্ষতি / ভয়",
+              "formula": "宀 (ছাদ) + 丰 + 口"
+            }
+          ]
+        },
+        {
+          "id": "rad_bao_wrap",
+          "root": "包",
+          "pinyin": "bāo",
+          "meaning_en": "wrap / bag (phonetic)",
+          "meaning_bn": "মোড়ানো / ব্যাগ (উচ্চারণ সংকেত)",
+          "items": [
+            {
+              "word": "跑",
+              "pinyin": "pǎo",
+              "en": "run",
+              "bn": "দৌড়ানো",
+              "formula": "足 (পা) + 包"
+            },
+            {
+              "word": "饱",
+              "pinyin": "bǎo",
+              "en": "full (from eating)",
+              "bn": "পেট ভরা",
+              "formula": "饣 (খাবার) + 包"
+            },
+            {
+              "word": "抱",
+              "pinyin": "bào",
+              "en": "hug / hold",
+              "bn": "জড়িয়ে ধরা / কোলে নেওয়া",
+              "formula": "扌 (হাত) + 包"
+            },
+            {
+              "word": "泡",
+              "pinyin": "pào",
+              "en": "soak / bubble / steep",
+              "bn": "ভিজানো / বুদবুদ",
+              "formula": "氵 (পানি) + 包"
+            },
+            {
+              "word": "炮",
+              "pinyin": "pào",
+              "en": "cannon / firecracker",
+              "bn": "কামান / পটকা",
+              "formula": "火 (আগুন) + 包"
+            },
+            {
+              "word": "胞",
+              "pinyin": "bāo",
+              "en": "cell / sibling",
+              "bn": "কোষ / সহোদর",
+              "formula": "月 (দেহ) + 包"
+            },
+            {
+              "word": "袍",
+              "pinyin": "páo",
+              "en": "robe",
+              "bn": "লম্বা পোশাক / আলখাল্লা",
+              "formula": "衤 (কাপড়) + 包"
+            },
+            {
+              "word": "苞",
+              "pinyin": "bāo",
+              "en": "flower bud",
+              "bn": "ফুলের কুঁড়ি",
+              "formula": "艹 (গাছ) + 包"
+            },
+            {
+              "word": "咆",
+              "pinyin": "páo",
+              "en": "roar",
+              "bn": "গর্জন করা",
+              "formula": "口 (মুখ) + 包"
+            },
+            {
+              "word": "鲍",
+              "pinyin": "bào",
+              "en": "abalone / surname",
+              "bn": "সামুদ্রিক ঝিনুক / পদবি",
+              "formula": "鱼 (মাছ) + 包"
+            }
+          ]
+        },
+        {
+          "id": "rad_tian_li",
+          "root": "田 / 力",
+          "pinyin": "tián / lì",
+          "meaning_en": "field & strength",
+          "meaning_bn": "মাঠ ও শক্তি",
+          "items": [
+            {
+              "word": "男",
+              "pinyin": "nán",
+              "en": "male / man",
+              "bn": "পুরুষ",
+              "formula": "田 (মাঠ) + 力 (শক্তি)"
+            },
+            {
+              "word": "思",
+              "pinyin": "sī",
+              "en": "think",
+              "bn": "চিন্তা করা",
+              "formula": "田 + 心 (হৃদয়)"
+            },
+            {
+              "word": "里",
+              "pinyin": "lǐ",
+              "en": "inside",
+              "bn": "ভেতরে",
+              "formula": "田 + 土"
+            },
+            {
+              "word": "界",
+              "pinyin": "jiè",
+              "en": "world / boundary",
+              "bn": "জগৎ / সীমানা",
+              "formula": "田 + 介"
+            },
+            {
+              "word": "电",
+              "pinyin": "diàn",
+              "en": "electricity",
+              "bn": "বিদ্যুৎ",
+              "formula": "田 + 乚"
+            },
+            {
+              "word": "加",
+              "pinyin": "jiā",
+              "en": "add",
+              "bn": "যোগ করা",
+              "formula": "力 (শক্তি) + 口"
+            },
+            {
+              "word": "办",
+              "pinyin": "bàn",
+              "en": "handle / do",
+              "bn": "সম্পাদন করা",
+              "formula": "力 + 八"
+            },
+            {
+              "word": "助",
+              "pinyin": "zhù",
+              "en": "help",
+              "bn": "সাহায্য করা",
+              "formula": "且 + 力 (শক্তি)"
+            },
+            {
+              "word": "功",
+              "pinyin": "gōng",
+              "en": "achievement / skill",
+              "bn": "কৃতিত্ব / দক্ষতা",
+              "formula": "工 + 力 (শক্তি)"
+            },
+            {
+              "word": "动",
+              "pinyin": "dòng",
+              "en": "move",
+              "bn": "নড়াচড়া করা",
+              "formula": "云 + 力 (শক্তি)"
+            }
+          ]
+        },
+        {
+          "id": "rad_wang",
+          "root": "亡",
+          "pinyin": "wáng",
+          "meaning_en": "lose / perish (phonetic)",
+          "meaning_bn": "হারানো (উচ্চারণ সংকেত)",
+          "items": [
+            {
+              "word": "忙",
+              "pinyin": "máng",
+              "en": "busy",
+              "bn": "ব্যস্ত",
+              "formula": "忄 (মন) + 亡"
+            },
+            {
+              "word": "忘",
+              "pinyin": "wàng",
+              "en": "to forget",
+              "bn": "ভুলে যাওয়া",
+              "formula": "亡 + 心 (মন)"
+            },
+            {
+              "word": "望",
+              "pinyin": "wàng",
+              "en": "to look / hope",
+              "bn": "তাকানো / আশা করা",
+              "formula": "亡 + 月 + 王"
+            },
+            {
+              "word": "盲",
+              "pinyin": "máng",
+              "en": "blind",
+              "bn": "অন্ধ",
+              "formula": "亡 + 目 (চোখ)"
+            },
+            {
+              "word": "芒",
+              "pinyin": "máng",
+              "en": "mango (in 芒果)",
+              "bn": "আম",
+              "formula": "艹 (গাছ) + 亡"
+            },
+            {
+              "word": "荒",
+              "pinyin": "huāng",
+              "en": "desolate / waste",
+              "bn": "অনাবাদি / জনশূন্য",
+              "formula": "艹 + 亡 + 川"
+            },
+            {
+              "word": "妄",
+              "pinyin": "wàng",
+              "en": "absurd / reckless",
+              "bn": "অযৌক্তিক",
+              "formula": "亡 + 女"
+            }
+          ]
+        },
+        {
+          "id": "rad_gen",
+          "root": "艮",
+          "pinyin": "gèn",
+          "meaning_en": "firm / phonetic component",
+          "meaning_bn": "দৃঢ় (উচ্চারণ সংকেত)",
+          "items": [
+            {
+              "word": "很",
+              "pinyin": "hěn",
+              "en": "very",
+              "bn": "খুব",
+              "formula": "彳 (পা) + 艮"
+            },
+            {
+              "word": "恨",
+              "pinyin": "hèn",
+              "en": "hate",
+              "bn": "ঘৃণা করা",
+              "formula": "忄 (মন) + 艮"
+            },
+            {
+              "word": "跟",
+              "pinyin": "gēn",
+              "en": "follow / with",
+              "bn": "সাথে / অনুসরণ করা",
+              "formula": "足 (পা) + 艮"
+            },
+            {
+              "word": "根",
+              "pinyin": "gēn",
+              "en": "root",
+              "bn": "শিকড় / মূল",
+              "formula": "木 (গাছ) + 艮"
+            },
+            {
+              "word": "眼",
+              "pinyin": "yǎn",
+              "en": "eye",
+              "bn": "চোখ",
+              "formula": "目 (চোখ) + 艮"
+            },
+            {
+              "word": "银",
+              "pinyin": "yín",
+              "en": "silver / bank",
+              "bn": "রুপা / ব্যাংক",
+              "formula": "钅 (ধাতু) + 艮"
+            },
+            {
+              "word": "退",
+              "pinyin": "tuì",
+              "en": "retreat / withdraw",
+              "bn": "পিছু হটা / ফেরত",
+              "formula": "辶 (চলা) + 艮"
+            },
+            {
+              "word": "痕",
+              "pinyin": "hén",
+              "en": "mark / trace / scar",
+              "bn": "দাগ / চিহ্ন",
+              "formula": "疒 (অসুখ) + 艮"
+            }
+          ]
+        },
+        {
+          "id": "rad_ba_phonetic",
+          "root": "巴",
+          "pinyin": "bā",
+          "meaning_en": "phonetic component",
+          "meaning_bn": "উচ্চারণ সংকেত",
+          "items": [
+            {
+              "word": "爸",
+              "pinyin": "bà",
+              "en": "dad / father",
+              "bn": "বাবা",
+              "formula": "父 (পিতা) + 巴"
+            },
+            {
+              "word": "吧",
+              "pinyin": "ba",
+              "en": "suggestion particle",
+              "bn": "প্রস্তাব চিহ্ন",
+              "formula": "口 (মুখ) + 巴"
+            },
+            {
+              "word": "把",
+              "pinyin": "bǎ",
+              "en": "hold / grasp / particle",
+              "bn": "ধরা / ব্যাকরণ চিহ্ন",
+              "formula": "扌 (হাত) + 巴"
+            },
+            {
+              "word": "爬",
+              "pinyin": "pá",
+              "en": "crawl / climb",
+              "bn": "হামাগুড়ি দেওয়া / বাওয়া",
+              "formula": "爪 (নখ/হাত) + 巴"
+            },
+            {
+              "word": "疤",
+              "pinyin": "bā",
+              "en": "scar",
+              "bn": "ক্ষতচিহ্ন",
+              "formula": "疒 (অসুখ) + 巴"
+            },
+            {
+              "word": "芭",
+              "pinyin": "bā",
+              "en": "banana plant / ballet",
+              "bn": "কলাগাছ / ব্যালে",
+              "formula": "艹 (গাছ) + 巴"
+            },
+            {
+              "word": "笆",
+              "pinyin": "bā",
+              "en": "bamboo fence",
+              "bn": "বাঁশের বেড়া",
+              "formula": "竹 (বাঁশ) + 巴"
+            },
+            {
+              "word": "靶",
+              "pinyin": "bǎ",
+              "en": "target",
+              "bn": "লক্ষ্যবস্তু",
+              "formula": "革 (চামড়া) + 巴"
+            }
+          ]
+        },
+        {
+          "id": "rad_wuxing",
+          "root": "金木水火土",
+          "pinyin": "jīn mù shuǐ huǒ tǔ",
+          "meaning_en": "five elements radicals",
+          "meaning_bn": "পঞ্চভূত র‍্যাডিক্যাল (ধাতু, কাঠ, পানি, আগুন, মাটি)",
+          "items": [
+            {
+              "word": "钱",
+              "pinyin": "qián",
+              "en": "money",
+              "bn": "টাকা",
+              "formula": "钅 (ধাতু) + 戋"
+            },
+            {
+              "word": "钟",
+              "pinyin": "zhōng",
+              "en": "clock / bell",
+              "bn": "ঘড়ি / ঘণ্টা",
+              "formula": "钅 (ধাতু) + 中"
+            },
+            {
+              "word": "休",
+              "pinyin": "xiū",
+              "en": "rest",
+              "bn": "বিশ্রাম",
+              "formula": "亻 (মানুষ) + 木 (গাছ)"
+            },
+            {
+              "word": "机",
+              "pinyin": "jī",
+              "en": "machine",
+              "bn": "যন্ত্র / মেশিন",
+              "formula": "木 (কাঠ) + 几"
+            },
+            {
+              "word": "河",
+              "pinyin": "hé",
+              "en": "river",
+              "bn": "নদী",
+              "formula": "氵 (পানি) + 可"
+            },
+            {
+              "word": "没",
+              "pinyin": "méi",
+              "en": "not have",
+              "bn": "নেই",
+              "formula": "氵 (পানি) + 殳"
+            },
+            {
+              "word": "灯",
+              "pinyin": "dēng",
+              "en": "lamp",
+              "bn": "বাতি",
+              "formula": "火 (আগুন) + 丁"
+            },
+            {
+              "word": "烧",
+              "pinyin": "shāo",
+              "en": "burn / cook",
+              "bn": "পোড়ানো / রান্না",
+              "formula": "火 (আগুন) + 尧"
+            },
+            {
+              "word": "在",
+              "pinyin": "zài",
+              "en": "be at",
+              "bn": "আছে",
+              "formula": "才 + 土 (মাটি)"
+            },
+            {
+              "word": "地",
+              "pinyin": "dì",
+              "en": "ground / earth",
+              "bn": "মাটি",
+              "formula": "土 (মাটি) + 也"
+            }
+          ]
+        },
+        {
+          "id": "rad_riyue",
+          "root": "日月",
+          "pinyin": "rì yuè",
+          "meaning_en": "sun/day & moon/flesh",
+          "meaning_bn": "সূর্য/দিন ও চাঁদ/শরীর",
+          "items": [
+            {
+              "word": "昨",
+              "pinyin": "zuó",
+              "en": "yesterday",
+              "bn": "গতকাল",
+              "formula": "日 (দিন) + 乍"
+            },
+            {
+              "word": "时",
+              "pinyin": "shí",
+              "en": "time / hour",
+              "bn": "সময় / ঘণ্টা",
+              "formula": "日 (সূর্য) + 寸"
+            },
+            {
+              "word": "晚",
+              "pinyin": "wǎn",
+              "en": "evening / late",
+              "bn": "সন্ধ্যা / দেরি",
+              "formula": "日 (সূর্য) + 免"
+            },
+            {
+              "word": "早",
+              "pinyin": "zǎo",
+              "en": "early / morning",
+              "bn": "সকাল / তাড়াতাড়ি",
+              "formula": "日 (সূর্য) + 十"
+            },
+            {
+              "word": "星",
+              "pinyin": "xīng",
+              "en": "star",
+              "bn": "তারা",
+              "formula": "日 (সূর্য) + 生"
+            },
+            {
+              "word": "肚",
+              "pinyin": "dù",
+              "en": "belly / stomach",
+              "bn": "পেট",
+              "formula": "月 (শরীর) + 土"
+            },
+            {
+              "word": "胖",
+              "pinyin": "pàng",
+              "en": "fat",
+              "bn": "মোটা",
+              "formula": "月 (শরীর) + 半"
+            },
+            {
+              "word": "腿",
+              "pinyin": "tuǐ",
+              "en": "leg",
+              "bn": "পা",
+              "formula": "月 (শরীর) + 退"
+            },
+            {
+              "word": "脚",
+              "pinyin": "jiǎo",
+              "en": "foot",
+              "bn": "পায়ের পাতা",
+              "formula": "月 (শরীর) + 却"
+            },
+            {
+              "word": "脸",
+              "pinyin": "liǎn",
+              "en": "face",
+              "bn": "মুখমণ্ডল",
+              "formula": "月 (শরীর) + 佥"
+            }
+          ]
+        },
+        {
+          "id": "rad_mu_xi",
+          "root": "木夕",
+          "pinyin": "mù xī",
+          "meaning_en": "tree/wood & evening",
+          "meaning_bn": "গাছ/কাঠ ও সন্ধ্যা",
+          "items": [
+            {
+              "word": "本",
+              "pinyin": "běn",
+              "en": "root / book",
+              "bn": "মূল / বই",
+              "formula": "木 (গাছ) + 一"
+            },
+            {
+              "word": "果",
+              "pinyin": "guǒ",
+              "en": "fruit / result",
+              "bn": "ফল / ফলাফল",
+              "formula": "田 + 木 (গাছ)"
+            },
+            {
+              "word": "机",
+              "pinyin": "jī",
+              "en": "machine",
+              "bn": "যন্ত্র",
+              "formula": "木 (কাঠ) + 几"
+            },
+            {
+              "word": "校",
+              "pinyin": "xiào",
+              "en": "school",
+              "bn": "বিদ্যালয়",
+              "formula": "木 (কাঠ) + 交"
+            },
+            {
+              "word": "林",
+              "pinyin": "lín",
+              "en": "woods / forest",
+              "bn": "বন / জঙ্গল",
+              "formula": "木 (গাছ) + 木 (গাছ)"
+            },
+            {
+              "word": "树",
+              "pinyin": "shù",
+              "en": "tree",
+              "bn": "গাছ",
+              "formula": "木 (গাছ) + 对"
+            },
+            {
+              "word": "杯",
+              "pinyin": "bēi",
+              "en": "cup / glass",
+              "bn": "কাপ / গ্লাস",
+              "formula": "木 (কাঠ) + 不"
+            },
+            {
+              "word": "梦",
+              "pinyin": "mèng",
+              "en": "dream",
+              "bn": "স্বপ্ন",
+              "formula": "林 + 夕 (সন্ধ্যা)"
+            },
+            {
+              "word": "多",
+              "pinyin": "duō",
+              "en": "many / much",
+              "bn": "অনেক",
+              "formula": "夕 + 夕"
+            },
+            {
+              "word": "名",
+              "pinyin": "míng",
+              "en": "name",
+              "bn": "নাম",
+              "formula": "夕 (সন্ধ্যা) + 口 (মুখ)"
+            },
+            {
+              "word": "外",
+              "pinyin": "wài",
+              "en": "outside / foreign",
+              "bn": "বাইরে / বিদেশ",
+              "formula": "夕 + 卜"
+            },
+            {
+              "word": "岁",
+              "pinyin": "suì",
+              "en": "year / years old",
+              "bn": "বছর / বয়স",
+              "formula": "山 + 夕"
+            },
+            {
+              "word": "夜",
+              "pinyin": "yè",
+              "en": "night",
+              "bn": "রাত",
+              "formula": "亦 + 夕 (সন্ধ্যা)"
+            }
+          ]
+        },
+        {
+          "id": "rad_gui",
+          "root": "鬼",
+          "pinyin": "guǐ",
+          "meaning_en": "ghost / spirit",
+          "meaning_bn": "ভূত / আত্মা",
+          "items": [
+            {
+              "word": "魂",
+              "pinyin": "hún",
+              "en": "soul",
+              "bn": "আত্মা",
+              "formula": "云 + 鬼"
+            },
+            {
+              "word": "愧",
+              "pinyin": "kuì",
+              "en": "ashamed / guilty",
+              "bn": "লজ্জিত / অনুতপ্ত",
+              "formula": "忄 (মন) + 鬼"
+            },
+            {
+              "word": "魅",
+              "pinyin": "mèi",
+              "en": "charm",
+              "bn": "আকর্ষণ / জাদু",
+              "formula": "鬼 + 未"
+            },
+            {
+              "word": "鬼故事",
+              "pinyin": "guǐ gùshi",
+              "en": "ghost story",
+              "bn": "ভূতের গল্প",
+              "formula": "鬼 + 故事"
+            },
+            {
+              "word": "鬼屋",
+              "pinyin": "guǐwū",
+              "en": "haunted house",
+              "bn": "ভুতুড়ে বাড়ি",
+              "formula": "鬼 + 屋"
+            },
+            {
+              "word": "小鬼",
+              "pinyin": "xiǎoguǐ",
+              "en": "naughty child / little imp",
+              "bn": "দুষ্টু বাচ্চা",
+              "formula": "小 + 鬼"
+            },
+            {
+              "word": "灵魂",
+              "pinyin": "línghún",
+              "en": "soul",
+              "bn": "আত্মা",
+              "formula": "灵 + 魂"
+            },
+            {
+              "word": "魅力",
+              "pinyin": "mèilì",
+              "en": "charm / charisma",
+              "bn": "আকর্ষণী শক্তি",
+              "formula": "魅 + 力"
+            }
+          ]
+        },
+        {
+          "id": "rad_jing_you",
+          "root": "京尤",
+          "pinyin": "jīng / yóu",
+          "meaning_en": "capital & especially",
+          "meaning_bn": "রাজধানী ও বিশেষত",
+          "items": [
+            {
+              "word": "凉",
+              "pinyin": "liáng",
+              "en": "cool",
+              "bn": "ঠান্ডা / শীতল",
+              "formula": "冫 (বরফ) + 京"
+            },
+            {
+              "word": "惊",
+              "pinyin": "jīng",
+              "en": "surprised",
+              "bn": "অবাক / চমকে ওঠা",
+              "formula": "忄 (মন) + 京"
+            },
+            {
+              "word": "景",
+              "pinyin": "jǐng",
+              "en": "scenery",
+              "bn": "দৃশ্য",
+              "formula": "日 (সূর্য) + 京"
+            },
+            {
+              "word": "就",
+              "pinyin": "jiù",
+              "en": "just / then",
+              "bn": "ঠিক / তাহলে",
+              "formula": "京 + 尤"
+            },
+            {
+              "word": "优",
+              "pinyin": "yōu",
+              "en": "excellent",
+              "bn": "উৎকৃষ্ট / সেরা",
+              "formula": "亻 (মানুষ) + 尤"
+            },
+            {
+              "word": "扰",
+              "pinyin": "rǎo",
+              "en": "disturb",
+              "bn": "বিরক্ত করা",
+              "formula": "扌 (হাত) + 尤"
+            },
+            {
+              "word": "犹",
+              "pinyin": "yóu",
+              "en": "still / as if",
+              "bn": "এখনও / যেন",
+              "formula": "犭 (প্রাণী) + 尤"
+            }
+          ]
+        },
+        {
+          "id": "rad_xiang",
+          "root": "相",
+          "pinyin": "xiāng",
+          "meaning_en": "wood + eye / mutual",
+          "meaning_bn": "কাঠ ও চোখ / পারস্পরিক",
+          "items": [
+            {
+              "word": "想",
+              "pinyin": "xiǎng",
+              "en": "to think / want",
+              "bn": "ভাবা / চাওয়া",
+              "formula": "相 + 心 (মন)"
+            },
+            {
+              "word": "箱",
+              "pinyin": "xiāng",
+              "en": "box / trunk",
+              "bn": "বাক্স / স্যুটকেস",
+              "formula": "竹 (বাঁশ) + 相"
+            },
+            {
+              "word": "湘",
+              "pinyin": "Xiāng",
+              "en": "Hunan / Xiang river",
+              "bn": "হুনান প্রদেশ",
+              "formula": "氵 (পানি) + 相"
+            },
+            {
+              "word": "林",
+              "pinyin": "lín",
+              "en": "woods / forest",
+              "bn": "বন",
+              "formula": "木 + 木"
+            },
+            {
+              "word": "树",
+              "pinyin": "shù",
+              "en": "tree",
+              "bn": "গাছ",
+              "formula": "木 + 对"
+            },
+            {
+              "word": "杯",
+              "pinyin": "bēi",
+              "en": "cup / glass",
+              "bn": "কাপ / গ্লাস",
+              "formula": "木 + 不"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
