@@ -9161,7 +9161,7 @@ class FavoritesScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 12. COURSE DETAIL SCREEN
+// 12. COURSE DETAIL SCREEN (3D CARDS + LEVEL STUDY TOOLS)
 // ============================================================================
 
 class CourseDetailScreen extends StatefulWidget {
@@ -9187,7 +9187,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Instant initialization from AppState memory cache (zero lag / zero flicker)
     _pdfReady = widget.appState.cachedPdfReady.contains(widget.course.id);
     _audioReady = widget.appState.cachedAudioReady.contains(widget.course.id);
     _lessonTracks = Map<String, List<File>>.from(
@@ -9225,6 +9224,189 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     });
   }
 
+  VocabGroup? _findMatchingVocabGroup() {
+    final id = widget.course.id.toLowerCase();
+    final title = widget.course.title.toLowerCase();
+    final hskGroups = VocabRepository.instance.bySection('hsk');
+    for (final g in hskGroups) {
+      final gid = g.id.toLowerCase();
+      final gtitle = g.title.toLowerCase();
+      if (gid == id || gtitle.contains(title)) return g;
+    }
+    if (id.contains('4_a') || title.contains('4a') || title.contains('4 a')) {
+      return VocabRepository.instance.byId('hsk4_a');
+    }
+    if (id.contains('4_b') || title.contains('4b') || title.contains('4 b')) {
+      return VocabRepository.instance.byId('hsk4_b');
+    }
+    if (id.contains('5_a') || title.contains('5a') || title.contains('5 a')) {
+      return VocabRepository.instance.byId('hsk5_a');
+    }
+    if (id.contains('5_b') || title.contains('5b') || title.contains('5 b')) {
+      return VocabRepository.instance.byId('hsk5_b');
+    }
+    if (id.contains('6_a') || title.contains('6a') || title.contains('6 a')) {
+      return VocabRepository.instance.byId('hsk6_a');
+    }
+    if (id.contains('6_b') || title.contains('6b') || title.contains('6 b')) {
+      return VocabRepository.instance.byId('hsk6_b');
+    }
+    for (final level in ['1', '2', '3']) {
+      if (id.contains(level) || title.contains('hsk $level')) {
+        return VocabRepository.instance.byId('hsk$level');
+      }
+    }
+    return null;
+  }
+
+  List<DialogueChapter> _findMatchingDialogues() {
+    final repo = VocabRepository.instance;
+    final id = widget.course.id.toLowerCase();
+    final title = widget.course.title.toLowerCase();
+    if (id.contains('1') && !id.contains('10')) return repo.hsk1DialogueChapters;
+    if (id.contains('2')) return repo.hsk2DialogueChapters;
+    if (id.contains('3')) return repo.hsk3DialogueChapters;
+    if (id.contains('4_a') || title.contains('4a') || title.contains('4 a')) {
+      return repo.hsk4aDialogueChapters;
+    }
+    if (id.contains('4_b') || title.contains('4b') || title.contains('4 b')) {
+      return repo.hsk4bDialogueChapters;
+    }
+    return [];
+  }
+
+  bool _supportsHanziWriting() {
+    final id = widget.course.id.toLowerCase();
+    final title = widget.course.title.toLowerCase();
+    return id.contains('1') ||
+        id.contains('2') ||
+        id.contains('3') ||
+        id.contains('4') ||
+        title.contains('hsk 1') ||
+        title.contains('hsk 2') ||
+        title.contains('hsk 3') ||
+        title.contains('hsk 4');
+  }
+
+  Widget _build3dCard({
+    required bool isDark,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+    Widget? bottomWidget,
+  }) {
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [kImperialRed, kImperialDeepRed],
+                ),
+                borderRadius: BorderRadius.circular(13),
+                border: Border.all(color: kImperialGold, width: 1),
+              ),
+              child: Icon(icon, color: Colors.white, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF4A070B),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12.2,
+                      color: isDark ? Colors.white70 : Colors.black87,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing,
+            ] else
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? Colors.white54 : kImperialRed,
+                size: 26,
+              ),
+          ],
+        ),
+        if (bottomWidget != null) ...[
+          const SizedBox(height: 10),
+          bottomWidget,
+        ],
+      ],
+    );
+
+    if (isDark) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: kNightCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: content,
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFFFFBF2),
+              Color(0xFFF6E7CE),
+            ],
+          ),
+          border: Border.all(
+            color: kImperialRed.withValues(alpha: 0.55),
+            width: 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: kImperialRed.withValues(alpha: 0.20),
+              offset: const Offset(0, 4),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              offset: const Offset(0, 7),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: content,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -9235,6 +9417,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           Future.microtask(_checkLocalFiles);
         }
 
+        final isDark = widget.appState.isDarkMode;
         final pdfTask =
             widget.appState.getTaskStatus(widget.course.id, isZip: false);
         final audioTask =
@@ -9249,182 +9432,249 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
             ? audioTask.statusText
             : (_audioReady
                 ? (lessonNames.isNotEmpty
-                    ? '${lessonNames.length} Lessons inside • Tap to open folder'
+                    ? '${lessonNames.length} Lessons inside • Tap to open'
                     : 'Ready offline • Tap to open folder')
                 : (audioErr != null
                     ? 'Failed: $audioErr'
                     : 'Download native audio pack (ZIP)'));
+
+        final vocabGroup = _findMatchingVocabGroup();
+        final dialogues = _findMatchingDialogues();
+        final showHanzi = _supportsHanziWriting();
 
         return Scaffold(
           appBar: AppBar(title: Text(widget.course.title)),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.picture_as_pdf_rounded,
-                            color: kImperialRed, size: 32),
-                        title: Text(
-                          '${widget.course.title} Textbook (PDF)',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          pdfTask.isDownloading
-                              ? pdfTask.statusText
-                              : (_pdfReady
-                                  ? 'Ready offline • Tap to open reader'
-                                  : (pdfErr != null
-                                      ? 'Failed: $pdfErr'
-                                      : 'Download textbook for offline reading')),
-                        ),
-                        trailing: FilledButton(
-                          style: FilledButton.styleFrom(
-                              backgroundColor: kImperialRed),
-                          onPressed: pdfTask.isDownloading
-                              ? null
-                              : () async {
-                                  if (_pdfReady) {
-                                    final dir = await _courseDir();
-                                    if (!context.mounted) return;
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => FastPdfReaderScreen(
-                                          courseId: widget.course.id,
-                                          title: widget.course.title,
-                                          filePath:
-                                              '${dir.path}/${widget.course.primaryPdfName}',
-                                          lessonNames: lessonNames,
-                                          lessonTracks: _lessonTracks,
-                                          appState: widget.appState,
-                                        ),
-                                      ),
-                                    );
-                                  } else {
-                                    widget.appState.startBackgroundDownload(
-                                      course: widget.course,
-                                      isZip: false,
-                                    );
-                                  }
-                                },
-                          child: Text(pdfTask.isDownloading
-                              ? 'Downloading...'
-                              : (_pdfReady ? 'Open PDF' : 'Download')),
-                        ),
-                      ),
-                      if (pdfTask.isDownloading)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                          child: LinearProgressIndicator(
-                            color: kImperialRed,
-                            value:
-                                pdfTask.progress > 0 ? pdfTask.progress : null,
-                          ),
-                        ),
-                    ],
+              // 1. PDF Textbook 3D Card
+              _build3dCard(
+                isDark: isDark,
+                icon: Icons.picture_as_pdf_rounded,
+                title: '${widget.course.title} Textbook (PDF)',
+                subtitle: pdfTask.isDownloading
+                    ? pdfTask.statusText
+                    : (_pdfReady
+                        ? 'Ready offline • Tap to open reader'
+                        : (pdfErr != null
+                            ? 'Failed: $pdfErr'
+                            : 'Download textbook for offline reading')),
+                trailing: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: kImperialRed,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 8),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.folder_special_rounded,
-                            color: kImperialRed, size: 32),
-                        title: Text(
-                          '${widget.course.title} Audio Lessons',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(audioSubtitle),
-                        onTap: _audioReady && !audioTask.isDownloading
-                            ? () async {
-                                var tracks = _lessonTracks;
-                                if (tracks.isEmpty) {
-                                  tracks = await scanCourseAudioTracks(
-                                      widget.course.id);
-                                }
-                                final names = tracks.keys.toList()..sort();
-                                if (!context.mounted) return;
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => CourseAudioFolderScreen(
-                                      course: widget.course,
-                                      lessonNames: names,
-                                      lessonTracks: tracks,
-                                      appState: widget.appState,
-                                    ),
-                                  ),
-                                );
-                              }
-                            : null,
-                        trailing: _audioReady
-                            ? FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                    backgroundColor: kImperialRed),
-                                onPressed: () async {
-                                  var tracks = _lessonTracks;
-                                  if (tracks.isEmpty) {
-                                    tracks = await scanCourseAudioTracks(
-                                        widget.course.id);
-                                  }
-                                  final names = tracks.keys.toList()..sort();
-                                  if (!context.mounted) return;
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => CourseAudioFolderScreen(
-                                        course: widget.course,
-                                        lessonNames: names,
-                                        lessonTracks: tracks,
-                                        appState: widget.appState,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.headphones_rounded,
-                                    size: 18),
-                                label: const Text('Open'),
-                              )
-                            : FilledButton(
-                                style: FilledButton.styleFrom(
-                                    backgroundColor: kImperialRed),
-                                onPressed: audioTask.isDownloading
-                                    ? null
-                                    : () =>
-                                        widget.appState.startBackgroundDownload(
-                                          course: widget.course,
-                                          isZip: true,
-                                        ),
-                                child: Text(audioTask.isDownloading
-                                    ? 'Downloading...'
-                                    : 'Download'),
+                  onPressed: pdfTask.isDownloading
+                      ? null
+                      : () async {
+                          if (_pdfReady) {
+                            final dir = await _courseDir();
+                            if (!context.mounted) return;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => FastPdfReaderScreen(
+                                  courseId: widget.course.id,
+                                  title: widget.course.title,
+                                  filePath:
+                                      '${dir.path}/${widget.course.primaryPdfName}',
+                                  lessonNames: lessonNames,
+                                  lessonTracks: _lessonTracks,
+                                  appState: widget.appState,
+                                ),
                               ),
-                      ),
-                      if (audioTask.isDownloading)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                          child: LinearProgressIndicator(
-                            color: kImperialRed,
-                            value: audioTask.progress > 0
-                                ? audioTask.progress
-                                : null,
-                          ),
-                        ),
-                    ],
+                            );
+                          } else {
+                            widget.appState.startBackgroundDownload(
+                              course: widget.course,
+                              isZip: false,
+                            );
+                          }
+                        },
+                  child: Text(
+                    pdfTask.isDownloading
+                        ? '...'
+                        : (_pdfReady ? 'Open' : 'Download'),
+                    style: const TextStyle(fontSize: 12.5),
                   ),
                 ),
+                bottomWidget: pdfTask.isDownloading
+                    ? LinearProgressIndicator(
+                        color: kImperialRed,
+                        value: pdfTask.progress > 0 ? pdfTask.progress : null,
+                      )
+                    : null,
               ),
+              const SizedBox(height: 14),
+
+              // 2. Audio Lessons 3D Card
+              _build3dCard(
+                isDark: isDark,
+                icon: Icons.folder_special_rounded,
+                title: '${widget.course.title} Audio Lessons',
+                subtitle: audioSubtitle,
+                onTap: _audioReady && !audioTask.isDownloading
+                    ? () async {
+                        var tracks = _lessonTracks;
+                        if (tracks.isEmpty) {
+                          tracks =
+                              await scanCourseAudioTracks(widget.course.id);
+                        }
+                        final names = tracks.keys.toList()..sort();
+                        if (!context.mounted) return;
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => CourseAudioFolderScreen(
+                              course: widget.course,
+                              lessonNames: names,
+                              lessonTracks: tracks,
+                              appState: widget.appState,
+                            ),
+                          ),
+                        );
+                      }
+                    : null,
+                trailing: _audioReady
+                    ? FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: kImperialRed,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                        ),
+                        onPressed: () async {
+                          var tracks = _lessonTracks;
+                          if (tracks.isEmpty) {
+                            tracks =
+                                await scanCourseAudioTracks(widget.course.id);
+                          }
+                          final names = tracks.keys.toList()..sort();
+                          if (!context.mounted) return;
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => CourseAudioFolderScreen(
+                                course: widget.course,
+                                lessonNames: names,
+                                lessonTracks: tracks,
+                                appState: widget.appState,
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.headphones_rounded, size: 16),
+                        label:
+                            const Text('Open', style: TextStyle(fontSize: 12.5)),
+                      )
+                    : FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: kImperialRed,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                        ),
+                        onPressed: audioTask.isDownloading
+                            ? null
+                            : () => widget.appState.startBackgroundDownload(
+                                  course: widget.course,
+                                  isZip: true,
+                                ),
+                        child: Text(
+                          audioTask.isDownloading ? '...' : 'Download',
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                      ),
+                bottomWidget: audioTask.isDownloading
+                    ? LinearProgressIndicator(
+                        color: kImperialRed,
+                        value:
+                            audioTask.progress > 0 ? audioTask.progress : null,
+                      )
+                    : null,
+              ),
+
+              if (vocabGroup != null || dialogues.isNotEmpty || showHanzi) ...[
+                const SizedBox(height: 22),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 10),
+                  child: Text(
+                    'Study Tools (${widget.course.title})',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+
+              // 3. Vocabulary Bank 3D Card
+              if (vocabGroup != null) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.menu_book_rounded,
+                  title: '${widget.course.title} Vocabulary',
+                  subtitle:
+                      '${vocabGroup.words.length} Words • Pinyin, বাংলা ও TTS',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => VocabListScreen(
+                          group: vocabGroup,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 4. Dialogues 3D Card (HSK 1–4B)
+              if (dialogues.isNotEmpty) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.forum_rounded,
+                  title: '${widget.course.title} Dialogues',
+                  subtitle:
+                      '${dialogues.length} Chapters • New Words + বাংলা ও ইংরেজি',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DialogueCourseScreen(
+                          levelTitle: '${widget.course.title} Dialogues',
+                          chapters: dialogues,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 5. Hanzi Writing Course 3D Card (HSK 1–4)
+              if (showHanzi)
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.brush_rounded,
+                  title: 'Hanzi Writing Course',
+                  subtitle: 'Stroke order, thick brush & color practice',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            HanziWritingCourseScreen(appState: widget.appState),
+                      ),
+                    );
+                  },
+                ),
+
               if (pdfTask.isDownloading || audioTask.isDownloading)
                 const Padding(
-                  padding: EdgeInsets.only(top: 12),
+                  padding: EdgeInsets.only(top: 16),
                   child: Text(
                     'Downloads continue safely in the background even if you navigate back.',
                     textAlign: TextAlign.center,
