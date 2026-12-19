@@ -58,6 +58,7 @@ flutter:
     - assets/vocab/departments.json
     - assets/vocab/daily_nature_a.json
     - assets/vocab/daily_nature_b.json
+    - assets/vocab/daily_nature_c.json
     - assets/vocab/hanzi_course_300.json
     - assets/vocab/hanzi_course_hsk3.json
     - assets/vocab/hanzi_course_hsk4.json
