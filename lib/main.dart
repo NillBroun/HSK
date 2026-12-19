@@ -298,6 +298,7 @@ class WidgetTopicOption {
 
 class HskHomeWidgetManager {
   static const String favoritesTopicId = 'favorites';
+  static const String wordWheelsTopicId = 'word_wheels';
 
   static const List<String> allLevelIds = [
     'hsk1',
@@ -306,6 +307,7 @@ class HskHomeWidgetManager {
     'hsk4',
     'hsk5',
     'hsk6',
+    wordWheelsTopicId,
   ];
 
   static const List<WidgetTopicOption> coreHskOptions = [
@@ -321,6 +323,11 @@ class HskHomeWidgetManager {
         id: 'hsk5', chipLabel: 'HSK 5', badgeLabel: 'HSK 5', isCoreHsk: true),
     WidgetTopicOption(
         id: 'hsk6', chipLabel: 'HSK 6', badgeLabel: 'HSK 6', isCoreHsk: true),
+    WidgetTopicOption(
+        id: wordWheelsTopicId,
+        chipLabel: 'Word Wheels',
+        badgeLabel: 'WHEEL',
+        isCoreHsk: true),
   ];
 
   static String _buildShortBadge(String groupId, String title) {
@@ -367,9 +374,11 @@ class HskHomeWidgetManager {
     if (saved == null) {
       return {'hsk1', 'hsk2'};
     }
-    // Keep only core HSK levels and favorites (remove any legacy grp: keys)
     return saved
-        .where((id) => id == favoritesTopicId || allLevelIds.contains(id))
+        .where((id) =>
+            id == favoritesTopicId ||
+            id == wordWheelsTopicId ||
+            allLevelIds.contains(id))
         .toSet();
   }
 
@@ -420,9 +429,8 @@ class HskHomeWidgetManager {
     }
 
     final chosen = matches[rnd.nextInt(matches.length)];
-    final meaning = chosen.bn.trim().isNotEmpty
-        ? chosen.bn.trim()
-        : chosen.en.trim();
+    final meaning =
+        chosen.bn.trim().isNotEmpty ? chosen.bn.trim() : chosen.en.trim();
 
     return {
       'ex_hanzi': chosen.hanzi.trim(),
@@ -541,7 +549,6 @@ class HskHomeWidgetManager {
       }
     }
 
-    // Selected 26 Profession & Daily Life Topics for Widget
     final widgetDiaryTags =
         (p.getStringList('widget_diary_tags') ?? []).toSet();
     if (widgetDiaryTags.isNotEmpty) {
@@ -572,8 +579,44 @@ class HskHomeWidgetManager {
       }
     }
 
+    if (enabled.contains(wordWheelsTopicId)) {
+      try {
+        final raw =
+            await rootBundle.loadString('assets/vocab/word_wheels.json');
+        final decoded = jsonDecode(raw) as Map<String, dynamic>;
+        final categories = (decoded['categories'] as List<dynamic>? ?? []);
+        for (final cat in categories) {
+          final charts =
+              ((cat as Map<String, dynamic>)['charts'] as List<dynamic>? ?? []);
+          for (final chart in charts) {
+            final cm = chart as Map<String, dynamic>;
+            final items = (cm['items'] as List<dynamic>? ?? []);
+            for (final item in items) {
+              final m = item as Map<String, dynamic>;
+              final hanzi = (m['word'] ?? '').toString().trim();
+              if (hanzi.isEmpty) continue;
+              final pinyin = (m['pinyin'] ?? '').toString().trim();
+              final bn = (m['bn'] ?? '').toString().trim();
+              final en = (m['en'] ?? '').toString().trim();
+              final formula = (m['formula'] ?? '').toString().trim();
+
+              pool.add({
+                'level': 'WHEEL',
+                'hanzi': hanzi,
+                'pinyin': pinyin,
+                'meaning': bn.isNotEmpty ? bn : en,
+                'ex_hanzi': formula.isNotEmpty ? formula : hanzi,
+                'ex_pinyin': '',
+                'ex_meaning': en.isNotEmpty ? en : '',
+              });
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
     for (final key in enabled) {
-      if (key == favoritesTopicId) continue;
+      if (key == favoritesTopicId || key == wordWheelsTopicId) continue;
 
       final paths = fileMap[key] ?? [];
       for (final assetPath in paths) {
@@ -660,7 +703,7 @@ class HskHomeWidgetManager {
     } catch (_) {}
   }
 }
-
+    
 // ============================================================================
 // 1. DATA MODELS
 // ============================================================================
@@ -5517,7 +5560,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
 }
 
 // ============================================================================
-// STANDALONE LISTENING & TONE QUIZ SCREEN (CORE 100 + HSK 1–4B 1,200+ WORDS)
+// STANDALONE LISTENING & TONE QUIZ SCREEN (CORE 100 + HSK 1–6 + WORD WHEELS)
 // ============================================================================
 
 enum _QuizOrderMode { forward, reverse, random }
@@ -5537,17 +5580,22 @@ class ToneQuizScreen extends StatefulWidget {
 }
 
 class _ToneQuizScreenState extends State<ToneQuizScreen> {
-  static const List _decks = [
-    {'id': 'all_1200', 'label': 'All HSK 1–4'},
+  static const List> _decks = [
+    {'id': 'all_words', 'label': 'All (HSK 1–6 + Wheels)'},
     {'id': 'core_100', 'label': 'Core 100'},
+    {'id': 'word_wheels', 'label': 'Word Wheels (200)'},
     {'id': 'hsk1', 'label': 'HSK 1'},
     {'id': 'hsk2', 'label': 'HSK 2'},
     {'id': 'hsk3', 'label': 'HSK 3'},
     {'id': 'hsk4_a', 'label': 'HSK 4A'},
     {'id': 'hsk4_b', 'label': 'HSK 4B'},
+    {'id': 'hsk5_a', 'label': 'HSK 5A'},
+    {'id': 'hsk5_b', 'label': 'HSK 5B'},
+    {'id': 'hsk6_a', 'label': 'HSK 6A'},
+    {'id': 'hsk6_b', 'label': 'HSK 6B'},
   ];
 
-  String _selectedDeck = 'all_1200';
+  String _selectedDeck = 'all_words';
   _QuizOrderMode _orderMode = _QuizOrderMode.forward;
   bool _isLoadingDeck = true;
   bool _revealWordBeforeAnswer = false;
@@ -5576,7 +5624,7 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
 
   Future<void> _initDeckAndProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedDeck = prefs.getString('tone_quiz_selected_deck') ?? 'all_1200';
+    final savedDeck = prefs.getString('tone_quiz_selected_deck') ?? 'all_words';
     _selectedDeck = savedDeck;
     await _loadDeck(savedDeck, restoreIndex: true);
   }
@@ -5622,6 +5670,48 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
     return list;
   }
 
+  Future<List<ToneQuizQuestion>> _loadWordWheelsFromAsset(int startId) async {
+    final list = <ToneQuizQuestion>[];
+    int runningId = startId;
+    try {
+      final raw = await rootBundle.loadString('assets/vocab/word_wheels.json');
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final categories = (decoded['categories'] as List<dynamic>? ?? []);
+      for (final cat in categories) {
+        final charts =
+            ((cat as Map<String, dynamic>)['charts'] as List<dynamic>? ?? []);
+        for (final chart in charts) {
+          final items =
+              ((chart as Map<String, dynamic>)['items'] as List<dynamic>? ?? []);
+          for (final item in items) {
+            final m = item as Map<String, dynamic>;
+            final hanzi = (m['word'] ?? '').toString().trim();
+            final pinyin = (m['pinyin'] ?? '').toString().trim();
+            if (hanzi.isEmpty || pinyin.isEmpty) continue;
+            final bn = (m['bn'] ?? '').toString().trim();
+            final en = (m['en'] ?? '').toString().trim();
+            final formula = (m['formula'] ?? '').toString().trim();
+
+            final options = _generateToneDistractors(pinyin, runningId);
+            list.add(
+              ToneQuizQuestion(
+                id: runningId++,
+                hanzi: hanzi,
+                pinyin: pinyin,
+                pron: formula,
+                tone: 'Word Wheel',
+                bn: bn.isNotEmpty ? bn : en,
+                en: en,
+                options: options,
+              ),
+            );
+          }
+        }
+      }
+    } catch (_) {}
+    return list;
+  }
+
   static List<String> _generateToneDistractors(String correctPinyin, int seed) {
     const toneGroups = <List<String>>[
       ['ā', 'á', 'ǎ', 'à'],
@@ -5655,7 +5745,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
         if (!replaced) buf.write(ch);
       }
       if (!changed) {
-        // If neutral tone only, mutate first vowel
         const vowelMap = {
           'a': ['ā', 'á', 'ǎ', 'à'],
           'e': ['ē', 'é', 'ě', 'è'],
@@ -5681,7 +5770,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
       final cand = shiftTone(correctPinyin, step);
       if (cand != correctPinyin) variants.add(cand);
     }
-    // Fallback if fewer than 4 unique options
     int extra = 1;
     while (variants.length < 4) {
       variants.add('$correctPinyin ($extra)');
@@ -5689,7 +5777,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
     }
 
     final list = variants.take(4).toList();
-    // Deterministic shuffle so correct answer isn't always first
     final rnd = math.Random(seed + correctPinyin.hashCode);
     list.shuffle(rnd);
     return list;
@@ -5706,6 +5793,8 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
     if (deckId == 'core_100') {
       baseList = List<ToneQuizQuestion>.from(
           widget.tonesData?.toneQuiz ?? const []);
+    } else if (deckId == 'word_wheels') {
+      baseList = await _loadWordWheelsFromAsset(1);
     } else if (deckId == 'hsk1') {
       baseList =
           await _loadWordsFromAssets(['assets/vocab/hsk1.json'], 'HSK 1');
@@ -5721,15 +5810,32 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
     } else if (deckId == 'hsk4_b') {
       baseList =
           await _loadWordsFromAssets(['assets/vocab/hsk4_b.json'], 'HSK 4B');
+    } else if (deckId == 'hsk5_a') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk5_a.json'], 'HSK 5A');
+    } else if (deckId == 'hsk5_b') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk5_b.json'], 'HSK 5B');
+    } else if (deckId == 'hsk6_a') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk6_a.json'], 'HSK 6A');
+    } else if (deckId == 'hsk6_b') {
+      baseList =
+          await _loadWordsFromAssets(['assets/vocab/hsk6_b.json'], 'HSK 6B');
     } else {
-      // all_1200: Sequential HSK 1 -> HSK 2 -> HSK 3 -> HSK 4A -> HSK 4B
-      baseList = await _loadWordsFromAssets([
+      final hskList = await _loadWordsFromAssets([
         'assets/vocab/hsk1.json',
         'assets/vocab/hsk2.json',
         'assets/vocab/hsk3.json',
         'assets/vocab/hsk4_a.json',
         'assets/vocab/hsk4_b.json',
-      ], 'HSK 1–4');
+        'assets/vocab/hsk5_a.json',
+        'assets/vocab/hsk5_b.json',
+        'assets/vocab/hsk6_a.json',
+        'assets/vocab/hsk6_b.json',
+      ], 'HSK 1–6');
+      final wheelsList = await _loadWordWheelsFromAsset(hskList.length + 1);
+      baseList = [...hskList, ...wheelsList];
     }
 
     if (_orderMode == _QuizOrderMode.reverse) {
@@ -5787,9 +5893,7 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
   void _jumpToNumber() {
     final raw = _jumpController.text.trim();
     final numVal = int.tryParse(raw);
-    if (numVal == null ||
-        numVal < 1 ||
-        numVal > _activeQuestions.length) {
+    if (numVal == null || numVal < 1 || numVal > _activeQuestions.length) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -5836,7 +5940,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
       ),
       body: Column(
         children: [
-          // 1. LEVEL DECK SELECTOR (All HSK 1-4, Core 100, HSK 1, 2, 3, 4A, 4B)
           Container(
             width: double.infinity,
             color: isDark ? kNightCard : const Color(0xFFFDF8EE),
@@ -5868,8 +5971,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
               ),
             ),
           ),
-
-          // 2. ORDER MODE (1->End, End->1, Random) + GO TO # SEARCH BAR
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
@@ -5882,7 +5983,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
             ),
             child: Row(
               children: [
-                // Order Selector
                 SegmentedButton<_QuizOrderMode>(
                   showSelectedIcon: false,
                   style: ButtonStyle(
@@ -5916,7 +6016,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
                   },
                 ),
                 const Spacer(),
-                // Jump to # box
                 SizedBox(
                   width: 72,
                   height: 34,
@@ -5953,8 +6052,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
               ],
             ),
           ),
-
-          // 3. HORIZONTAL NUMBER SLIDE BAR (1, 2, 3 ... N)
           if (!_isLoadingDeck && _activeQuestions.isNotEmpty)
             Container(
               height: 44,
@@ -6009,8 +6106,6 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
                 },
               ),
             ),
-
-          // 4. MAIN QUIZ BODY
           Expanded(
             child: _isLoadingDeck
                 ? const Center(child: CircularProgressIndicator())
@@ -6075,7 +6170,8 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
   }
 
   Widget _buildQuestionCard(bool isDark) {
-    final q = _activeQuestions[_currentIndex.clamp(0, _activeQuestions.length - 1)];
+    final q =
+        _activeQuestions[_currentIndex.clamp(0, _activeQuestions.length - 1)];
     final answered = _selectedAnswer != null;
     final showDetails = answered || _revealWordBeforeAnswer;
 
@@ -6175,7 +6271,7 @@ class _ToneQuizScreenState extends State<ToneQuizScreen> {
                 const SizedBox(height: 4),
                 Text(
                   q.pron.isNotEmpty
-                      ? '${q.bn} (${q.en}) • উচ্চারণ: ${q.pron}'
+                      ? '${q.bn} (${q.en}) • ${q.pron}'
                       : '${q.bn} (${q.en})',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
