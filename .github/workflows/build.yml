@@ -177,18 +177,18 @@ jobs:
               android:layout_height="match_parent"
               android:background="@drawable/widget_bg"
               android:orientation="vertical"
-              android:gravity="center_vertical"
+              android:gravity="top"
               android:paddingLeft="11dp"
               android:paddingRight="10dp"
-              android:paddingTop="5dp"
-              android:paddingBottom="6dp">
+              android:paddingTop="7dp"
+              android:paddingBottom="7dp">
 
-              <!-- TOP CENTER BADGE INSIDE BORDER -->
+              <!-- TOP BAR: Badge FIXED at Top-Left + Speaker & Refresh FIXED at Top-Right -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:gravity="center"
-                  android:orientation="horizontal">
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
 
                   <TextView
                       android:id="@+id/widget_level"
@@ -197,102 +197,90 @@ jobs:
                       android:background="@drawable/widget_badge_bg"
                       android:paddingLeft="8dp"
                       android:paddingRight="8dp"
-                      android:paddingTop="1dp"
-                      android:paddingBottom="1dp"
+                      android:paddingTop="2dp"
+                      android:paddingBottom="2dp"
                       android:text="HSK 1"
                       android:textColor="#FFF8E1"
-                      android:textSize="8sp"
+                      android:textSize="8.5sp"
                       android:textStyle="bold" />
+
+                  <View
+                      android:layout_width="0dp"
+                      android:layout_height="1dp"
+                      android:layout_weight="1" />
+
+                  <ImageView
+                      android:id="@+id/btn_widget_speak"
+                      android:layout_width="28dp"
+                      android:layout_height="28dp"
+                      android:padding="6dp"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:background="@drawable/widget_btn_bg"
+                      android:src="@drawable/ic_speaker_gold"
+                      android:scaleType="fitCenter"
+                      android:contentDescription="Speak Word" />
+
+                  <ImageView
+                      android:id="@+id/btn_widget_refresh"
+                      android:layout_width="28dp"
+                      android:layout_height="28dp"
+                      android:layout_marginLeft="8dp"
+                      android:padding="6dp"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:background="@drawable/widget_btn_bg"
+                      android:src="@drawable/ic_refresh_gold"
+                      android:scaleType="fitCenter"
+                      android:contentDescription="Refresh Word" />
               </LinearLayout>
 
-              <!-- MIDDLE ROW: Primary Word (Left) + Side-by-Side Speaker & Refresh with Gap (Right) -->
+              <!-- MIDDLE ROW: Primary Word (Hanzi + Pinyin + Meaning) -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="2dp"
-                  android:orientation="horizontal"
-                  android:gravity="center_vertical">
+                  android:layout_marginTop="4dp"
+                  android:orientation="vertical">
 
                   <LinearLayout
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:paddingRight="8dp"
-                      android:orientation="vertical">
-
-                      <LinearLayout
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:orientation="horizontal"
-                          android:gravity="center_vertical">
-
-                          <TextView
-                              android:id="@+id/widget_hanzi"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:text="学习"
-                              android:textColor="#FFD54F"
-                              android:textSize="20sp"
-                              android:textStyle="bold"
-                              android:maxLines="1" />
-
-                          <TextView
-                              android:id="@+id/widget_pinyin"
-                              android:layout_width="wrap_content"
-                              android:layout_height="wrap_content"
-                              android:layout_marginLeft="8dp"
-                              android:text="xuéxí"
-                              android:textColor="#FFAB91"
-                              android:textSize="13sp"
-                              android:textStyle="bold|italic"
-                              android:maxLines="1"
-                              android:ellipsize="end" />
-                      </LinearLayout>
-
-                      <TextView
-                          android:id="@+id/widget_meaning"
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:layout_marginTop="1dp"
-                          android:maxLines="1"
-                          android:ellipsize="end"
-                          android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
-                          android:textColor="#FAFAFA"
-                          android:textSize="11.5sp" />
-                  </LinearLayout>
-
-                  <!-- Right Side-by-Side Buttons -->
-                  <LinearLayout
-                      android:layout_width="wrap_content"
+                      android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal"
                       android:gravity="center_vertical">
 
-                      <ImageView
-                          android:id="@+id/btn_widget_speak"
-                          android:layout_width="28dp"
-                          android:layout_height="28dp"
-                          android:padding="6dp"
-                          android:clickable="true"
-                          android:focusable="true"
-                          android:background="@drawable/widget_btn_bg"
-                          android:src="@drawable/ic_speaker_gold"
-                          android:scaleType="fitCenter"
-                          android:contentDescription="Speak Word" />
+                      <TextView
+                          android:id="@+id/widget_hanzi"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="学习"
+                          android:textColor="#FFD54F"
+                          android:textSize="20sp"
+                          android:textStyle="bold"
+                          android:maxLines="1" />
 
-                      <ImageView
-                          android:id="@+id/btn_widget_refresh"
-                          android:layout_width="28dp"
-                          android:layout_height="28dp"
+                      <TextView
+                          android:id="@+id/widget_pinyin"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
                           android:layout_marginLeft="8dp"
-                          android:padding="6dp"
-                          android:clickable="true"
-                          android:focusable="true"
-                          android:background="@drawable/widget_btn_bg"
-                          android:src="@drawable/ic_refresh_gold"
-                          android:scaleType="fitCenter"
-                          android:contentDescription="Refresh Word" />
+                          android:text="xuéxí"
+                          android:textColor="#FFAB91"
+                          android:textSize="13sp"
+                          android:textStyle="bold|italic"
+                          android:maxLines="1"
+                          android:ellipsize="end" />
                   </LinearLayout>
+
+                  <TextView
+                      android:id="@+id/widget_meaning"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="1dp"
+                      android:maxLines="2"
+                      android:ellipsize="end"
+                      android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
+                      android:textColor="#FAFAFA"
+                      android:textSize="11.5sp" />
               </LinearLayout>
 
               <!-- BOTTOM ROW: Left Sentence Speaker + Hanzi, Pinyin & Bengali Meaning -->
@@ -300,13 +288,13 @@ jobs:
                   android:id="@+id/widget_example_container"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="4dp"
+                  android:layout_marginTop="6dp"
                   android:background="@drawable/widget_example_bg"
                   android:orientation="horizontal"
-                  android:paddingLeft="5dp"
-                  android:paddingRight="7dp"
-                  android:paddingTop="3dp"
-                  android:paddingBottom="3dp"
+                  android:paddingLeft="6dp"
+                  android:paddingRight="8dp"
+                  android:paddingTop="5dp"
+                  android:paddingBottom="5dp"
                   android:gravity="center_vertical">
 
                   <ImageView
@@ -334,7 +322,7 @@ jobs:
                           android:layout_height="wrap_content"
                           android:text="我喜欢学习汉语。"
                           android:textColor="#FFD54F"
-                          android:textSize="11.5sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:maxLines="2"
                           android:ellipsize="end" />
@@ -347,7 +335,7 @@ jobs:
                           android:textColor="#FFE082"
                           android:textSize="10.5sp"
                           android:textStyle="bold|italic"
-                          android:maxLines="1"
+                          android:maxLines="2"
                           android:ellipsize="end" />
 
                       <TextView
@@ -357,7 +345,7 @@ jobs:
                           android:text="আমি চাইনিজ ভাষা শিখতে পছন্দ করি।"
                           android:textColor="#E0E0E0"
                           android:textSize="10sp"
-                          android:maxLines="1"
+                          android:maxLines="2"
                           android:ellipsize="end" />
                   </LinearLayout>
               </LinearLayout>
