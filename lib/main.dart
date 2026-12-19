@@ -8160,6 +8160,19 @@ class _FullScreenFavoriteWritingScreenState
 // 10C. HANZI WRITING COURSE SCREEN (HSK 1-2, HSK 3 & HSK 4 COURSES)
 // ============================================================================
 
+const List<Color> kHanziStrokeColors = [
+  Color(0xFFC62828), // 1. Red
+  Color(0xFF1565C0), // 2. Blue
+  Color(0xFF2E7D32), // 3. Green
+  Color(0xFFEF6C00), // 4. Orange
+  Color(0xFF6A1B9A), // 5. Purple
+  Color(0xFF00695C), // 6. Teal
+  Color(0xFFAD1457), // 7. Pink
+  Color(0xFF4E342E), // 8. Brown
+  Color(0xFF283593), // 9. Indigo
+  Color(0xFF558B2F), // 10. Light Green
+];
+
 class HanziWritingCourseScreen extends StatefulWidget {
   final AppState appState;
   const HanziWritingCourseScreen({super.key, required this.appState});
@@ -8178,6 +8191,8 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
 
+  double _brushWidth = 13.0; // Default thicker stroke (S: 7, M: 13, L: 20)
+  bool _colorByStrokeOrder = true; // Color each stroke by its order
   bool _isSelfTestMode = false;
   bool _showColoredCheckChar = false;
 
@@ -8200,6 +8215,9 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
   HanziCourseChar get _char =>
       _chapter.characters[_charIdx.clamp(0, _chapter.characters.length - 1)];
+
+  Color _colorForStep(int idx) =>
+      kHanziStrokeColors[idx % kHanziStrokeColors.length];
 
   @override
   void initState() {
@@ -8257,6 +8275,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
       _isSelfTestMode = nextMode;
       _strokes.clear();
       _currentStroke = [];
+      _activeStep = 0;
       _showColoredCheckChar = false;
     });
   }
@@ -8266,6 +8285,36 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     setState(() {
       _showColoredCheckChar = !_showColoredCheckChar;
     });
+  }
+
+  Widget _buildBrushChip(String label, double width, bool isDark) {
+    final selected = _brushWidth == width;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => setState(() => _brushWidth = width),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected
+              ? kImperialRed
+              : (isDark ? kNightCard : Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? kImperialRed : Colors.transparent,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: selected
+                ? Colors.white
+                : (isDark ? Colors.white70 : Colors.black87),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -8289,6 +8338,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     }
 
     final currentChar = _char;
+    final stepCount = currentChar.steps.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -8403,8 +8453,8 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
           ),
           Container(
             width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+            padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
               color: isDark ? kNightCard : kWarmCream,
               borderRadius: BorderRadius.circular(14),
@@ -8421,8 +8471,8 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => TtsService.instance.speak(currentChar.char),
                       child: Container(
-                        width: 54,
-                        height: 54,
+                        width: 50,
+                        height: 50,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: kImperialRed.withValues(alpha: 0.12),
@@ -8434,7 +8484,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                         child: Text(
                           currentChar.char,
                           style: const TextStyle(
-                            fontSize: 30,
+                            fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: kImperialRed,
                           ),
@@ -8451,15 +8501,15 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                                 ? '${currentChar.pinyin} (${currentChar.pron}) • ${currentChar.bn}'
                                 : '${currentChar.pinyin} • ${currentChar.bn}',
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 14.5,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'মোট স্ট্রোক: ${currentChar.strokes}টি',
+                            'মোট স্ট্রোক: ${currentChar.strokes}টি • আপনার টান: ${_strokes.length}',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: isDark ? Colors.white70 : Colors.black87,
                             ),
@@ -8477,41 +8527,68 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                   ],
                 ),
                 if (currentChar.steps.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   SizedBox(
-                    height: 44,
+                    height: 50,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: currentChar.steps.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, __) => const SizedBox(width: 7),
                       itemBuilder: (_, sIdx) {
                         final active = sIdx == _activeStep;
+                        final done = sIdx < _strokes.length;
+                        final sColor = _colorForStep(sIdx);
                         return InkWell(
                           borderRadius: BorderRadius.circular(10),
                           onTap: () => setState(() => _activeStep = sIdx),
                           child: Container(
-                            width: 44,
-                            height: 44,
-                            alignment: Alignment.center,
+                            width: 46,
+                            height: 48,
                             decoration: BoxDecoration(
                               color: active
-                                  ? kImperialRed
-                                  : (isDark ? Colors.black26 : Colors.white),
+                                  ? sColor
+                                  : (done
+                                      ? sColor.withValues(alpha: 0.16)
+                                      : (isDark
+                                          ? Colors.black26
+                                          : Colors.white)),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: active ? kImperialRed : Colors.black26,
-                                width: active ? 1.5 : 1.0,
+                                color: sColor,
+                                width: active ? 2.2 : 1.3,
                               ),
                             ),
-                            child: Text(
-                              currentChar.steps[sIdx],
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: active
-                                    ? Colors.white
-                                    : (isDark ? Colors.white : Colors.black87),
-                              ),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned(
+                                  top: 2,
+                                  left: 4,
+                                  child: Text(
+                                    '${sIdx + 1}',
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: active ? Colors.white : sColor,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 5),
+                                  child: Text(
+                                    currentChar.steps[sIdx],
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.bold,
+                                      color: active
+                                          ? Colors.white
+                                          : (isDark
+                                              ? Colors.white
+                                              : Colors.black87),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         );
@@ -8519,6 +8596,72 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                     ),
                   ),
                 ],
+              ],
+            ),
+          ),
+          // Brush size & color toggle bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            child: Row(
+              children: [
+                Text(
+                  'কলম:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                _buildBrushChip('চিকন', 7.0, isDark),
+                const SizedBox(width: 5),
+                _buildBrushChip('মাঝারি', 13.0, isDark),
+                const SizedBox(width: 5),
+                _buildBrushChip('মোটা', 20.0, isDark),
+                const Spacer(),
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(
+                      () => _colorByStrokeOrder = !_colorByStrokeOrder),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _colorByStrokeOrder
+                          ? _colorForStep(_activeStep).withValues(alpha: 0.16)
+                          : (isDark ? kNightCard : Colors.grey.shade200),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _colorByStrokeOrder
+                            ? _colorForStep(_activeStep)
+                            : Colors.transparent,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.palette_rounded,
+                          size: 14,
+                          color: _colorByStrokeOrder
+                              ? _colorForStep(_activeStep)
+                              : (isDark ? Colors.white60 : Colors.black54),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _colorByStrokeOrder ? 'রঙিন ক্রম' : 'কালো কালি',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: _colorByStrokeOrder
+                                ? _colorForStep(_activeStep)
+                                : (isDark ? Colors.white60 : Colors.black54),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -8571,7 +8714,15 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                             _currentStroke.add(details.localPosition);
                           });
                         },
-                        onPanEnd: (_) => _currentStroke = [],
+                        onPanEnd: (_) {
+                          setState(() {
+                            _currentStroke = [];
+                            if (stepCount > 0) {
+                              _activeStep =
+                                  _strokes.length.clamp(0, stepCount - 1);
+                            }
+                          });
+                        },
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             final boxSize = math.min(
@@ -8588,8 +8739,10 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                                         height: 1.0,
                                         fontWeight: FontWeight.w500,
                                         color: isDark
-                                            ? Colors.white.withValues(alpha: 0.14)
-                                            : Colors.black.withValues(alpha: 0.13),
+                                            ? Colors.white
+                                                .withValues(alpha: 0.14)
+                                            : Colors.black
+                                                .withValues(alpha: 0.13),
                                       ),
                                     ),
                                   ),
@@ -8612,6 +8765,8 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                                     strokeColor: isDark
                                         ? Colors.white
                                         : Colors.black87,
+                                    strokeWidth: _brushWidth,
+                                    colorByStrokeOrder: _colorByStrokeOrder,
                                     showDiagonalGuides: true,
                                   ),
                                   size: Size.infinite,
@@ -8639,6 +8794,10 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                       ? null
                       : () => setState(() {
                             _strokes.removeLast();
+                            if (stepCount > 0) {
+                              _activeStep =
+                                  _strokes.length.clamp(0, stepCount - 1);
+                            }
                           }),
                 ),
                 IconButton(
@@ -8650,6 +8809,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                       : () => setState(() {
                             _strokes.clear();
                             _currentStroke = [];
+                            _activeStep = 0;
                             _showColoredCheckChar = false;
                           }),
                 ),
@@ -8732,11 +8892,15 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 class _HanziPadPainter extends CustomPainter {
   final List<List<Offset>> strokes;
   final Color strokeColor;
+  final double strokeWidth;
+  final bool colorByStrokeOrder;
   final bool showDiagonalGuides;
 
   _HanziPadPainter({
     required this.strokes,
     required this.strokeColor,
+    this.strokeWidth = 13.0,
+    this.colorByStrokeOrder = true,
     this.showDiagonalGuides = true,
   });
 
@@ -8801,15 +8965,19 @@ class _HanziPadPainter extends CustomPainter {
       );
     }
 
-    final paint = Paint()
-      ..color = strokeColor
-      ..strokeWidth = 5.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-
-    for (final stroke in strokes) {
+    for (int s = 0; s < strokes.length; s++) {
+      final stroke = strokes[s];
       if (stroke.length < 2) continue;
+
+      final paint = Paint()
+        ..color = colorByStrokeOrder
+            ? kHanziStrokeColors[s % kHanziStrokeColors.length]
+            : strokeColor
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+
       final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
       for (int i = 1; i < stroke.length; i++) {
         path.lineTo(stroke[i].dx, stroke[i].dy);
