@@ -295,7 +295,7 @@ jobs:
                   </LinearLayout>
               </LinearLayout>
 
-              <!-- BOTTOM ROW: Left Sentence Speaker + Pinyin & Bengali Meaning -->
+              <!-- BOTTOM ROW: Left Sentence Speaker + Hanzi, Pinyin & Bengali Meaning -->
               <LinearLayout
                   android:id="@+id/widget_example_container"
                   android:layout_width="match_parent"
@@ -327,6 +327,17 @@ jobs:
                       android:layout_weight="1"
                       android:layout_marginLeft="6dp"
                       android:orientation="vertical">
+
+                      <TextView
+                          android:id="@+id/widget_example_hanzi"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="我喜欢学习汉语。"
+                          android:textColor="#FFD54F"
+                          android:textSize="11.5sp"
+                          android:textStyle="bold"
+                          android:maxLines="2"
+                          android:ellipsize="end" />
 
                       <TextView
                           android:id="@+id/widget_example_pinyin"
@@ -591,6 +602,9 @@ jobs:
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14.5f)
                                   setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12.5f)
                                   setInt(R.id.widget_meaning, "setMaxLines", 2)
+                                  setViewVisibility(R.id.widget_example_hanzi, View.VISIBLE)
+                                  setTextViewTextSize(R.id.widget_example_hanzi, TypedValue.COMPLEX_UNIT_SP, 13f)
+                                  setInt(R.id.widget_example_hanzi, "setMaxLines", 2)
                                   setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 12f)
                                   setInt(R.id.widget_example_pinyin, "setMaxLines", 3)
                                   setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
@@ -600,6 +614,7 @@ jobs:
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 13f)
                                   setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
                                   setInt(R.id.widget_meaning, "setMaxLines", 1)
+                                  setViewVisibility(R.id.widget_example_hanzi, View.GONE)
                                   setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 10.5f)
                                   setInt(R.id.widget_example_pinyin, "setMaxLines", 1)
                                   setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 10f)
@@ -608,6 +623,7 @@ jobs:
 
                               if (exPinyin.isNotEmpty() || exMeaning.isNotEmpty() || exHanzi.isNotEmpty()) {
                                   setViewVisibility(R.id.widget_example_container, View.VISIBLE)
+                                  setTextViewText(R.id.widget_example_hanzi, exHanzi)
                                   setTextViewText(
                                       R.id.widget_example_pinyin,
                                       if (exPinyin.isNotEmpty()) exPinyin else exHanzi
