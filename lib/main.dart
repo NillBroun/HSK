@@ -1791,6 +1791,7 @@ class VocabRepository {
       ('assets/vocab/departments.json', 'department'),
       ('assets/vocab/daily_nature_a.json', 'daily_nature'),
       ('assets/vocab/daily_nature_b.json', 'daily_nature'),
+      ('assets/vocab/daily_nature_c.json', 'daily_nature'),
     ];
 
     for (final entry in files) {
