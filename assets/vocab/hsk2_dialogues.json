@@ -2237,10 +2237,9 @@
     "lessons": [
       {
         "lessonCode": "12-1",
-        "title": "在教室 (শ্রেণিকক্ষে ঘুম ও রুটিন নিয়ে)",
+        "title": "在教室 (শ্রেণিকক্ষে)",
         "newWords": [
-          { "hanzi": "得", "pinyin": "de", "pron": "দা", "bn": "ক্রিয়ার মাত্রা বা অবস্থা নির্দেশক অব্যয়", "en": "structural particle for degree complement" },
-          { "hanzi": "妻子", "pinyin": "qīzi", "pron": "ছিজি", "bn": "স্ত্রী", "en": "wife" }
+          { "hanzi": "得", "pinyin": "de", "pron": "দা", "bn": "ক্রিয়ার মাত্রা বা অবস্থা নির্দেশক অব্যয়", "en": "used after a verb or an adjective to introduce a complement of result or degree" }
         ],
         "lines": [
           {
@@ -2249,7 +2248,7 @@
             "pinyin": "Nǐ měi tiān zǎoshang jǐ diǎn qǐ chuáng?",
             "pron": "নি মেই থিয়েন জাওশাং চি তিয়েন ছি ছুয়াং?",
             "bn": "তুমি প্রতিদিন সকালে কয়টায় ঘুম থেকে ওঠো?",
-            "en": "What time do you get up every morning?",
+            "en": "When do you get up every morning?",
             "wordByWord": "你 (nǐ - তুমি) 每天 (měi tiān - প্রতিদিন) 早上 (zǎoshang - সকালে) 几点 (jǐ diǎn - কয়টায়) 起床 (qǐ chuáng - ঘুম থেকে ওঠা)？"
           },
           {
@@ -2258,7 +2257,7 @@
             "pinyin": "Liù diǎn duō.",
             "pron": "লিউ তিয়েন তুও।",
             "bn": "ছয়টার কিছু পরে।",
-            "en": "A little after six.",
+            "en": "A few minutes past six.",
             "wordByWord": "六点 (liù diǎn - ছয়টা) 多 (duō - এর বেশি)।"
           },
           {
@@ -2267,7 +2266,7 @@
             "pinyin": "Nǐ bǐ wǒ zǎo qǐ yí ge xiǎoshí.",
             "pron": "নি পি ও জাও ছি ই গা সিয়াওশি।",
             "bn": "তুমি আমার চেয়ে এক ঘণ্টা আগে ঘুম থেকে ওঠো।",
-            "en": "You get up one hour earlier than me.",
+            "en": "You get up one hour earlier than I do.",
             "wordByWord": "你 (nǐ - তুমি) 比 (bǐ - চেয়ে) 我 (wǒ - আমার) 早 (zǎo - আগে) 起 (qǐ - ওঠা) 一个 (yí ge - এক) 小时 (xiǎoshí - ঘণ্টা)।"
           },
           {
@@ -2276,7 +2275,7 @@
             "pinyin": "Wǒ shuì de yě zǎo, wǒ měi tiān wǎnshang shí diǎn jiù shuì jiào. Zǎo shuì zǎo qǐ shēntǐ hǎo.",
             "pron": "ও শুই দা ইয়ে জাও, ও মেই থিয়েন ওয়ানশাং শি তিয়েন চিউ শুই চিয়াও। জাও শুই জাও ছি শেনথি হাও।",
             "bn": "আমি ঘুমাইও তাড়াতাড়ি, প্রতিদিন রাত দশটায় ঘুমিয়ে পড়ি। তাড়াতাড়ি ঘুমানো ও তাড়াতাড়ি ওঠা স্বাস্থ্যের জন্য ভালো।",
-            "en": "I go to bed early too, at 10 every night. Early to bed and early to rise makes a man healthy.",
+            "en": "I go to bed early also, at 10 o'clock every night. It's healthy to keep early hours.",
             "wordByWord": "我 (wǒ - আমি) 睡 (shuì - ঘুমানো) 得 (de - অব্যয়) 也 (yě - ও) 早 (zǎo - তাড়াতাড়ি)，我 (wǒ - আমি) 每天 (měi tiān - প্রতিদিন) 晚上 (wǎnshang - রাতে) 十点 (shí diǎn - দশটায়) 就 (jiù - তখনই) 睡觉 (shuì jiào - ঘুমিয়ে পড়া)। 早睡 (zǎo shuì - তাড়াতাড়ি ঘুমানো) 早起 (zǎo qǐ - তাড়াতাড়ি ওঠা) 身体 (shēntǐ - শরীর) 好 (hǎo - ভালো)।"
           }
         ]
@@ -2284,6 +2283,51 @@
       {
         "lessonCode": "12-2",
         "title": "在朋友家 (বন্ধুর বাড়িতে)",
+        "newWords": [
+          { "hanzi": "妻子", "pinyin": "qīzi", "pron": "ছিজি", "bn": "স্ত্রী", "en": "wife" }
+        ],
+        "lines": [
+          {
+            "speaker": "A",
+            "hanzi": "再来点儿米饭吧，你吃得太少了。",
+            "pinyin": "Zài lái diǎnr mǐfàn ba, nǐ chī de tài shǎo le.",
+            "pron": "জাই লাই তিয়ার মিফান বা, নি ছি দা থাই শাও লা।",
+            "bn": "আরও একটু ভাত নাও, তুমি খুব কম খেয়েছ।",
+            "en": "Have more rice, please. You ate too little.",
+            "wordByWord": "再 (zài - আরও) 来 (lái - আনা/নেওয়া) 点儿 (diǎnr - একটু) 米饭 (mǐfàn - ভাত) 吧 (ba - অনুরোধ)，你 (nǐ - তুমি) 吃 (chī - খাওয়া) 得 (de - অব্যয়) 太 (tài - খুব) 少 (shǎo - কম) 了 (le - হয়েছে)।"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "不少了，今天吃得很好，太谢谢你了。",
+            "pinyin": "Bù shǎo le, jīntiān chī de hěn hǎo, tài xièxie nǐ le.",
+            "pron": "পু শাও লা, চিনথিয়েন ছি দা হেন হাও, থাই সিয়েসিয়ে নি লা।",
+            "bn": "কম খাইনি, আজ খুব ভালো খেয়েছি, তোমাকে অনেক ধন্যবাদ।",
+            "en": "Not a little actually. I've enjoyed the meal a lot. Thank you so much.",
+            "wordByWord": "不少了 (bù shǎo le - কম হয়নি)，今天 (jīntiān - আজ) 吃 (chī - খাওয়া) 得 (de - অব্যয়) 很好 (hěn hǎo - খুব ভালো)，太 (tài - অনেক) 谢谢 (xièxie - ধন্যবাদ) 你 (nǐ - তোমাকে) 了 (le - অব্যয়)।"
+          },
+          {
+            "speaker": "A",
+            "hanzi": "你做饭做得怎么样？",
+            "pinyin": "Nǐ zuò fàn zuò de zěnmeyàng?",
+            "pron": "নি জুও ফান জুও দা জেনমাইয়াং?",
+            "bn": "তুমি কেমন রান্না করো?",
+            "en": "How well can you cook?",
+            "wordByWord": "你 (nǐ - তুমি) 做饭 (zuò fàn - রান্না করা) 做 (zuò - করা) 得 (de - অব্যয়) 怎么样 (zěnmeyàng - কেমন)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "不怎么样，我妻子比我做得好。",
+            "pinyin": "Bù zěnmeyàng, wǒ qīzi bǐ wǒ zuò de hǎo.",
+            "pron": "পু জেনমাইয়াং, ও ছিজি পি ও জুও দা হাও।",
+            "bn": "তেমন ভালো না, আমার স্ত্রী আমার চেয়ে ভালো রান্না করে।",
+            "en": "Not very well. My wife is a better cook than I am.",
+            "wordByWord": "不怎么样 (bù zěnmeyàng - তেমন ভালো না)，我 (wǒ - আমার) 妻子 (qīzi - স্ত্রী) 比 (bǐ - চেয়ে) 我 (wǒ - আমার) 做 (zuò - করা) 得 (de - অব্যয়) 好 (hǎo - ভালো)।"
+          }
+        ]
+      },
+      {
+        "lessonCode": "12-3",
+        "title": "在家门口 (বাড়ির দরজার সামনে)",
         "newWords": [
           { "hanzi": "雪", "pinyin": "xuě", "pron": "সোয়ে", "bn": "তুষার", "en": "snow" },
           { "hanzi": "零", "pinyin": "líng", "pron": "লিং", "bn": "শূন্য", "en": "zero" },
@@ -2294,54 +2338,45 @@
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "再做几个菜吧，今天是我生日。",
-            "pinyin": "Zài zuò jǐ ge cài ba, jīntiān shì wǒ shēngrì.",
-            "pron": "জাই জুও চি গা ছাই বা, চিনথিয়েন শি ও শংরি।",
-            "bn": "আরও কয়েকটা পদ রান্না করি, আজ আমার জন্মদিন।",
-            "en": "Let's cook a few more dishes. Today is my birthday.",
-            "wordByWord": "再 (zài - আরও) 做 (zuò - রান্না করা) 几个 (jǐ ge - কয়েকটি) 菜 (cài - তরকারি/পদ) 吧 (ba - প্রস্তাব)，今天 (jīntiān - আজ) 是 (shì - হয়) 我 (wǒ - আমার) 生日 (shēngrì - জন্মদিন)।"
+            "hanzi": "下雪了，今天真冷。",
+            "pinyin": "Xià xuě le, jīntiān zhēn lěng.",
+            "pron": "সিয়া সোয়ে লা, চিনথিয়েন ঝেন লং।",
+            "bn": "তুষারপাত হচ্ছে, আজ সত্যিই খুব ঠান্ডা।",
+            "en": "It's snowing. It's really cold today.",
+            "wordByWord": "下雪 (xià xuě - তুষারপাত হওয়া) 了 (le - হয়েছে)，今天 (jīntiān - আজ) 真 (zhēn - সত্যিই) 冷 (lěng - ঠান্ডা)।"
           },
           {
             "speaker": "B",
-            "hanzi": "够了，已经很多了。你做的菜很好吃。",
-            "pinyin": "Gòu le, yǐjīng hěn duō le. Nǐ zuò de cài hěn hǎochī.",
-            "pron": "কৌ লা, ইচিং হেন তুও লা। নি জুও দা ছাই হেন হাওছি।",
-            "bn": "যথেষ্ট হয়েছে, ইতিমধ্যে অনেক বেশি হয়ে গেছে। তোমার রান্না খুব সুস্বাদু।",
-            "en": "That's enough. There are already a lot. The dishes you cooked are delicious.",
-            "wordByWord": "够了 (gòu le - যথেষ্ট হয়েছে)，已经 (yǐjīng - ইতিমধ্যে) 很多 (hěn duō - অনেক বেশি) 了 (le - হয়েছে)। 你 (nǐ - তোমার) 做 (zuò - রান্না করা) 的 (de - যে) 菜 (cài - খাবার) 很 (hěn - খুব) 好吃 (hǎochī - সুস্বাদু)।"
+            "hanzi": "有零下10度吧？",
+            "pinyin": "Yǒu líng xià shí dù ba?",
+            "pron": "ইয়ৌ লিং সিয়া শি তু বা?",
+            "bn": "তাপমাত্রা শূন্যের নিচে ১০ ডিগ্রি হবে, তাই না?",
+            "en": "The temperature may be 10 degrees below zero, am I right?",
+            "wordByWord": "有 (yǒu - আছে/হবে) 零下 (líng xià - শূন্যের নিচে) 10 (shí - দশ) 度 (dù - ডিগ্রি) 吧 (ba - অনুমান)？"
           },
           {
             "speaker": "A",
-            "hanzi": "谢谢！快请坐，先喝点儿茶。",
-            "pinyin": "Xièxie! Kuài qǐng zuò, xiān hē diǎnr chá.",
-            "pron": "সিয়েসিয়ে! খুয়াই ছিং জুও, সিয়েন হো তিয়ার ছা।",
-            "bn": "ধন্যবাদ! তাড়াতাড়ি বসো, আগে একটু চা খাও।",
-            "en": "Thank you! Please have a seat and have some tea first.",
-            "wordByWord": "谢谢 (xièxie - ধন্যবাদ)! 快 (kuài - তাড়াতাড়ি) 请坐 (qǐng zuò - দয়া করে বসুন)，先 (xiān - আগে) 喝 (hē - পান করা) 点儿 (diǎnr - একটু) 茶 (chá - চা)।"
+            "hanzi": "是啊，你穿得太少了，我们进房间吧。",
+            "pinyin": "Shì a, nǐ chuān de tài shǎo le, wǒmen jìn fángjiān ba.",
+            "pron": "শি আ, নি ছুয়ান দা থাই শাও লা, ওমেন চিন ফাংচিয়েন বা।",
+            "bn": "হ্যাঁ, তুমি খুব কম কাপড় পরেছ, চলো আমরা ঘরের ভেতরে যাই।",
+            "en": "Yes. You wear too little. Let's go inside the house, OK?",
+            "wordByWord": "是啊 (shì a - হ্যাঁ)，你 (nǐ - তুমি) 穿 (chuān - পরা) 得 (de - অব্যয়) 太 (tài - খুব) 少 (shǎo - কম) 了 (le - হয়েছে)，我们 (wǒmen - আমরা) 进 (jìn - প্রবেশ করা) 房间 (fángjiān - ঘর) 吧 (ba - প্রস্তাব)।"
           },
           {
             "speaker": "B",
-            "hanzi": "好，今天外边下雪了，真冷！",
-            "pinyin": "Hǎo, jīntiān wàibian xià xuě le, zhēn lěng!",
-            "pron": "হাও, চিনথিয়েন ওয়াইপিয়েন সিয়া সোয়ে লা, ঝেন লং!",
-            "bn": "ঠিক আছে, আজ বাইরে তুষারপাত হচ্ছে, প্রচণ্ড ঠান্ডা!",
-            "en": "OK. It's snowing outside today. So cold!",
-            "wordByWord": "好 (hǎo - ঠিক আছে)，今天 (jīntiān - আজ) 外边 (wàibian - বাইরে) 下雪 (xià xuě - তুষারপাত হওয়া) 了 (le - হয়েছে)，真 (zhēn - সত্যিই) 冷 (lěng - ঠান্ডা)!"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "今天零下十度，你穿得太少了，快进房间吧。",
-            "pinyin": "Jīntiān língxià shí dù, nǐ chuān de tài shǎo le, kuài jìn fángjiān ba.",
-            "pron": "চিনথিয়েন লিংসিয়া শি তু, নি ছুয়ান দা থাই শাও লা, খুয়াই চিন ফাংচিয়েন বা।",
-            "bn": "আজ মাইনাস দশ ডিগ্রি তাপমাত্রা, তুমি খুব কম কাপড় পরেছ, তাড়াতাড়ি ঘরের ভেতরে এসো।",
-            "en": "It's minus 10 degrees today. You wear too little. Come into the room quickly.",
-            "wordByWord": "今天 (jīntiān - আজ) 零下 (língxià - শূন্যের নিচে/মাইনাস) 十 (shí - দশ) 度 (dù - ডিগ্রি)，你 (nǐ - তুমি) 穿 (chuān - পরা) 得 (de - অব্যয়) 太 (tài - অত্যন্ত) 少 (shǎo - কম) 了 (le - হয়েছে)，快 (kuài - তাড়াতাড়ি) 进 (jìn - প্রবেশ করা) 房间 (fángjiān - ঘর) 吧 (ba - অনুরোধ)।"
+            "hanzi": "好吧。",
+            "pinyin": "Hǎo ba.",
+            "pron": "হাও বা।",
+            "bn": "ঠিক আছে।",
+            "en": "OK.",
+            "wordByWord": "好吧 (hǎo ba - ঠিক আছে)।"
           }
         ]
       },
       {
-        "lessonCode": "12-3",
-        "title": "在家里 (বাড়িতে ছোট ভাই প্রসঙ্গে)",
+        "lessonCode": "12-4",
+        "title": "在家里 (বাড়িতে)",
         "newWords": [
           { "hanzi": "弟弟", "pinyin": "dìdi", "pron": "তিতি", "bn": "ছোট ভাই", "en": "younger brother" },
           { "hanzi": "近", "pinyin": "jìn", "pron": "চিন", "bn": "কাছে, নিকটবর্তী", "en": "near, close" }
@@ -2352,7 +2387,7 @@
             "hanzi": "你在忙什么呢？",
             "pinyin": "Nǐ zài máng shénme ne?",
             "pron": "নি জাই মাং শেনমা না?",
-            "bn": "তুমি কী নিয়ে এত ব্যস্ত আছ?",
+            "bn": "তুমি কী নিয়ে ব্যস্ত আছ?",
             "en": "What are you busy with?",
             "wordByWord": "你 (nǐ - তুমি) 在 (zài - চলমান) 忙 (máng - ব্যস্ত থাকা) 什么 (shénme - কী) 呢 (ne - প্রশ্নসূচক)？"
           },
@@ -2362,69 +2397,26 @@
             "pinyin": "Wǒ dìdi ràng wǒ bāng tā zhǎo ge fángzi, xiànzài tā jiā lí gōngsī yǒudiǎnr yuǎn.",
             "pron": "ও তিতি রাং ও পাং থা ঝাও গা ফাংজি, সিয়েনজাই থা চিয়া লি কোংসি ইয়ৌতিয়ার ইয়ুয়ান।",
             "bn": "আমার ছোট ভাই আমাকে ওর জন্য একটা বাসা খুঁজে দিতে বলেছে, এখন ওর বাসা অফিস থেকে একটু দূরে।",
-            "en": "My younger brother asked me to find an apartment for him. His current place is a bit far from his company.",
+            "en": "My younger brother asked me to find an apartment for him. He now lives far from the company.",
             "wordByWord": "我 (wǒ - আমার) 弟弟 (dìdi - ছোট ভাই) 让 (ràng - বলা/অনুরোধ করা) 我 (wǒ - আমাকে) 帮 (bāng - সাহায্য করা) 他 (tā - তাকে) 找 (zhǎo - খোঁজা) 个 (ge - একটি) 房子 (fángzi - বাসা)，现在 (xiànzài - এখন) 他 (tā - তার) 家 (jiā - বাসা) 离 (lí - থেকে) 公司 (gōngsī - অফিস) 有点儿 (yǒudiǎnr - একটু) 远 (yuǎn - দূরে)।"
           },
           {
             "speaker": "A",
-            "hanzi": "住得远真的很累。",
-            "pinyin": "Zhù de yuǎn zhēn de hěn lèi.",
-            "pron": "ঝু দা ইয়ুয়ান ঝেন দা হেন লেই।",
-            "bn": "দূরে থাকলে সত্যিই খুব ক্লান্ত লাগে।",
-            "en": "Living far away is really tiring.",
-            "wordByWord": "住 (zhù - বসবাস করা) 得 (de - অব্যয়) 远 (yuǎn - দূরে) 真的 (zhēn de - সত্যিই) 很 (hěn - খুব) 累 (lèi - ক্লান্তিকর)।"
+            "hanzi": "住得远真的很累！",
+            "pinyin": "Zhù de yuǎn zhēn de hěn lèi!",
+            "pron": "ঝু দা ইয়ুয়ান ঝেন দা হেন লেই!",
+            "bn": "দূরে থাকাটা সত্যিই খুব ক্লান্তিকর!",
+            "en": "It's really exhausting to live far.",
+            "wordByWord": "住 (zhù - বসবাস করা) 得 (de - অব্যয়) 远 (yuǎn - দূরে) 真的 (zhēn de - সত্যিই) 很 (hěn - খুব) 累 (lèi - ক্লান্তিকর)!"
           },
           {
             "speaker": "B",
             "hanzi": "是啊，他也希望能住得近一点儿。",
             "pinyin": "Shì a, tā yě xīwàng néng zhù de jìn yìdiǎnr.",
             "pron": "শি আ, থা ইয়ে সিওয়াং নং ঝু দা চিন ইতিয়ার।",
-            "bn": "হ্যাঁ, ও আশা করছে যেন অফিসের আরেকটু কাছাকাছি থাকতে পারে।",
-            "en": "Yes, he also hopes to live closer.",
-            "wordByWord": "是啊 (shì a - হ্যাঁ)，他 (tā - সে) 也 (yě - ও) 希望 (xīwàng - আশা করা) 能 (néng - পারা) 住 (zhù - থাকা) 得 (de - অব্যয়) 近 (jìn - কাছে) 一点儿 (yìdiǎnr - একটু)।"
-          }
-        ]
-      },
-      {
-        "lessonCode": "12-4",
-        "title": "在机场 (বিমানবন্দরে)",
-        "newWords": [],
-        "lines": [
-          {
-            "speaker": "A",
-            "hanzi": "今天的飞机怎么这么晚？",
-            "pinyin": "Jīntiān de fēijī zěnme zhème wǎn?",
-            "pron": "চিনথিয়েন দা ফেইচি জেনমা ঝেমা ওয়ান?",
-            "bn": "আজকের ফ্লাইট এত দেরি করছে কেন?",
-            "en": "Why is today's flight so late?",
-            "wordByWord": "今天 (jīntiān - আজ) 的 (de - এর) 飞机 (fēijī - বিমান/ফ্লাইট) 怎么 (zěnme - কেন) 这么 (zhème - এত) 晚 (wǎn - দেরি)？"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "听说北京下大雪了，所以飞机晚点。",
-            "pinyin": "Tīngshuō Běijīng xià dà xuě le, suǒyǐ fēijī wǎndiǎn.",
-            "pron": "থিংসুও পেইচিং সিয়া তা সোয়ে লা, সুওই ফেইচি ওয়ানতিয়েন।",
-            "bn": "শুনলাম বেইজিংয়ে প্রচণ্ড তুষারপাত হচ্ছে, তাই ফ্লাইট দেরি করছে।",
-            "en": "I heard it's snowing heavily in Beijing, so the flight is delayed.",
-            "wordByWord": "听说 (tīngshuō - শুনলাম) 北京 (Běijīng - বেইজিং) 下 (xià - পড়া) 大雪 (dà xuě - ভারী তুষারপাত) 了 (le - হয়েছে)，所以 (suǒyǐ - তাই) 飞机 (fēijī - ফ্লাইট) 晚点 (wǎndiǎn - দেরি হওয়া)।"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "那我们得等几个小时？",
-            "pinyin": "Nà wǒmen děi děng jǐ ge xiǎoshí?",
-            "pron": "না ওমেন তেই তং চি গা সিয়াওশি?",
-            "bn": "তাহলে আমাদের কয়েক ঘণ্টা অপেক্ষা করতে হবে?",
-            "en": "Then we have to wait for a few hours?",
-            "wordByWord": "那 (nà - তাহলে) 我们 (wǒmen - আমাদের) 得 (děi - হবে/বাধ্যবাধকতা) 等 (děng - অপেক্ষা করা) 几个 (jǐ ge - কয়েকটি) 小时 (xiǎoshí - ঘণ্টা)？"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "不知道，再等等吧。",
-            "pinyin": "Bù zhīdào, zài děngdeng ba.",
-            "pron": "পু ঝিতাও, জাই তংতং বা।",
-            "bn": "জানি না, আরও কিছুক্ষণ অপেক্ষা করি।",
-            "en": "I don't know, let's wait a bit longer.",
-            "wordByWord": "不知道 (bù zhīdào - জানি না)，再 (zài - আরও) 等等 (děngdeng - একটু অপেক্ষা করা) 吧 (ba - প্রস্তাব)।"
+            "bn": "ঠিকই, ও আশা করছে যেন আরেকটু কাছাকাছি থাকতে পারে।",
+            "en": "It's true. He also wants to live nearer.",
+            "wordByWord": "是啊 (shì a - হ্যাঁ/ঠিকই)，他 (tā - সে) 也 (yě - ও) 希望 (xīwàng - আশা করা) 能 (néng - পারা) 住 (zhù - থাকা) 得 (de - অব্যয়) 近 (jìn - কাছে) 一点儿 (yìdiǎnr - একটু)।"
           }
         ]
       }
@@ -2442,10 +2434,7 @@
         "lessonCode": "13-1",
         "title": "在办公室 (অফিসে)",
         "newWords": [
-          { "hanzi": "着", "pinyin": "zhe", "pron": "ঝো", "bn": "কাজের চলমান অবস্থা নির্দেশক অব্যয়", "en": "structural particle indicating ongoing state" },
-          { "hanzi": "手", "pinyin": "shǒu", "pron": "শৌ", "bn": "হাত", "en": "hand" },
-          { "hanzi": "拿", "pinyin": "ná", "pron": "না", "bn": "হাতে ধরা, নেওয়া", "en": "to hold, to take" },
-          { "hanzi": "铅笔", "pinyin": "qiānbǐ", "pron": "ছিয়েনপি", "bn": "পেন্সিল", "en": "pencil" }
+          { "hanzi": "着", "pinyin": "zhe", "pron": "ঝো", "bn": "কাজের চলমান অবস্থা নির্দেশক অব্যয়", "en": "used to indicate a state" }
         ],
         "lines": [
           {
@@ -2454,7 +2443,7 @@
             "pinyin": "Mén kāizhe ne, qǐng jìn.",
             "pron": "মেন খাইঝো না, ছিং চিন।",
             "bn": "দরজা খোলাই আছে, ভেতরে আসুন।",
-            "en": "The door is open, please come in.",
+            "en": "The door is open. Come on in.",
             "wordByWord": "门 (mén - দরজা) 开着 (kāizhe - খোলা অবস্থায় আছে) 呢 (ne - অব্যয়)，请 (qǐng - দয়া করে) 进 (jìn - ভেতরে আসা)।"
           },
           {
@@ -2468,98 +2457,155 @@
           },
           {
             "speaker": "A",
-            "hanzi": "他出去了。你找他有事？",
-            "pinyin": "Tā chūqù le. Nǐ zhǎo tā yǒu shì?",
-            "pron": "থা ছুছ্যু লা। নি ঝাও থা ইয়ৌ শি?",
-            "bn": "উনি বাইরে গেছেন। ওনার সাথে কি আপনার কোনো কাজ আছে?",
-            "en": "He went out. Do you have something to discuss with him?",
-            "wordByWord": "他 (tā - তিনি) 出去 (chūqù - বাইরে যাওয়া) 了 (le - গেছেন)। 你 (nǐ - আপনি) 找 (zhǎo - দেখা করা) 他 (tā - তার সাথে) 有 (yǒu - আছে) 事 (shì - কাজ)？"
+            "hanzi": "他出去了。你下午再来吧。",
+            "pinyin": "Tā chūqù le. Nǐ xiàwǔ zài lái ba.",
+            "pron": "থা ছুছ্যু লা। নি সিয়াউ জাই লাই বা।",
+            "bn": "উনি বাইরে গেছেন। আপনি বিকেলে আবার আসুন।",
+            "en": "He's gone out. Please come in the afternoon.",
+            "wordByWord": "他 (tā - তিনি) 出去 (chūqù - বাইরে যাওয়া) 了 (le - গেছেন)। 你 (nǐ - আপনি) 下午 (xiàwǔ - বিকেলে) 再 (zài - আবার) 来 (lái - আসা) 吧 (ba - অনুরোধ)।"
           },
           {
             "speaker": "B",
-            "hanzi": "我给他送点儿东西。他手里拿着什么呢？",
-            "pinyin": "Wǒ gěi tā sòng diǎnr dōngxi. Tā shǒuli názhe shénme ne?",
-            "pron": "ও কেই থা সোং তিয়ার তোংসি। থা শৌলি নাঝো শেনমা না?",
-            "bn": "আমি ওনাকে কিছু জিনিস দিতে এসেছি। ওনার হাতে ওটা কী ধরা আছে?",
-            "en": "I brought him something. What is he holding in his hand?",
-            "wordByWord": "我 (wǒ - আমি) 给 (gěi - কে) 他 (tā - তাকে) 送 (sòng - পৌঁছে দেওয়া) 点儿 (diǎnr - কিছু) 东西 (dōngxi - জিনিস)। 他 (tā - তার) 手里 (shǒuli - হাতে) 拿着 (názhe - ধরে আছেন) 什么 (shénme - কী) 呢 (ne - প্রশ্নসূচক)？"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "是一些铅笔。",
-            "pinyin": "Shì yìxiē qiānbǐ.",
-            "pron": "শি ইসিয়ে ছিয়েনপি।",
-            "bn": "কয়েকটা পেন্সিল।",
-            "en": "Some pencils.",
-            "wordByWord": "是 (shì - হয়) 一些 (yìxiē - কয়েকটি) 铅笔 (qiānbǐ - পেন্সিল)।"
+            "hanzi": "好的，谢谢！",
+            "pinyin": "Hǎo de, xièxie!",
+            "pron": "হাও দা, সিয়েসিয়ে!",
+            "bn": "ঠিক আছে, ধন্যবাদ!",
+            "en": "OK. Thank you!",
+            "wordByWord": "好的 (hǎo de - ঠিক আছে)，谢谢 (xièxie - ধন্যবাদ)!"
           }
         ]
       },
       {
         "lessonCode": "13-2",
-        "title": "在教室 (শ্রেণিকক্ষে)",
+        "title": "在办公室 (অফিসে)",
         "newWords": [
-          { "hanzi": "班", "pinyin": "bān", "pron": "পান", "bn": "ক্লাস, ব্যাচ", "en": "class" },
+          { "hanzi": "手", "pinyin": "shǒu", "pron": "শৌ", "bn": "হাত", "en": "hand" },
+          { "hanzi": "拿", "pinyin": "ná", "pron": "না", "bn": "হাতে ধরা, নেওয়া", "en": "to hold, to take, to bring" },
+          { "hanzi": "铅笔", "pinyin": "qiānbǐ", "pron": "ছিয়েনপি", "bn": "পেন্সিল", "en": "pencil" },
+          { "hanzi": "杨笑笑", "pinyin": "Yáng Xiàoxiao", "pron": "ইয়াং সিয়াওসিয়াও", "bn": "ইয়াং সিয়াওসিয়াও (ব্যক্তির নাম)", "en": "name of a person" }
+        ],
+        "lines": [
+          {
+            "speaker": "A",
+            "hanzi": "那个正在说话的女孩儿是谁？",
+            "pinyin": "Nàge zhèngzài shuōhuà de nǚháir shì shéi?",
+            "pron": "নাগা ঝংজাই শুওহুয়া দা ন্যুহার শি শেই?",
+            "bn": "ওই যে মেয়েটা কথা বলছে, ও কে?",
+            "en": "Who is the girl speaking?",
+            "wordByWord": "那个 (nàge - ওই) 正在 (zhèngzài - এখন) 说话 (shuōhuà - কথা বলা) 的 (de - যে) 女孩儿 (nǚháir - মেয়ে) 是 (shì - হয়) 谁 (shéi - কে)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "我知道她的名字，她姓杨，叫杨笑笑，她姐姐是我同学。",
+            "pinyin": "Wǒ zhīdào tā de míngzi, tā xìng Yáng, jiào Yáng Xiàoxiao, tā jiějie shì wǒ tóngxué.",
+            "pron": "ও ঝিতাও থা দা মিংজি, থা সিং ইয়াং, চিয়াও ইয়াং সিয়াওসিয়াও, থা চিয়েচিয়ে শি ও থোংসুয়ে।",
+            "bn": "আমি ওর নাম জানি, ওর পদবি ইয়াং, নাম ইয়াং সিয়াওসিয়াও, ওর বড় বোন আমার সহপাঠী।",
+            "en": "I know her name. Her name is Yang Xiaoxiao. Yang is her family name. Her elder sister is my classmate.",
+            "wordByWord": "我 (wǒ - আমি) 知道 (zhīdào - জানি) 她的 (tā de - তার) 名字 (míngzi - নাম)，她 (tā - সে) 姓 (xìng - পদবি) 杨 (Yáng - ইয়াং)，叫 (jiào - নাম) 杨笑笑 (Yáng Xiàoxiao - ইয়াং সিয়াওসিয়াও)，她 (tā - তার) 姐姐 (jiějie - বড় বোন) 是 (shì - হয়) 我 (wǒ - আমার) 同学 (tóngxué - সহপাঠী)।"
+          },
+          {
+            "speaker": "A",
+            "hanzi": "那个手里拿着铅笔的呢？",
+            "pinyin": "Nàge shǒu li názhe qiānbǐ de ne?",
+            "pron": "নাগা শৌ লি নাঝো ছিয়েনপি দা না?",
+            "bn": "আর ওই যে হাতে পেন্সিল ধরে আছে সে?",
+            "en": "What about the girl with a pencil in her hand?",
+            "wordByWord": "那个 (nàge - ওই) 手里 (shǒu li - হাতে) 拿着 (názhe - ধরে আছে) 铅笔 (qiānbǐ - পেন্সিল) 的 (de - যে) 呢 (ne - প্রশ্নসূচক)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "我不认识。",
+            "pinyin": "Wǒ bù rènshi.",
+            "pron": "ও পু রেনশি।",
+            "bn": "আমি চিনি না।",
+            "en": "That one I don't know.",
+            "wordByWord": "我 (wǒ - আমি) 不 (bù - না) 认识 (rènshi - চেনা)।"
+          }
+        ]
+      },
+      {
+        "lessonCode": "13-3",
+        "title": "在运动场 (খেলার মাঠে)",
+        "newWords": [
+          { "hanzi": "班", "pinyin": "bān", "pron": "পান", "bn": "ক্লাস, গ্রেড, দল", "en": "class, grade, team" },
           { "hanzi": "长", "pinyin": "zhǎng", "pron": "ঝাং", "bn": "বেড়ে ওঠা, বড় হওয়া", "en": "to grow, to develop" },
           { "hanzi": "笑", "pinyin": "xiào", "pron": "সিয়াও", "bn": "হাসা", "en": "to smile, to laugh" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "听说你女朋友是你们班最漂亮的，是吗？",
-            "pinyin": "Tīngshuō nǐ nǚpéngyou shì nǐmen bān zuì piàoliang de, shì ma?",
-            "pron": "থিংসুও নি ন্যুফংইয়ৌ শি নিমেন পান জুই পিয়াওলিয়াং দা, শি মা?",
-            "bn": "শুনলাম তোমার গার্লফ্রেন্ড নাকি তোমাদের ক্লাসের সবচেয়ে সুন্দরী, তাই নাকি?",
-            "en": "I heard your girlfriend is the prettiest in your class, is that true?",
-            "wordByWord": "听说 (tīngshuō - শুনলাম) 你 (nǐ - তোমার) 女朋友 (nǚpéngyou - গার্লফ্রেন্ড) 是 (shì - হয়) 你们 (nǐmen - তোমাদের) 班 (bān - ক্লাস) 最 (zuì - সবচেয়ে) 漂亮的 (piàoliang de - সুন্দরী)，是吗 (shì ma - তাই নাকি)？"
+            "hanzi": "听说你有女朋友了？我认识她吗？",
+            "pinyin": "Tīngshuō nǐ yǒu nǚpéngyou le? Wǒ rènshi tā ma?",
+            "pron": "থিংসুও নি ইয়ৌ ন্যুফংইয়ৌ লা? ও রেনশি থা মা?",
+            "bn": "শুনলাম তোমার নাকি গার্লফ্রেন্ড হয়েছে? আমি কি তাকে চিনি?",
+            "en": "I heard you have a girlfriend now? Do I know her?",
+            "wordByWord": "听说 (tīngshuō - শুনলাম) 你 (nǐ - তোমার) 有 (yǒu - আছে) 女朋友 (nǚpéngyou - গার্লফ্রেন্ড) 了 (le - হয়েছে)? 我 (wǒ - আমি) 认识 (rènshi - চিনি) 她 (tā - তাকে) 吗 (ma - কি)？"
           },
           {
             "speaker": "B",
-            "hanzi": "是的，她长得非常漂亮，也很爱笑。",
-            "pinyin": "Shì de, tā zhǎng de fēicháng piàoliang, yě hěn ài xiào.",
-            "pron": "শি দা, থা ঝাং দা ফেইছাং পিয়াওলিয়াং, ইয়ে হেন আই সিয়াও।",
-            "bn": "হ্যাঁ, সে দেখতে খুবই সুন্দর, আর খুব হাসিখুশিও।",
-            "en": "Yes, she is very pretty and loves to smile.",
-            "wordByWord": "是的 (shì de - হ্যাঁ)，她 (tā - সে) 长得 (zhǎng de - দেখতে) 非常 (fēicháng - খুবই) 漂亮 (piàoliang - সুন্দর)，也 (yě - এবং/ও) 很 (hěn - খুব) 爱 (ài - ভালোবাসা/প্রিয়) 笑 (xiào - হাসা)।"
+            "hanzi": "就是我们班那个长着两个大眼睛，非常爱笑的女孩儿。",
+            "pinyin": "Jiù shì wǒmen bān nàge zhǎngzhe liǎng ge dà yǎnjing, fēicháng ài xiào de nǚháir.",
+            "pron": "চিউ শি ওমেন পান নাগা ঝাংঝো লিয়াং গা তা ইয়েনচিং, ফেইছাং আই সিয়াও দা ন্যুহার।",
+            "bn": "আমাদের ক্লাসের ওই যে বড় বড় চোখওয়ালা, খুব হাসিখুশি মেয়েটা।",
+            "en": "She is the girl in our class with big eyes and a smiling face.",
+            "wordByWord": "就是 (jiù shì - হলো সেই) 我们 (wǒmen - আমাদের) 班 (bān - ক্লাস) 那个 (nàge - ওই) 长着 (zhǎngzhe - আছে/জন্মানো) 两个 (liǎng ge - দুটি) 大眼睛 (dà yǎnjing - বড় চোখ)，非常 (fēicháng - খুব) 爱笑 (ài xiào - হাসিখুশি) 的 (de - যে) 女孩儿 (nǚháir - মেয়ে)।"
           },
           {
             "speaker": "A",
-            "hanzi": "那个笑着说话的女孩儿就是她吧？",
-            "pinyin": "Nàge xiàozhe shuō huà de nǚháir jiù shì tā ba?",
-            "pron": "নাগা সিয়াওঝো শুও হুয়া দা ন্যুহার চিউ শি থা বা?",
-            "bn": "ওই যে হাসতে হাসতে কথা বলছে ওই মেয়েটাই কি সে?",
-            "en": "Is that girl talking with a smile her?",
-            "wordByWord": "那个 (nàge - ওই) 笑着 (xiàozhe - হাসতে হাসতে) 说话 (shuō huà - কথা বলা) 的 (de - যে) 女孩儿 (nǚháir - মেয়ে) 就是 (jiù shì - সে-ই) 她 (tā - সে) 吧 (ba - অনুমান)？"
+            "hanzi": "她不是有男朋友吗？",
+            "pinyin": "Tā bú shì yǒu nánpéngyou ma?",
+            "pron": "থা পু শি ইয়ৌ নানফংইয়ৌ মা?",
+            "bn": "ওর কি আগে থেকেই বয়ফ্রেন্ড ছিল না?",
+            "en": "She's already got a boyfriend, hasn't she?",
+            "wordByWord": "她 (tā - তার) 不是 (bú shì - কি না) 有 (yǒu - আছে) 男朋友 (nánpéngyou - বয়ফ্রেন্ড) 吗 (ma - কি)？"
           },
           {
             "speaker": "B",
-            "hanzi": "不是，她穿着一件红衣服呢。",
-            "pinyin": "Bú shì, tā chuānzhe yí jiàn hóng yīfu ne.",
-            "pron": "পু শি, থা ছুয়ানঝো ই চিয়েন হোং ইফু না।",
-            "bn": "না, সে একটা লাল জামা পরে আছে।",
-            "en": "No, she is wearing a red dress.",
-            "wordByWord": "不是 (bú shì - না)，她 (tā - সে) 穿着 (chuānzhe - পরে আছে) 一 (yí - একটি) 件 (jiàn - টি) 红 (hóng - লাল) 衣服 (yīfu - জামা) 呢 (ne - অব্যয়)।"
+            "hanzi": "那个已经是她的前男友了。",
+            "pinyin": "Nàge yǐjīng shì tā de qián nányǒu le.",
+            "pron": "নাগা ইচিং শি থা দা ছিয়েন নানইয়ৌ লা।",
+            "bn": "ওটা এখন ওর প্রাক্তন বয়ফ্রেন্ড।",
+            "en": "That's her ex now.",
+            "wordByWord": "那个 (nàge - ওইটা) 已经 (yǐjīng - ইতিমধ্যে) 是 (shì - হয়) 她的 (tā de - তার) 前男友 (qián nányǒu - প্রাক্তন বয়ফ্রেন্ড) 了 (le - হয়ে গেছে)।"
           }
         ]
       },
       {
-        "lessonCode": "13-3",
-        "title": "在路上 (রাস্তায় দিকনির্দেশনা)",
+        "lessonCode": "13-4",
+        "title": "在路上 (রাস্তায়)",
         "newWords": [
           { "hanzi": "宾馆", "pinyin": "bīnguǎn", "pron": "পিনকুয়ান", "bn": "হোটেল", "en": "hotel" },
-          { "hanzi": "一直", "pinyin": "yìzhí", "pron": "ইঝি", "bn": "সোজা, একটানা", "en": "straight, continuously" },
-          { "hanzi": "往", "pinyin": "wǎng", "pron": "ওয়াং", "bn": "দিকে", "en": "towards, to" },
-          { "hanzi": "路口", "pinyin": "lùkǒu", "pron": "লুখৌ", "bn": "রাস্তার মোড়", "en": "crossing, intersection" }
+          { "hanzi": "一直", "pinyin": "yìzhí", "pron": "ইঝি", "bn": "সোজা, একটানা", "en": "straight, all along" },
+          { "hanzi": "往", "pinyin": "wǎng", "pron": "ওয়াং", "bn": "দিকে", "en": "to, towards" },
+          { "hanzi": "路口", "pinyin": "lùkǒu", "pron": "লুখৌ", "bn": "রাস্তার মোড়", "en": "crossing, crossroads" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "请问，去新京宾馆怎么走？",
-            "pinyin": "Qǐngwèn, qù Xīnjīng Bīnguǎn zěnme zǒu?",
-            "pron": "ছিংওয়েন, ছ্যু সিনচিং পিনকুয়ান জেনমা জৌ?",
-            "bn": "দয়া করে বলবেন, সিনচিং হোটেলে কীভাবে যেতে হয়?",
-            "en": "Excuse me, how do I get to Xinjing Hotel?",
-            "wordByWord": "请问 (qǐngwèn - দয়া করে বলবেন)，去 (qù - যাওয়া) 新京宾馆 (Xīnjīng Bīnguǎn - সিনচিং হোটেল) 怎么 (zěnme - কীভাবে) 走 (zǒu - যাওয়া/হাঁটা)？"
+            "hanzi": "请问，这儿离新京宾馆远吗？",
+            "pinyin": "Qǐngwèn, zhèr lí Xīnjīng Bīnguǎn yuǎn ma?",
+            "pron": "ছিংওয়েন, ঝার লি সিনচিং পিনকুয়ান ইয়ুয়ান মা?",
+            "bn": "দয়া করে বলবেন, এখান থেকে সিনচিং হোটেল কি দূরে?",
+            "en": "Excuse me, is Xinjing Hotel far away from here?",
+            "wordByWord": "请问 (qǐngwèn - দয়া করে বলবেন)，这儿 (zhèr - এখান) 离 (lí - থেকে) 新京宾馆 (Xīnjīng Bīnguǎn - সিনচিং হোটেল) 远 (yuǎn - দূরে) 吗 (ma - কি)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "不远，走路二十分钟就到。",
+            "pinyin": "Bù yuǎn, zǒu lù èrshí fēnzhōng jiù dào.",
+            "pron": "পু ইয়ুয়ান, জৌ লু আরশি ফেনচোং চিউ তাও।",
+            "bn": "দূরে না, হেঁটে বিশ মিনিট গেলেই পৌঁছে যাবেন।",
+            "en": "No, it's about a 20 minutes' walk.",
+            "wordByWord": "不远 (bù yuǎn - দূরে না)，走路 (zǒu lù - হাঁটা) 二十 (èrshí - বিশ) 分钟 (fēnzhōng - মিনিট) 就 (jiù - মধ্যেই) 到 (dào - পৌঁছানো)।"
+          },
+          {
+            "speaker": "A",
+            "hanzi": "你能告诉我怎么走吗？",
+            "pinyin": "Nǐ néng gàosu wǒ zěnme zǒu ma?",
+            "pron": "নি নং কাওসু ও জেনমা জৌ মা?",
+            "bn": "আপনি কি আমাকে বলে দিতে পারবেন কীভাবে যেতে হবে?",
+            "en": "Could you tell me how to get there?",
+            "wordByWord": "你 (nǐ - আপনি) 能 (néng - পারেন) 告诉 (gàosu - বলতে) 我 (wǒ - আমাকে) 怎么 (zěnme - কীভাবে) 走 (zǒu - যাওয়া) 吗 (ma - কি)？"
           },
           {
             "speaker": "B",
@@ -2567,71 +2613,8 @@
             "pinyin": "Cóng zhèr yìzhí wǎng qián zǒu, dàole qiánmiàn de lùkǒu zài wǎng yòu zǒu.",
             "pron": "ছোং ঝার ইঝি ওয়াং ছিয়েন জৌ, তাওলা ছিয়েনমিয়েন দা লুখৌ জাই ওয়াং ইয়ৌ জৌ।",
             "bn": "এখান থেকে সোজা সামনের দিকে যান, সামনের মোড়ে পৌঁছে ডান দিকে ঘুরুন।",
-            "en": "Go straight ahead from here, and turn right at the intersection ahead.",
+            "en": "Walk straight ahead from here and turn right at the first crossing.",
             "wordByWord": "从 (cóng - থেকে) 这儿 (zhèr - এখান) 一直 (yìzhí - সোজা) 往 (wǎng - দিকে) 前 (qián - সামনে) 走 (zǒu - যাওয়া)，到了 (dàole - পৌঁছালে) 前面 (qiánmiàn - সামনের) 的 (de - এর) 路口 (lùkǒu - মোড়) 再 (zài - তারপর) 往 (wǎng - দিকে) 右 (yòu - ডান) 走 (zǒu - যাওয়া)।"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "离这儿远吗？",
-            "pinyin": "Lí zhèr yuǎn ma?",
-            "pron": "লি ঝার ইয়ুয়ান মা?",
-            "bn": "এখান থেকে কি দূরে?",
-            "en": "Is it far from here?",
-            "wordByWord": "离 (lí - থেকে) 这儿 (zhèr - এখান) 远 (yuǎn - দূরে) 吗 (ma - কি)？"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "不远，走十分钟就到了。",
-            "pinyin": "Bù yuǎn, zǒu shí fēnzhōng jiù dào le.",
-            "pron": "পু ইয়ুয়ান, জৌ শি ফেনচোং চিউ তাও লা।",
-            "bn": "দূরে না, দশ মিনিট হাঁটলেই পৌঁছে যাবেন।",
-            "en": "Not far, 10 minutes' walk.",
-            "wordByWord": "不远 (bù yuǎn - দূরে না)，走 (zǒu - হাঁটা) 十 (shí - দশ) 分钟 (fēnzhōng - মিনিট) 就 (jiù - মধ্যেই) 到了 (dào le - পৌঁছে যাবেন)।"
-          }
-        ]
-      },
-      {
-        "lessonCode": "13-4",
-        "title": "在公司 (কোম্পানিতে)",
-        "newWords": [
-          { "hanzi": "杨笑笑", "pinyin": "Yáng Xiàoxiao", "pron": "ইয়াং সিয়াওসিয়াও", "bn": "ইয়াং সিয়াওসিয়াও (ব্যক্তির নাম)", "en": "name of a person" }
-        ],
-        "lines": [
-          {
-            "speaker": "A",
-            "hanzi": "你认识杨笑笑吗？",
-            "pinyin": "Nǐ rènshi Yáng Xiàoxiao ma?",
-            "pron": "নি রেনশি ইয়াং সিয়াওসিয়াও মা?",
-            "bn": "তুমি কি ইয়াং সিয়াওসিয়াওকে চেনো?",
-            "en": "Do you know Yang Xiaoxiao?",
-            "wordByWord": "你 (nǐ - তুমি) 认识 (rènshi - চেনা) 杨笑笑 (Yáng Xiàoxiao - ইয়াং সিয়াওসিয়াও) 吗 (ma - কি)？"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "认识，她不是我们公司的吗？",
-            "pinyin": "Rènshi, tā bú shì wǒmen gōngsī de ma?",
-            "pron": "রেনশি, থা পু শি ওমেন কোংসি দা মা?",
-            "bn": "চিনি, সে কি আমাদের কোম্পানিরই না?",
-            "en": "Yes, isn't she from our company?",
-            "wordByWord": "认识 (rènshi - চিনি)，她 (tā - সে) 不是 (bú shì - কি না) 我们 (wǒmen - আমাদের) 公司 (gōngsī - কোম্পানি) 的 (de - এর) 吗 (ma - কি)？"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "对，她就在那边坐着呢，手里拿着一本书。",
-            "pinyin": "Duì, tā jiù zài nàbiān zuòzhe ne, shǒuli názhe yì běn shū.",
-            "pron": "তুই, থা চিউ জাই নাপিয়েন জুওঝো না, শৌলি নাঝো ই পেন শু।",
-            "bn": "হ্যাঁ, ওই যে ওপাশে বসে আছে, হাতে একটা বই ধরা আছে।",
-            "en": "Yes, she is sitting right over there, holding a book in her hand.",
-            "wordByWord": "对 (duì - হ্যাঁ)，她 (tā - সে) 就 (jiù - ঠিক) 在 (zài - তে) 那边 (nàbiān - ওপাশে) 坐着 (zuòzhe - বসে আছে) 呢 (ne - অব্যয়)，手里 (shǒuli - হাতে) 拿着 (názhe - ধরে আছে) 一 (yì - এক) 本 (běn - খানা) 书 (shū - বই)।"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "我过去找她有点儿事。",
-            "pinyin": "Wǒ guòqù zhǎo tā yǒudiǎnr shì.",
-            "pron": "ও কুওছ্যু ঝাও থা ইয়ৌতিয়ার শি।",
-            "bn": "আমি ওর কাছে যাচ্ছি, একটু কাজ আছে।",
-            "en": "I'll go over to talk to her about something.",
-            "wordByWord": "我 (wǒ - আমি) 过去 (guòqù - ওদিকে যাওয়া) 找 (zhǎo - দেখা করা) 她 (tā - তার সাথে) 有点儿 (yǒudiǎnr - একটু) 事 (shì - কাজ)।"
           }
         ]
       }
@@ -2647,183 +2630,184 @@
     "lessons": [
       {
         "lessonCode": "14-1",
-        "title": "在教室 (শ্রেণিকক্ষে সিনেমা নিয়ে)",
+        "title": "在教室 (শ্রেণিকক্ষে)",
         "newWords": [
-          { "hanzi": "有意思", "pinyin": "yǒu yìsi", "pron": "ইয়ৌ ইসি", "bn": "মজার, আকর্ষণীয়", "en": "interesting, meaningful" },
-          { "hanzi": "但是", "pinyin": "dànshì", "pron": "তানশি", "bn": "কিন্তু", "en": "but, however" },
-          { "hanzi": "虽然", "pinyin": "suīrán", "pron": "সুইরান", "bn": "যদিও", "en": "although, though" }
+          { "hanzi": "有意思", "pinyin": "yǒu yìsi", "pron": "ইয়ৌ ইসি", "bn": "মজার, আকর্ষণীয়", "en": "interesting, fun" },
+          { "hanzi": "但是", "pinyin": "dànshì", "pron": "তানশি", "bn": "কিন্তু", "en": "but, still, yet" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "你看过那个电影吗？",
-            "pinyin": "Nǐ kànguo nàge diànyǐng ma?",
-            "pron": "নি খানকুও নাগা তিয়েনইং মা?",
+            "hanzi": "你看过那个电影没有？",
+            "pinyin": "Nǐ kànguo nàge diànyǐng méiyǒu?",
+            "pron": "নি খানকুও নাগা তিয়েনইং মেইয়ৌ?",
             "bn": "তুমি কি ওই সিনেমাটা দেখেছ?",
             "en": "Have you seen that movie?",
-            "wordByWord": "你 (nǐ - তুমি) 看过 (kànguo - কখনো দেখেছ) 那个 (nàge - ওই) 电影 (diànyǐng - সিনেমা) 吗 (ma - কি)？"
+            "wordByWord": "你 (nǐ - তুমি) 看过 (kànguo - কখনো দেখেছ) 那个 (nàge - ওই) 电影 (diànyǐng - সিনেমা) 没有 (méiyǒu - কি না)？"
           },
           {
             "speaker": "B",
-            "hanzi": "没有，听说很有意思。",
-            "pinyin": "Méiyǒu, tīngshuō hěn yǒu yìsi.",
-            "pron": "মেইয়ৌ, থিংসুও হেন ইয়ৌ ইসি।",
-            "bn": "না, শুনলাম নাকি খুব মজার।",
-            "en": "No, I heard it's very interesting.",
-            "wordByWord": "没有 (méiyǒu - না)，听说 (tīngshuō - শুনলাম) 很 (hěn - খুব) 有意思 (yǒu yìsi - মজার/আকর্ষণীয়)।"
+            "hanzi": "没看过，听说很有意思。",
+            "pinyin": "Méi kànguo, tīngshuō hěn yǒu yìsi.",
+            "pron": "মেই খানকুও, থিংসুও হেন ইয়ৌ ইসি।",
+            "bn": "দেখিনি, শুনলাম নাকি খুব দারুণ।",
+            "en": "No, I was told it is fantastic.",
+            "wordByWord": "没看过 (méi kànguo - দেখিনি)，听说 (tīngshuō - শুনলাম) 很 (hěn - খুব) 有意思 (yǒu yìsi - মজার/আকর্ষণীয়)।"
           },
           {
             "speaker": "A",
-            "hanzi": "那我们明天一起去看吧？",
-            "pinyin": "Nà wǒmen míngtiān yìqǐ qù kàn ba?",
-            "pron": "না ওমেন মিংথিয়েন ইছি ছ্যু খান বা?",
-            "bn": "তাহলে চলো আগামীকাল একসাথে দেখতে যাই?",
-            "en": "Then let's go see it together tomorrow?",
-            "wordByWord": "那 (nà - তাহলে) 我们 (wǒmen - আমরা) 明天 (míngtiān - আগামীকাল) 一起 (yìqǐ - একসাথে) 去 (qù - যাওয়া) 看 (kàn - দেখা) 吧 (ba - প্রস্তাব)？"
+            "hanzi": "那我们下个星期一起去看吧？",
+            "pinyin": "Nà wǒmen xià ge xīngqī yìqǐ qù kàn ba?",
+            "pron": "না ওমেন সিয়া গা সিংছি ইছি ছ্যু খান বা?",
+            "bn": "তাহলে আমরা আগামী সপ্তাহে একসাথে দেখতে যাই না কেন?",
+            "en": "Why don't we see it together next week?",
+            "wordByWord": "那 (nà - তাহলে) 我们 (wǒmen - আমরা) 下个星期 (xià ge xīngqī - আগামী সপ্তাহে) 一起 (yìqǐ - একসাথে) 去 (qù - যাওয়া) 看 (kàn - দেখা) 吧 (ba - প্রস্তাব)？"
           },
           {
             "speaker": "B",
-            "hanzi": "虽然我也很想去，但是明天我要准备考试，没时间。",
-            "pinyin": "Suīrán wǒ yě hěn xiǎng qù, dànshì míngtiān wǒ yào zhǔnbèi kǎoshì, méi shíjiān.",
-            "pron": "সুইরান ও ইয়ে হেন সিয়াং ছ্যু, তানশি মিংথিয়েন ও ইয়াও ঝুনপেই খাওশি, মেই শিচিয়েন।",
-            "bn": "যদিও আমারও খুব যেতে ইচ্ছে করছে, কিন্তু আগামীকাল আমাকে পরীক্ষার প্রস্তুতি নিতে হবে, সময় নেই।",
-            "en": "Although I really want to go too, I have to prepare for an exam tomorrow and have no time.",
-            "wordByWord": "虽然 (suīrán - যদিও) 我 (wǒ - আমি) 也 (yě - ও) 很 (hěn - খুব) 想 (xiǎng - চাওয়া) 去 (qù - যাওয়া)，但是 (dànshì - কিন্তু) 明天 (míngtiān - আগামীকাল) 我 (wǒ - আমাকে) 要 (yào - হবে) 准备 (zhǔnbèi - প্রস্তুতি নেওয়া) 考试 (kǎoshì - পরীক্ষা)，没 (méi - নেই) 时间 (shíjiān - সময়)।"
+            "hanzi": "可以，但是我女朋友也想去。",
+            "pinyin": "Kěyǐ, dànshì wǒ nǚpéngyou yě xiǎng qù.",
+            "pron": "খোই, তানশি ও ন্যুফংইয়ৌ ইয়ে সিয়াং ছ্যু।",
+            "bn": "ঠিক আছে, কিন্তু আমার গার্লফ্রেন্ডও যেতে চায়।",
+            "en": "OK. But my girlfriend also wants to go.",
+            "wordByWord": "可以 (kěyǐ - ঠিক আছে)，但是 (dànshì - কিন্তু) 我 (wǒ - আমার) 女朋友 (nǚpéngyou - গার্লফ্রেন্ড) 也 (yě - ও) 想 (xiǎng - চায়) 去 (qù - যেতে)।"
           }
         ]
       },
       {
         "lessonCode": "14-2",
-        "title": "在办公室 (অফিসে ভ্রমণ নিয়ে)",
+        "title": "在办公室 (অফিসে)",
         "newWords": [
-          { "hanzi": "次", "pinyin": "cì", "pron": "ছি", "bn": "বার (সংখ্যার একক)", "en": "time (measure word for frequency)" },
-          { "hanzi": "玩儿", "pinyin": "wánr", "pron": "ওয়ার", "bn": "মজা করা, ঘুরতে যাওয়া", "en": "to play, to have fun" },
-          { "hanzi": "晴", "pinyin": "qíng", "pron": "ছিং", "bn": "রৌদ্রোজ্জ্বল, পরিষ্কার আকাশ", "en": "sunny, clear" }
+          { "hanzi": "虽然", "pinyin": "suīrán", "pron": "সুইরান", "bn": "যদিও", "en": "although, though" },
+          { "hanzi": "次", "pinyin": "cì", "pron": "ছি", "bn": "বার (সংখ্যার একক)", "en": "time" },
+          { "hanzi": "玩儿", "pinyin": "wánr", "pron": "ওয়ার", "bn": "মজা করা, ঘুরতে যাওয়া", "en": "to play, to have fun" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "你去过北京吗？",
-            "pinyin": "Nǐ qùguo Běijīng ma?",
-            "pron": "নি ছ্যুকুও পেইচিং মা?",
-            "bn": "তুমি কি কখনো বেইজিং গিয়েছ?",
-            "en": "Have you ever been to Beijing?",
-            "wordByWord": "你 (nǐ - তুমি) 去过 (qùguo - কখনো গিয়েছ) 北京 (Běijīng - বেইজিং) 吗 (ma - কি)？"
+            "hanzi": "听说你去过中国，还想去吗？",
+            "pinyin": "Tīngshuō nǐ qùguo Zhōngguó, hái xiǎng qù ma?",
+            "pron": "থিংসুও নি ছ্যুকুও চোংকুও, হাই সিয়াং ছ্যু মা?",
+            "bn": "শুনলাম তুমি নাকি চীনে গিয়েছ, আবার যেতে চাও?",
+            "en": "It's said you've been to China. Do you want to go there again?",
+            "wordByWord": "听说 (tīngshuō - শুনলাম) 你 (nǐ - তুমি) 去过 (qùguo - গিয়েছ) 中国 (Zhōngguó - চীন)，还 (hái - আবার/এখনও) 想 (xiǎng - চাও) 去 (qù - যেতে) 吗 (ma - কি)？"
           },
           {
             "speaker": "B",
-            "hanzi": "我去过一次，是去年和朋友一起去的。",
-            "pinyin": "Wǒ qùguo yí cì, shì qùnián hé péngyou yìqǐ qù de.",
-            "pron": "ও ছ্যুকুও ই ছি, শি ছ্যুনিয়েন হো ফংইয়ৌ ইছি ছ্যু দা।",
-            "bn": "আমি একবার গিয়েছি, গত বছর বন্ধুর সাথে গিয়েছিলাম।",
-            "en": "I've been there once, last year with my friends.",
-            "wordByWord": "我 (wǒ - আমি) 去过 (qùguo - গিয়েছি) 一 (yí - এক) 次 (cì - বার)，是 (shì - ছিল) 去年 (qùnián - গত বছর) 和 (hé - সাথে) 朋友 (péngyou - বন্ধু) 一起 (yìqǐ - একসাথে) 去 (qù - যাওয়া) 的 (de - অতীত)।"
+            "hanzi": "我虽然去过好几次，但是还想再去玩儿玩儿。",
+            "pinyin": "Wǒ suīrán qùguo hǎo jǐ cì, dànshì hái xiǎng zài qù wánrwanr.",
+            "pron": "ও সুইরান ছ্যুকুও হাও চি ছি, তানশি হাই সিয়াং জাই ছ্যু ওয়ারওয়ার।",
+            "bn": "যদিও আমি বেশ কয়েকবার গিয়েছি, কিন্তু আবারও ঘুরতে যেতে চাই।",
+            "en": "Though I've been there several times, I still want to go for pleasure again.",
+            "wordByWord": "我 (wǒ - আমি) 虽然 (suīrán - যদিও) 去过 (qùguo - গিয়েছি) 好几次 (hǎo jǐ cì - বেশ কয়েকবার)，但是 (dànshì - কিন্তু) 还 (hái - এখনও) 想 (xiǎng - চাই) 再 (zài - আবার) 去 (qù - যেতে) 玩儿玩儿 (wánrwanr - একটু ঘুরতে/মজা করতে)।"
           },
           {
             "speaker": "A",
-            "hanzi": "你们玩儿得怎么样？",
-            "pinyin": "Nǐmen wánr de zěnmeyàng?",
-            "pron": "নিমেন ওয়ার দা জেনমাইয়াং?",
-            "bn": "তোমরা কেমন মজা করলে?",
-            "en": "How was your trip?",
-            "wordByWord": "你们 (nǐmen - তোমরা) 玩儿 (wánr - ঘুরতে যাওয়া/মজা করা) 得 (de - অব্যয়) 怎么样 (zěnmeyàng - কেমন)？"
+            "hanzi": "那我们一起去吧。",
+            "pinyin": "Nà wǒmen yìqǐ qù ba.",
+            "pron": "না ওমেন ইছি ছ্যু বা।",
+            "bn": "তাহলে চলো আমরা একসাথে যাই।",
+            "en": "Let's go together.",
+            "wordByWord": "那 (nà - তাহলে) 我们 (wǒmen - আমরা) 一起 (yìqǐ - একসাথে) 去 (qù - যাওয়া) 吧 (ba - প্রস্তাব)।"
           },
           {
             "speaker": "B",
-            "hanzi": "非常好，那几天都是晴天，我们去了很多地方。",
-            "pinyin": "Fēicháng hǎo, nà jǐ tiān dōu shì qíngtiān, wǒmen qùle hěn duō dìfang.",
-            "pron": "ফেইছাং হাও, না চি থিয়েন তৌ শি ছিংথিয়েন, ওমেন ছ্যুলা হেন তুও তিফাং।",
-            "bn": "দারুণ কেটেছে, ওই কয়দিন আকাশ খুব পরিষ্কার ছিল, আমরা অনেক জায়গায় ঘুরেছি।",
-            "en": "Very good, those days were all sunny, and we visited many places.",
-            "wordByWord": "非常 (fēicháng - অত্যন্ত) 好 (hǎo - ভালো)，那 (nà - ওই) 几天 (jǐ tiān - কয়েকদিন) 都 (dōu - সব) 是 (shì - ছিল) 晴天 (qíngtiān - রৌদ্রোজ্জ্বল দিন)，我们 (wǒmen - আমরা) 去了 (qùle - গিয়েছিলাম) 很多 (hěn duō - অনেক) 地方 (dìfang - জায়গা)।"
+            "hanzi": "好啊，到时候我给你打电话。",
+            "pinyin": "Hǎo a, dào shíhou wǒ gěi nǐ dǎ diànhuà.",
+            "pron": "হাও আ, তাও শিহৌ ও কেই নি তা তিয়েনহুয়া।",
+            "bn": "দারুণ, সময় হলে আমি তোমাকে ফোন করব।",
+            "en": "Great. I'll call you then.",
+            "wordByWord": "好啊 (hǎo a - দারুণ)，到时候 (dào shíhou - সময় হলে) 我 (wǒ - আমি) 给 (gěi - কে) 你 (nǐ - তোমাকে) 打电话 (dǎ diànhuà - ফোন করা)।"
           }
         ]
       },
       {
         "lessonCode": "14-3",
-        "title": "在商店 (দোকানে ফল কেনা)",
+        "title": "在房间 (রুমে)",
+        "newWords": [
+          { "hanzi": "晴", "pinyin": "qíng", "pron": "ছিং", "bn": "রৌদ্রোজ্জ্বল, পরিষ্কার আকাশ", "en": "sunny, fine, clear" }
+        ],
+        "lines": [
+          {
+            "speaker": "A",
+            "hanzi": "明天天气怎么样？",
+            "pinyin": "Míngtiān tiānqì zěnmeyàng?",
+            "pron": "মিংথিয়েন থিয়েনছি জেনমাইয়াং?",
+            "bn": "আগামীকালের আবহাওয়া কেমন থাকবে?",
+            "en": "How will the weather be tomorrow?",
+            "wordByWord": "明天 (míngtiān - আগামীকাল) 天气 (tiānqì - আবহাওয়া) 怎么样 (zěnmeyàng - কেমন)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "虽然是晴天，但是很冷。",
+            "pinyin": "Suīrán shì qíngtiān, dànshì hěn lěng.",
+            "pron": "সুইরান শি ছিংথিয়েন, তানশি হেন লং।",
+            "bn": "যদিও আকাশ পরিষ্কার থাকবে, কিন্তু বেশ ঠান্ডা পড়বে।",
+            "en": "It will be fine, but cold.",
+            "wordByWord": "虽然 (suīrán - যদিও) 是 (shì - হবে) 晴天 (qíngtiān - পরিষ্কার আকাশ)，但是 (dànshì - কিন্তু) 很 (hěn - খুব) 冷 (lěng - ঠান্ডা)।"
+          },
+          {
+            "speaker": "A",
+            "hanzi": "那还能去跑步吗？",
+            "pinyin": "Nà hái néng qù pǎo bù ma?",
+            "pron": "না হাই নং ছ্যু ফাও পু মা?",
+            "bn": "তাহলে কি দৌড়াতে যাওয়া যাবে?",
+            "en": "In that case, is it OK to go jogging?",
+            "wordByWord": "那 (nà - তাহলে) 还 (hái - কি) 能 (néng - পারা) 去 (qù - যাওয়া) 跑步 (pǎo bù - দৌড়ানো) 吗 (ma - কি)？"
+          },
+          {
+            "speaker": "B",
+            "hanzi": "可以，但是你自己去吧，我还有很多事情要做。",
+            "pinyin": "Kěyǐ, dànshì nǐ zìjǐ qù ba, wǒ hái yǒu hěn duō shìqing yào zuò.",
+            "pron": "খোই, তানশি নি জিজি ছ্যু বা, ও হাই ইয়ৌ হেন তুও শিছিং ইয়াও জুও।",
+            "bn": "যাবে, কিন্তু তুমি একাই যাও, আমার এখনও অনেক কাজ করার বাকি আছে।",
+            "en": "I think so. But I'm afraid you have to go by yourself because I have a lot of work to do.",
+            "wordByWord": "可以 (kěyǐ - যাবে)，但是 (dànshì - কিন্তু) 你 (nǐ - তুমি) 自己 (zìjǐ - নিজে) 去 (qù - যাও) 吧 (ba - অনুরোধ)，我 (wǒ - আমার) 还有 (hái yǒu - এখনও আছে) 很多 (hěn duō - অনেক) 事情 (shìqing - কাজ) 要 (yào - হবে) 做 (zuò - করা)।"
+          }
+        ]
+      },
+      {
+        "lessonCode": "14-4",
+        "title": "在商店 (দোকানে)",
         "newWords": [
           { "hanzi": "百", "pinyin": "bǎi", "pron": "পাই", "bn": "শত (১০০)", "en": "hundred" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "这儿的西瓜真不错，你吃过吗？",
-            "pinyin": "Zhèr de xīguā zhēn búcuò, nǐ chīguo ma?",
-            "pron": "ঝার দা সিকুয়া ঝেন পুছুও, নি ছিকুও মা?",
-            "bn": "এখানকার তরমুজ সত্যিই খুব ভালো, তুমি কি কখনো খেয়েছ?",
-            "en": "The watermelons here are really good, have you tried them?",
-            "wordByWord": "这儿 (zhèr - এখান) 的 (de - এর) 西瓜 (xīguā - তরমুজ) 真 (zhēn - সত্যিই) 不错 (búcuò - বেশ ভালো)，你 (nǐ - তুমি) 吃过 (chīguo - কখনো খেয়েছ) 吗 (ma - কি)？"
+            "hanzi": "你在这个商店买过东西没有？",
+            "pinyin": "Nǐ zài zhège shāngdiàn mǎiguo dōngxi méiyǒu?",
+            "pron": "নি জাই ঝেগা শাংতিয়েন মাইকুও তোংসি মেইয়ৌ?",
+            "bn": "তুমি কি এই দোকানে কখনো কিছু কিনেছ?",
+            "en": "Have you ever bought anything in this store?",
+            "wordByWord": "你 (nǐ - তুমি) 在 (zài - তে) 这个 (zhège - এই) 商店 (shāngdiàn - দোকান) 买过 (mǎiguo - কখনো কিনেছ) 东西 (dōngxi - জিনিস) 没有 (méiyǒu - কি না)？"
           },
           {
             "speaker": "B",
-            "hanzi": "吃过，我买过好几次了，虽然贵了一点儿，但是非常甜。",
-            "pinyin": "Chīguo, wǒ mǎiguo hǎo jǐ cì le, suīrán guì le yìdiǎnr, dànshì fēicháng tián.",
-            "pron": "ছিকুও, ও মাইকুও হাও চি ছি লা, সুইরান কুই লা ইতিয়ার, তানশি ফেইছাং থিয়েন।",
-            "bn": "খেয়েছি, আমি বেশ কয়েকবার কিনেছি, যদিও দাম একটু বেশি, কিন্তু দারুণ মিষ্টি।",
-            "en": "Yes, I've bought them several times. Although a bit expensive, they are very sweet.",
-            "wordByWord": "吃过 (chīguo - খেয়েছি)，我 (wǒ - আমি) 买过 (mǎiguo - কিনেছি) 好几次 (hǎo jǐ cì - বেশ কয়েকবার) 了 (le - হয়েছে)，虽然 (suīrán - যদিও) 贵 (guì - দামি) 了 (le - হয়েছে) 一点儿 (yìdiǎnr - একটু)，但是 (dànshì - কিন্তু) 非常 (fēicháng - অত্যন্ত) 甜 (tián - মিষ্টি)।"
+            "hanzi": "买过一次，这儿的东西还可以，就是不便宜。",
+            "pinyin": "Mǎiguo yí cì, zhèr de dōngxi hái kěyǐ, jiùshì bù piányi.",
+            "pron": "মাইকুও ই ছি, ঝার দা তোংসি হাই খোই, চিউশি পু ফিয়েনই।",
+            "bn": "একবার কিনেছি, এখানকার জিনিস মোটামুটি ভালো, তবে সস্তা না।",
+            "en": "Yes, once. Things here are pretty good, not cheap though.",
+            "wordByWord": "买过 (mǎiguo - কিনেছি) 一次 (yí cì - একবার)，这儿 (zhèr - এখান) 的 (de - এর) 东西 (dōngxi - জিনিস) 还可以 (hái kěyǐ - মোটামুটি ভালো)，就是 (jiùshì - তবে) 不便宜 (bù piányi - সস্তা নয়)।"
           },
           {
             "speaker": "A",
-            "hanzi": "那我们也买一个吧。",
-            "pinyin": "Nà wǒmen yě mǎi yí ge ba.",
-            "pron": "না ওমেন ইয়ে মাই ই গা বা।",
-            "bn": "তাহলে চলো আমরাও একটা কিনি।",
-            "en": "Then let's buy one too.",
-            "wordByWord": "那 (nà - তাহলে) 我们 (wǒmen - আমরা) 也 (yě - ও) 买 (mǎi - কেনা) 一个 (yí ge - একটি) 吧 (ba - প্রস্তাব)।"
+            "hanzi": "我喜欢这件衣服，但是觉得有点儿贵。",
+            "pinyin": "Wǒ xǐhuan zhè jiàn yīfu, dànshì juéde yǒudiǎnr guì.",
+            "pron": "ও সিহুয়ান ঝে চিয়েন ইফু, তানশি চুয়েদা ইয়ৌতিয়ার কুই।",
+            "bn": "আমার এই পোশাকটা পছন্দ হয়েছে, কিন্তু দামটা একটু বেশি মনে হচ্ছে।",
+            "en": "I like this garment, but I think it's a little expensive.",
+            "wordByWord": "我 (wǒ - আমার) 喜欢 (xǐhuan - পছন্দ) 这件 (zhè jiàn - এই) 衣服 (yīfu - পোশাক)，但是 (dànshì - কিন্তু) 觉得 (juéde - মনে হচ্ছে) 有点儿 (yǒudiǎnr - একটু) 贵 (guì - দামি)।"
           },
           {
             "speaker": "B",
-            "hanzi": "好，我带了一百块钱，够了。",
-            "pinyin": "Hǎo, wǒ dàile yìbǎi kuài qián, gòu le.",
-            "pron": "হাও, ও তাইলা ইপাই খুয়াই ছিয়েন, কৌ লা।",
-            "bn": "ঠিক আছে, আমি একশ ইউয়ান সাথে এনেছি, হয়ে যাবে।",
-            "en": "Okay, I brought 100 yuan, that's enough.",
-            "wordByWord": "好 (hǎo - ঠিক আছে)，我 (wǒ - আমি) 带了 (dàile - সাথে এনেছি) 一百 (yìbǎi - একশ) 块 (kuài - ইউয়ান) 钱 (qián - টাকা)，够了 (gòu le - যথেষ্ট হয়েছে)।"
-          }
-        ]
-      },
-      {
-        "lessonCode": "14-4",
-        "title": "在学校 (স্কুলে ক্লাস নিয়ে)",
-        "newWords": [],
-        "lines": [
-          {
-            "speaker": "A",
-            "hanzi": "你听过王老师的课吗？",
-            "pinyin": "Nǐ tīngguo Wáng lǎoshī de kè ma?",
-            "pron": "নি থিংকুও ওয়াং লাওশি দা খো মা?",
-            "bn": "তুমি কি কখনো শিক্ষক ওয়াংয়ের ক্লাস করেছ?",
-            "en": "Have you ever attended Professor Wang's class?",
-            "wordByWord": "你 (nǐ - তুমি) 听过 (tīngguo - শুনেছ/করেছ) 王老师 (Wáng lǎoshī - শিক্ষক ওয়াং) 的 (de - এর) 课 (kè - ক্লাস) 吗 (ma - কি)？"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "听过两次，他讲得很有意思。",
-            "pinyin": "Tīngguo liǎng cì, tā jiǎng de hěn yǒu yìsi.",
-            "pron": "থিংকুও লিয়াং ছি, থা চিয়াং দা হেন ইয়ৌ ইসি।",
-            "bn": "দুইবার করেছি, উনি খুব মজা করে পড়ান।",
-            "en": "Twice, his lectures are very interesting.",
-            "wordByWord": "听过 (tīngguo - করেছি) 两 (liǎng - দুই) 次 (cì - বার)，他 (tā - তিনি) 讲 (jiǎng - পড়ানো/বলা) 得 (de - অব্যয়) 很 (hěn - খুব) 有意思 (yǒu yìsi - আকর্ষণীয়/মজার)।"
-          },
-          {
-            "speaker": "A",
-            "hanzi": "今天下午他有课，我们一起去听听吧。",
-            "pinyin": "Jīntiān xiàwǔ tā yǒu kè, wǒmen yìqǐ qù tīngting ba.",
-            "pron": "চিনথিয়েন সিয়াউ থা ইয়ৌ খো, ওমেন ইছি ছ্যু থিংথিং বা।",
-            "bn": "আজ বিকেলে ওনার ক্লাস আছে, চলো একসাথে গিয়ে শুনি।",
-            "en": "He has a class this afternoon, let's go listen together.",
-            "wordByWord": "今天 (jīntiān - আজ) 下午 (xiàwǔ - বিকেলে) 他 (tā - তার) 有 (yǒu - আছে) 课 (kè - ক্লাস)，我们 (wǒmen - আমরা) 一起 (yìqǐ - একসাথে) 去 (qù - যাওয়া) 听听 (tīngting - একটু শোনা) 吧 (ba - প্রস্তাব)।"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "好啊，几点开始？",
-            "pinyin": "Hǎo a, jǐ diǎn kāishǐ?",
-            "pron": "হাও আ, চি তিয়েন খাইশি?",
-            "bn": "বেশ তো, কয়টায় শুরু হবে?",
-            "en": "Great, what time does it start?",
-            "wordByWord": "好啊 (hǎo a - বেশ তো)，几点 (jǐ diǎn - কয়টায়) 开始 (kāishǐ - শুরু হওয়া)？"
+            "hanzi": "两百块还可以，喜欢就买吧。",
+            "pinyin": "Liǎngbǎi kuài hái kěyǐ, xǐhuan jiù mǎi ba.",
+            "pron": "লিয়াংপাই খুয়াই হাই খোই, সিহুয়ান চিউ মাই বা।",
+            "bn": "দুইশ ইউয়ান তো ঠিকই আছে, পছন্দ হলে কিনে ফেলো।",
+            "en": "Two hundred yuan is not that expensive. If you like it, just buy it.",
+            "wordByWord": "两百 (liǎngbǎi - দুইশ) 块 (kuài - ইউয়ান) 还可以 (hái kěyǐ - চলে/ঠিক আছে)，喜欢 (xǐhuan - পছন্দ) 就 (jiù - তবে) 买 (mǎi - কেনা) 吧 (ba - পরামর্শ)।"
           }
         ]
       }
@@ -2844,54 +2828,53 @@
           { "hanzi": "日", "pinyin": "rì", "pron": "রি", "bn": "দিন, তারিখ", "en": "day, date" },
           { "hanzi": "新年", "pinyin": "xīnnián", "pron": "সিননিয়েন", "bn": "নতুন বছর", "en": "New Year" },
           { "hanzi": "票", "pinyin": "piào", "pron": "ফিয়াও", "bn": "টিকিট", "en": "ticket" },
-          { "hanzi": "火车站", "pinyin": "huǒchēzhàn", "pron": "হুওছোঝান", "bn": "রেলস্টেশন", "en": "railway station" },
-          { "hanzi": "大家", "pinyin": "dàjiā", "pron": "তাচিয়া", "bn": "সবাই", "en": "everyone, everybody" }
+          { "hanzi": "火车站", "pinyin": "huǒchēzhàn", "pron": "হুওছোঝান", "bn": "রেলওয়ে স্টেশন", "en": "railway station" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "今天几月几日？",
-            "pinyin": "Jīntiān jǐ yuè jǐ rì?",
-            "pron": "চিনথিয়েন চি ইয়ুয়ে চি রি?",
-            "bn": "আজ কোন মাসের কত তারিখ?",
-            "en": "What's the date today?",
-            "wordByWord": "今天 (jīntiān - আজ) 几月 (jǐ yuè - কোন মাস) 几日 (jǐ rì - কত তারিখ)？"
+            "hanzi": "今天是12月20日，新年就要到了。",
+            "pinyin": "Jīntiān shì shí'èr yuè èrshí rì, xīnnián jiù yào dào le.",
+            "pron": "চিনথিয়েন শি শিআর ইয়ুয়ে আরশি রি, সিননিয়েন চিউ ইয়াও তাও লা।",
+            "bn": "আজ ২০শে ডিসেম্বর, নতুন বছর চলে আসছে।",
+            "en": "Today is December 20th. The New Year is coming.",
+            "wordByWord": "今天 (jīntiān - আজ) 是 (shì - হয়) 12月 (shí'èr yuè - ডিসেম্বর) 20日 (èrshí rì - ২০ তারিখ)，新年 (xīnnián - নতুন বছর) 就要 (jiù yào - শীঘ্রই) 到了 (dào le - চলে আসছে)।"
           },
           {
             "speaker": "B",
-            "hanzi": "12月20日，新年就要到了。",
-            "pinyin": "Shí'èr yuè èrshí rì, xīnnián jiù yào dào le.",
-            "pron": "শিআর ইয়ুয়ে আরশি রি, সিননিয়েন চিউ ইয়াও তাও লা।",
-            "bn": "২০শে ডিসেম্বর, নতুন বছর প্রায় চলেই এসেছে।",
-            "en": "December 20th, the New Year is coming soon.",
-            "wordByWord": "12月 (shí'èr yuè - ডিসেম্বর) 20日 (èrshí rì - ২০ তারিখ)，新年 (xīnnián - নতুন বছর) 就要 (jiù yào - শীঘ্রই) 到了 (dào le - চলে আসছে)।"
+            "hanzi": "新年你准备做什么？",
+            "pinyin": "Xīnnián nǐ zhǔnbèi zuò shénme?",
+            "pron": "সিননিয়েন নি ঝুনপেই জুও শেনমা?",
+            "bn": "নতুন বছরে তোমার কী করার পরিকল্পনা আছে?",
+            "en": "What plans do you have?",
+            "wordByWord": "新年 (xīnnián - নতুন বছরে) 你 (nǐ - তুমি) 准备 (zhǔnbèi - পরিকল্পনা করা) 做 (zuò - করা) 什么 (shénme - কী)？"
           },
           {
             "speaker": "A",
-            "hanzi": "新年你准备去哪儿玩儿？",
-            "pinyin": "Xīnnián nǐ zhǔnbèi qù nǎr wánr?",
-            "pron": "সিননিয়েন নি ঝুনপেই ছ্যু নার ওয়ার?",
-            "bn": "নতুন বছরে তুমি কোথায় ঘুরতে যাওয়ার পরিকল্পনা করছ?",
-            "en": "Where are you planning to go for the New Year?",
-            "wordByWord": "新年 (xīnnián - নতুন বছরে) 你 (nǐ - তুমি) 准备 (zhǔnbèi - পরিকল্পনা করা) 去 (qù - যাওয়া) 哪儿 (nǎr - কোথায়) 玩儿 (wánr - ঘুরতে যাওয়া)？"
+            "hanzi": "我想去北京旅游。北京很不错，我去过一次。",
+            "pinyin": "Wǒ xiǎng qù Běijīng lǚyóu. Běijīng hěn búcuò, wǒ qùguo yí cì.",
+            "pron": "ও সিয়াং ছ্যু পেইচিং ল্যুইয়ৌ। পেইচিং হেন পুছুও, ও ছ্যুকুও ই ছি।",
+            "bn": "আমি বেইজিংয়ে ঘুরতে যেতে চাই। বেইজিং খুব সুন্দর জায়গা, আমি একবার গিয়েছি।",
+            "en": "I want to take a trip to Beijing. Beijing is a nice place. I've been there once.",
+            "wordByWord": "我 (wǒ - আমি) 想 (xiǎng - চাই) 去 (qù - যেতে) 北京 (Běijīng - বেইজিং) 旅游 (lǚyóu - ভ্রমণ করা)। 北京 (Běijīng - বেইজিং) 很不错 (hěn búcuò - খুব ভালো)，我 (wǒ - আমি) 去过 (qùguo - গিয়েছি) 一次 (yí cì - একবার)।"
           },
           {
             "speaker": "B",
-            "hanzi": "我要回家，我已经买好火车票了。明天去火车站拿票。",
-            "pinyin": "Wǒ yào huí jiā, wǒ yǐjīng mǎihǎo huǒchēpiào le. Míngtiān qù huǒchēzhàn ná piào.",
-            "pron": "ও ইয়াও হুই চিয়া, ও ইচিং মাইহাও হুওছোফিয়াও লা। মিংথিয়েন ছ্যু হুওছোঝান না ফিয়াও।",
-            "bn": "আমি বাড়ি যাব, ইতিমধ্যে ট্রেনের টিকিট কিনে ফেলেছি। আগামীকাল স্টেশনে গিয়ে টিকিট সংগ্রহ করব।",
-            "en": "I'm going home. I've already bought the train ticket. I'll pick it up at the station tomorrow.",
-            "wordByWord": "我 (wǒ - আমি) 要 (yào - যাব) 回家 (huí jiā - বাড়ি ফেরা)，我 (wǒ - আমি) 已经 (yǐjīng - ইতিমধ্যে) 买好 (mǎihǎo - কিনে ফেলেছি) 火车票 (huǒchēpiào - ট্রেনের টিকিট) 了 (le - হয়েছে)। 明天 (míngtiān - আগামীকাল) 去 (qù - যাওয়া) 火车站 (huǒchēzhàn - রেলস্টেশন) 拿 (ná - সংগ্রহ করা) 票 (piào - টিকিট)।"
+            "hanzi": "你买票了吗？",
+            "pinyin": "Nǐ mǎi piào le ma?",
+            "pron": "নি মাই ফিয়াও লা মা?",
+            "bn": "তুমি কি টিকিট কিনেছ?",
+            "en": "Have you bought the ticket?",
+            "wordByWord": "你 (nǐ - তুমি) 买 (mǎi - কেনা) 票 (piào - টিকিট) 了 (le - হয়েছে) 吗 (ma - কি)？"
           },
           {
             "speaker": "A",
-            "hanzi": "大家都回家过新年。",
-            "pinyin": "Dàjiā dōu huí jiā guò xīnnián.",
-            "pron": "তাচিয়া তৌ হুই চিয়া কুও সিননিয়েন।",
-            "bn": "সবাই নতুন বছর উদযাপন করতে বাড়ি ফিরছে।",
-            "en": "Everyone goes home to celebrate the New Year.",
-            "wordByWord": "大家 (dàjiā - সবাই) 都 (dōu - সব) 回家 (huí jiā - বাড়ি ফেরা) 过 (guò - উদযাপন করা) 新年 (xīnnián - নতুন বছর)।"
+            "hanzi": "还没有呢，明天就去火车站买票。",
+            "pinyin": "Hái méiyǒu ne, míngtiān jiù qù huǒchēzhàn mǎi piào.",
+            "pron": "হাই মেইয়ৌ না, মিংথিয়েন চিউ ছ্যু হুওছোঝান মাই ফিয়াও।",
+            "bn": "এখনো কিনিনি, আগামীকালই রেলওয়ে স্টেশনে গিয়ে টিকিট কিনব।",
+            "en": "Not yet. I'll go to the railway station to buy it tomorrow.",
+            "wordByWord": "还没有 (hái méiyǒu - এখনো না) 呢 (ne - অব্যয়)，明天 (míngtiān - আগামীকাল) 就 (jiù - তখনই) 去 (qù - যাব) 火车站 (huǒchēzhàn - রেলওয়ে স্টেশন) 买票 (mǎi piào - টিকিট কিনতে)।"
           }
         ]
       },
@@ -2899,134 +2882,126 @@
         "lessonCode": "15-2",
         "title": "在公司 (কোম্পানিতে)",
         "newWords": [
-          { "hanzi": "更", "pinyin": "gèng", "pron": "কং", "bn": "আরও বেশি", "en": "more, even more" }
+          { "hanzi": "大家", "pinyin": "dàjiā", "pron": "তাচিয়া", "bn": "সবাই", "en": "all, everybody" },
+          { "hanzi": "更", "pinyin": "gèng", "pron": "কং", "bn": "আরও বেশি", "en": "more, to a greater extent" }
         ],
         "lines": [
           {
             "speaker": "A",
             "hanzi": "时间过得真快，新的一年快要到了！",
-            "pinyin": "Shíjiān guò de zhēn kuài, xīn de yì nián kuài yào dào le!",
-            "pron": "শিচিয়েন কুও দা ঝেন খুয়াই, সিন দা ই নিয়েন খুয়াই ইয়াও তাও লা!",
-            "bn": "সময় কত দ্রুত কেটে যায়, নতুন আরেকটি বছর প্রায় চলেই এল!",
-            "en": "Time flies, the new year is almost here!",
-            "wordByWord": "时间 (shíjiān - সময়) 过 (guò - কেটে যাওয়া) 得 (de - অব্যয়) 真 (zhēn - সত্যিই) 快 (kuài - দ্রুত)，新的 (xīn de - নতুন) 一年 (yì nián - এক বছর) 快要 (kuài yào - প্রায়) 到了 (dào le - চলে এসেছে)!"
+            "pinyin": "Shíjiān guò de zhēn kuài, xīn de yì nián kuàiyào dào le!",
+            "pron": "শিচিয়েন কুও দা ঝেন খুয়াই, সিন দা ই নিয়েন খুয়াইইয়াও তাও লা!",
+            "bn": "সময় কত দ্রুত কেটে যায়! নতুন বছর প্রায় চলেই এসেছে!",
+            "en": "How time flies! The New Year is approaching!",
+            "wordByWord": "时间 (shíjiān - সময়) 过 (guò - কেটে যাওয়া) 得 (de - অব্যয়) 真 (zhēn - সত্যিই) 快 (kuài - দ্রুত)，新的 (xīn de - নতুন) 一年 (yì nián - বছর) 快要 (kuàiyào - প্রায়) 到了 (dào le - চলে এসেছে)!"
           },
           {
             "speaker": "B",
-            "hanzi": "是啊，谢谢大家这一年对我的帮助。",
-            "pinyin": "Shì a, xièxie dàjiā zhè yì nián duì wǒ de bāngzhù.",
-            "pron": "শি আ, সিয়েসিয়ে তাচিয়া ঝে ই নিয়েন তুই ও দা পাংঝু।",
-            "bn": "হ্যাঁ, পুরো বছর জুড়ে আমাকে সাহায্য করার জন্য সবাইকে ধন্যবাদ।",
-            "en": "Yes, thank you all for your help this past year.",
-            "wordByWord": "是啊 (shì a - হ্যাঁ)，谢谢 (xièxie - ধন্যবাদ) 大家 (dàjiā - সবাইকে) 这 (zhè - এই) 一年 (yì nián - এক বছর) 对 (duì - প্রতি) 我的 (wǒ de - আমার) 帮助 (bāngzhù - সাহায্য)।"
+            "hanzi": "是啊，谢谢大家这一年对我的帮助！",
+            "pinyin": "Shì a, xièxie dàjiā zhè yì nián duì wǒ de bāngzhù!",
+            "pron": "শি আ, সিয়েসিয়ে তাচিয়া ঝে ই নিয়েন তুই ও দা পাংঝু!",
+            "bn": "হ্যাঁ, এই পুরো বছর আমাকে সাহায্য করার জন্য সবাইকে ধন্যবাদ!",
+            "en": "Yes. Thank you all for your help during the past year.",
+            "wordByWord": "是啊 (shì a - হ্যাঁ)，谢谢 (xièxie - ধন্যবাদ) 大家 (dàjiā - সবাইকে) 这一年 (zhè yì nián - এই এক বছর) 对 (duì - প্রতি) 我的 (wǒ de - আমার) 帮助 (bāngzhù - সাহায্য)!"
           },
           {
-            "speaker": "A",
+            "speaker": "C",
             "hanzi": "希望我们的公司明年更好！",
             "pinyin": "Xīwàng wǒmen de gōngsī míngnián gèng hǎo!",
             "pron": "সিওয়াং ওমেন দা কোংসি মিংনিয়েন কং হাও!",
             "bn": "আশা করি আগামী বছর আমাদের কোম্পানি আরও ভালো করবে!",
-            "en": "Hope our company does even better next year!",
+            "en": "I hope our company will become even better in the next year.",
             "wordByWord": "希望 (xīwàng - আশা করা) 我们的 (wǒmen de - আমাদের) 公司 (gōngsī - কোম্পানি) 明年 (míngnián - আগামী বছর) 更 (gèng - আরও) 好 (hǎo - ভালো)!"
-          },
-          {
-            "speaker": "B",
-            "hanzi": "也祝大家身体更好，工作更顺利！",
-            "pinyin": "Yě zhù dàjiā shēntǐ gèng hǎo, gōngzuò gèng shùnlì!",
-            "pron": "ইয়ে ঝু তাচিয়া শেনথি কং হাও, কোংজুও কং শুনলি!",
-            "bn": "সেইসাথে সবার সুস্বাস্থ্য ও কাজের আরও সাফল্য কামনা করছি!",
-            "en": "Wishing everyone better health and smoother work too!",
-            "wordByWord": "也 (yě - এবং/ও) 祝 (zhù - শুভকামনা জানানো) 大家 (dàjiā - সবাইকে) 身体 (shēntǐ - শরীর/স্বাস্থ্য) 更 (gèng - আরও) 好 (hǎo - ভালো)，工作 (gōngzuò - কাজ) 更 (gèng - আরও) 顺利 (shùnlì - সফল/মসৃণ)!"
           }
         ]
       },
       {
         "lessonCode": "15-3",
-        "title": "在火车站 (রেলস্টেশনে)",
+        "title": "在车站 (স্টেশনে)",
         "newWords": [
           { "hanzi": "妹妹", "pinyin": "mèimei", "pron": "মেইমেই", "bn": "ছোট বোন", "en": "younger sister" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "你妹妹怎么还没来？都八点四十了。",
-            "pinyin": "Nǐ mèimei zěnme hái méi lái? Dōu bā diǎn sìshí le.",
-            "pron": "নি মেইমেই জেনমা হাই মেই লাই? তৌ পা তিয়েন সিশি লা।",
-            "bn": "তোমার ছোট বোন এখনো আসছে না কেন? ইতিমধ্যে ৮টা ৪০ বেজে গেছে।",
-            "en": "Why hasn't your younger sister arrived yet? It's already 8:40.",
-            "wordByWord": "你 (nǐ - তোমার) 妹妹 (mèimei - ছোট বোন) 怎么 (zěnme - কেন) 还 (hái - এখনো) 没 (méi - না) 来 (lái - আসা)? 都 (dōu - ইতিমধ্যে) 八点 (bā diǎn - আটটা) 四十 (sìshí - চল্লিশ) 了 (le - বেজে গেছে)।"
+            "hanzi": "你妹妹怎么还没来？都八点四十了！",
+            "pinyin": "Nǐ mèimei zěnme hái méi lái? Dōu bā diǎn sìshí le!",
+            "pron": "নি মেইমেই জেনমা হাই মেই লাই? তৌ পা তিয়েন সিশি লা!",
+            "bn": "তোমার ছোট বোন এখনো আসছে না কেন? ইতিমধ্যে ৮টা ৪০ বেজে গেছে!",
+            "en": "Why hasn't your younger sister arrived yet? It's already eight forty.",
+            "wordByWord": "你 (nǐ - তোমার) 妹妹 (mèimei - ছোট বোন) 怎么 (zěnme - কেন) 还 (hái - এখনো) 没 (méi - না) 来 (lái - আসা)? 都 (dōu - ইতিমধ্যে) 八点 (bā diǎn - আটটা) 四十 (sìshí - চল্লিশ) 了 (le - বেজে গেছে)!"
           },
           {
             "speaker": "B",
-            "hanzi": "我们再等等吧，她已经到火车站外面了。",
-            "pinyin": "Wǒmen zài děngdeng ba, tā yǐjīng dào huǒchēzhàn wàimiàn le.",
-            "pron": "ওমেন জাই তংতং বা, থা ইচিং তাও হুওছোঝান ওয়াইমিয়েন লা।",
-            "bn": "চলো আর একটু অপেক্ষা করি, সে ইতিমধ্যে স্টেশনের বাইরে চলে এসেছে।",
-            "en": "Let's wait a bit longer, she's already outside the station.",
-            "wordByWord": "我们 (wǒmen - আমরা) 再 (zài - আরও) 等等 (děngdeng - একটু অপেক্ষা করা) 吧 (ba - প্রস্তাব)，她 (tā - সে) 已经 (yǐjīng - ইতিমধ্যে) 到 (dào - পৌঁছানো) 火车站 (huǒchēzhàn - রেলস্টেশন) 外面 (wàimiàn - বাইরে) 了 (le - হয়েছে)।"
+            "hanzi": "我们再等她几分钟吧。",
+            "pinyin": "Wǒmen zài děng tā jǐ fēnzhōng ba.",
+            "pron": "ওমেন জাই তং থা চি ফেনচোং বা।",
+            "bn": "চলো ওর জন্য আরও কয়েক মিনিট অপেক্ষা করি।",
+            "en": "Let's wait for a few more minutes.",
+            "wordByWord": "我们 (wǒmen - আমরা) 再 (zài - আরও) 等 (děng - অপেক্ষা করা) 她 (tā - তার জন্য) 几分钟 (jǐ fēnzhōng - কয়েক মিনিট) 吧 (ba - প্রস্তাব)।"
           },
           {
             "speaker": "A",
-            "hanzi": "火车九点就要开了，让她快点儿！",
-            "pinyin": "Huǒchē jiǔ diǎn jiù yào kāi le, ràng tā kuài diǎnr!",
-            "pron": "হুওছো জিউ তিয়েন চিউ ইয়াও খাই লা, রাং থা খুয়াই তিয়ার!",
-            "bn": "ট্রেন ঠিক ৯টায় ছেড়ে দেবে, ওকে তাড়াতাড়ি আসতে বলো!",
-            "en": "The train is leaving at 9, tell her to hurry up!",
-            "wordByWord": "火车 (huǒchē - ট্রেন) 九点 (jiǔ diǎn - নয়টায়) 就要 (jiù yào - ঠিক তখনই) 开了 (kāi le - ছেড়ে দেবে)，让 (ràng - বলা) 她 (tā - তাকে) 快点儿 (kuài diǎnr - তাড়াতাড়ি করতে)!"
+            "hanzi": "都等她半个小时了！",
+            "pinyin": "Dōu děng tā bàn ge xiǎoshí le!",
+            "pron": "তৌ তং থা পান গা সিয়াওশি লা!",
+            "bn": "ইতিমধ্যে ওর জন্য আধা ঘণ্টা অপেক্ষা করে ফেলেছি!",
+            "en": "We've already waited for half an hour.",
+            "wordByWord": "都 (dōu - ইতিমধ্যে) 等 (děng - অপেক্ষা করেছি) 她 (tā - তার জন্য) 半个小时 (bàn ge xiǎoshí - আধা ঘণ্টা) 了 (le - হয়ে গেছে)!"
           },
           {
             "speaker": "B",
-            "hanzi": "你看，她跑过来了！",
-            "pinyin": "Nǐ kàn, tā pǎo guòlái le!",
-            "pron": "নি খান, থা ফাও কুওলাই লা!",
-            "bn": "ওই দেখো, সে দৌড়ে এদিকেই আসছে!",
-            "en": "Look, she's running over here!",
-            "wordByWord": "你 (nǐ - তুমি) 看 (kàn - দেখো)，她 (tā - সে) 跑 (pǎo - দৌড়ানো) 过来了 (guòlái le - এদিকে চলে আসছে)!"
+            "hanzi": "她来了，我听见她说话了。",
+            "pinyin": "Tā lái le, wǒ tīngjiàn tā shuō huà le.",
+            "pron": "থা লাই লা, ও থিংচিয়েন থা শুও হুয়া লা।",
+            "bn": "ও চলে এসেছে, আমি ওর কথা শুনতে পাচ্ছি।",
+            "en": "She is here. I heard her voice.",
+            "wordByWord": "她 (tā - সে) 来了 (lái le - চলে এসেছে)，我 (wǒ - আমি) 听见 (tīngjiàn - শুনতে পেয়েছি) 她 (tā - তার) 说话 (shuō huà - কথা বলা) 了 (le - হয়েছে)।"
           }
         ]
       },
       {
         "lessonCode": "15-4",
-        "title": "在家里 (বাড়িতে আবহাওয়া নিয়ে)",
+        "title": "在咖啡馆门口 (ক্যাফের দরজার সামনে)",
         "newWords": [
-          { "hanzi": "阴", "pinyin": "yīn", "pron": "ইন", "bn": "মেঘলা", "en": "cloudy, overcast" }
+          { "hanzi": "阴", "pinyin": "yīn", "pron": "ইন", "bn": "মেঘলা", "en": "overcast, cloudy" }
         ],
         "lines": [
           {
             "speaker": "A",
-            "hanzi": "外边天阴了，是不是要下雪了？",
-            "pinyin": "Wàibian tiān yīn le, shì bu shì yào xià xuě le?",
-            "pron": "ওয়াইপিয়েন থিয়েন ইন লা, শি পু শি ইয়াও সিয়া সোয়ে লা?",
-            "bn": "বাইরে আকাশ মেঘলা হয়ে গেছে, তুষারপাত শুরু হবে নাকি?",
-            "en": "It's getting cloudy outside, is it going to snow?",
-            "wordByWord": "外边 (wàibian - বাইরে) 天 (tiān - আকাশ) 阴 (yīn - মেঘলা) 了 (le - হয়েছে)，是不是 (shì bu shì - কি না) 要 (yào - যাচ্ছে) 下雪 (xià xuě - তুষারপাত হওয়া) 了 (le - হয়েছে)？"
+            "hanzi": "天阴了，我要回去了。",
+            "pinyin": "Tiān yīn le, wǒ yào huíqù le.",
+            "pron": "থিয়েন ইন লা, ও ইয়াও হুইছ্যু লা।",
+            "bn": "আকাশ মেঘলা হয়ে গেছে, আমাকে বাড়ি ফিরতে হবে।",
+            "en": "It's overcast. I have to go home.",
+            "wordByWord": "天 (tiān - আকাশ) 阴 (yīn - মেঘলা) 了 (le - হয়েছে)，我 (wǒ - আমাকে) 要 (yào - যেতে হবে) 回去 (huíqù - ফিরে যাওয়া) 了 (le - অব্যয়)।"
           },
           {
             "speaker": "B",
-            "hanzi": "对，天气预报说今天下午有雪。",
-            "pinyin": "Duì, tiānqì yùbào shuō jīntiān xiàwǔ yǒu xuě.",
-            "pron": "তুই, থিয়েনছি ইয়ুপাও শুও চিনথিয়েন সিয়াউ ইয়ৌ সোয়ে।",
-            "bn": "হ্যাঁ, আবহাওয়ার পূর্বাভাসে বলেছে আজ বিকেলে তুষারপাত হবে।",
-            "en": "Yes, the weather forecast says there will be snow this afternoon.",
-            "wordByWord": "对 (duì - হ্যাঁ)，天气预报 (tiānqì yùbào - আবহাওয়ার পূর্বাভাস) 说 (shuō - বলা) 今天 (jīntiān - আজ) 下午 (xiàwǔ - বিকেলে) 有 (yǒu - আছে) 雪 (xuě - তুষারপাত)।"
+            "hanzi": "好的。快要下雨了，你路上慢点儿。",
+            "pinyin": "Hǎo de. Kuàiyào xià yǔ le, nǐ lùshang màn diǎnr.",
+            "pron": "হাও দা। খুয়াইইয়াও সিয়া ইয়ু লা, নি লুশাং মান তিয়ার।",
+            "bn": "ঠিক আছে। বৃষ্টি নামবে বলে মনে হচ্ছে, পথে সাবধানে যেও।",
+            "en": "OK. It's going to rain. Be careful on your way.",
+            "wordByWord": "好的 (hǎo de - ঠিক আছে)। 快要 (kuàiyào - প্রায়) 下雨 (xià yǔ - বৃষ্টি নামা) 了 (le - হয়েছে)，你 (nǐ - তুমি) 路上 (lùshang - রাস্তায়) 慢点儿 (màn diǎnr - সাবধানে/আস্তে)।"
           },
           {
             "speaker": "A",
-            "hanzi": "都快新年了，下雪才像过新年呢！",
-            "pinyin": "Dōu kuài xīnnián le, xià xuě cái xiàng guò xīnnián ne!",
-            "pron": "তৌ খুয়াই সিননিয়েন লা, সিয়া সোয়ে ছাই সিয়াং কুও সিননিয়েন না!",
-            "bn": "নতুন বছর তো চলেই এল, তুষারপাত হলেই বরং নতুন বছরের আমেজটা জমে ওঠে!",
-            "en": "It's almost New Year, snow makes it feel like celebrating the New Year!",
-            "wordByWord": "都 (dōu - ইতিমধ্যে) 快 (kuài - প্রায়) 新年 (xīnnián - নতুন বছর) 了 (le - হয়েছে)，下雪 (xià xuě - তুষারপাত হলে) 才 (cái - তবেই) 像 (xiàng - মতো লাগে) 过 (guò - উদযাপন করা) 新年 (xīnnián - নতুন বছর) 呢 (ne - আবেগসূচক)!"
+            "hanzi": "没关系，我坐公共汽车。",
+            "pinyin": "Méi guānxi, wǒ zuò gōnggòng qìchē.",
+            "pron": "মেই কুয়ানসি, ও জুও কোংকোং ছিছো।",
+            "bn": "সমস্যা নেই, আমি বাসে করে যাব।",
+            "en": "Don't worry. I'll take a bus.",
+            "wordByWord": "没关系 (méi guānxi - সমস্যা নেই)，我 (wǒ - আমি) 坐 (zuò - চড়ে যাওয়া) 公共汽车 (gōnggòng qìchē - বাস)।"
           },
           {
             "speaker": "B",
-            "hanzi": "是啊，下雪以后空气也会更好。",
-            "pinyin": "Shì a, xià xuě yǐhòu kōngqì yě huì gèng hǎo.",
-            "pron": "শি আ, সিয়া সোয়ে ইহৌ খোংছি ইয়ে হুই কং হাও।",
-            "bn": "ঠিকই বলেছ, তুষারপাতের পর বাতাসও আরও নির্মল হয়ে যাবে।",
-            "en": "Yes, the air will will be even fresher after it snows.",
-            "wordByWord": "是啊 (shì a - ঠিকই)，下雪 (xià xuě - তুষারপাত) 以后 (yǐhòu - পরে) 空气 (kōngqì - বাতাস) 也 (yě - ও) 会 (huì - হবে) 更 (gèng - আরও) 好 (hǎo - ভালো)।"
+            "hanzi": "好的。再见。",
+            "pinyin": "Hǎo de. Zàijiàn.",
+            "pron": "হাও দা। জাইচিয়েন।",
+            "bn": "ঠিক আছে। বিদায়।",
+            "en": "Good. Bye.",
+            "wordByWord": "好的 (hǎo de - ঠিক আছে)。 再见 (zàijiàn - বিদায়)।"
           }
         ]
       }
