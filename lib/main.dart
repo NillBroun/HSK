@@ -5580,7 +5580,7 @@ class ToneQuizScreen extends StatefulWidget {
 }
 
 class _ToneQuizScreenState extends State<ToneQuizScreen> {
-  static const List> _decks = [
+  static const List _decks = [
     {'id': 'all_words', 'label': 'All (HSK 1–6 + Wheels)'},
     {'id': 'core_100', 'label': 'Core 100'},
     {'id': 'word_wheels', 'label': 'Word Wheels (200)'},
