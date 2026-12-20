@@ -28,6 +28,7 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.yaml') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -42,6 +43,7 @@ jobs:
           flutter create --platforms=android --org com.ahm.hsk .
           cp /tmp/main.dart.bak lib/main.dart
           cp /tmp/pubspec.yaml.bak pubspec.yaml
+
       - name: Get Dependencies, Patch All Legacy Plugins & Setup Icons
         run: |
           flutter pub get
@@ -59,6 +61,7 @@ jobs:
           canvas.save("assets/icon_padded.png")
           '
           dart run flutter_launcher_icons
+
       - name: Configure Android 36 SDK, Background Audio & Responsive Home Widget
         run: |
           sed -i -E 's/compileSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/compileSdk = 36/g' android/app/build.gradle.kts
@@ -169,16 +172,17 @@ jobs:
               android:paddingRight="10dp"
               android:paddingTop="7dp"
               android:paddingBottom="7dp">
-              <!-- TOP BAR: Badge FIXED Top-Left + Speaker & Refresh FIXED Top-Right -->
-              <LinearLayout
+              <!-- TOP BAR: Badge FIXED Top-Left + Speaker & Refresh FIXED Top-Right (RelativeLayout - RemoteViews Safe) -->
+              <RelativeLayout
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="horizontal"
-                  android:gravity="center_vertical">
+                  android:layout_height="wrap_content">
                   <TextView
                       android:id="@+id/widget_level"
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
+                      android:layout_alignParentLeft="true"
+                      android:layout_alignParentStart="true"
+                      android:layout_centerVertical="true"
                       android:background="@drawable/widget_badge_bg"
                       android:paddingLeft="8dp"
                       android:paddingRight="8dp"
@@ -188,34 +192,35 @@ jobs:
                       android:textColor="#FFF8E1"
                       android:textSize="8.5sp"
                       android:textStyle="bold" />
-                  <View
-                      android:layout_width="0dp"
-                      android:layout_height="1dp"
-                      android:layout_weight="1" />
-                  <ImageView
-                      android:id="@+id/btn_widget_speak"
-                      android:layout_width="28dp"
-                      android:layout_height="28dp"
-                      android:padding="6dp"
-                      android:clickable="true"
-                      android:focusable="true"
-                      android:background="@drawable/widget_btn_bg"
-                      android:src="@drawable/ic_speaker_gold"
-                      android:scaleType="fitCenter"
-                      android:contentDescription="Speak Word" />
-                  <ImageView
-                      android:id="@+id/btn_widget_refresh"
-                      android:layout_width="28dp"
-                      android:layout_height="28dp"
-                      android:layout_marginLeft="8dp"
-                      android:padding="6dp"
-                      android:clickable="true"
-                      android:focusable="true"
-                      android:background="@drawable/widget_btn_bg"
-                      android:src="@drawable/ic_refresh_gold"
-                      android:scaleType="fitCenter"
-                      android:contentDescription="Refresh Word" />
-              </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_alignParentRight="true"
+                      android:layout_alignParentEnd="true"
+                      android:layout_centerVertical="true"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+                      <ImageView
+                          android:id="@+id/btn_widget_speak"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
+                          android:padding="6dp"
+                          android:background="@drawable/widget_btn_bg"
+                          android:src="@drawable/ic_speaker_gold"
+                          android:scaleType="fitCenter"
+                          android:contentDescription="Speak Word" />
+                      <ImageView
+                          android:id="@+id/btn_widget_refresh"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
+                          android:layout_marginLeft="8dp"
+                          android:padding="6dp"
+                          android:background="@drawable/widget_btn_bg"
+                          android:src="@drawable/ic_refresh_gold"
+                          android:scaleType="fitCenter"
+                          android:contentDescription="Refresh Word" />
+                  </LinearLayout>
+              </RelativeLayout>
               <!-- MIDDLE ROW: Primary Word (Hanzi + Pinyin + Meaning) -->
               <LinearLayout
                   android:layout_width="match_parent"
@@ -277,8 +282,6 @@ jobs:
                       android:layout_width="24dp"
                       android:layout_height="24dp"
                       android:padding="5dp"
-                      android:clickable="true"
-                      android:focusable="true"
                       android:background="@drawable/widget_btn_bg"
                       android:src="@drawable/ic_speaker_gold"
                       android:scaleType="fitCenter"
@@ -675,6 +678,7 @@ jobs:
               </application>
           </manifest>
           EOF
+
       - name: Build Release APK
         run: flutter build apk --release
 
