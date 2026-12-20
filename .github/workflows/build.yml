@@ -183,7 +183,7 @@ jobs:
               android:paddingTop="7dp"
               android:paddingBottom="7dp">
 
-              <!-- TOP BAR: Badge FIXED at Top-Left + Speaker & Refresh FIXED at Top-Right -->
+              <!-- TOP BAR: Badge FIXED Top-Left + Speaker & Refresh FIXED Top-Right -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -561,7 +561,7 @@ jobs:
                       try {
                           val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
                           val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 40)
-                          val isExpanded = minHeight >= 85
+                          val isExpanded = minHeight >= 75
 
                           val views = RemoteViews(context.packageName, R.layout.hsk_widget_layout).apply {
                               val level = widgetData.getString("widget_level", null)
@@ -586,13 +586,13 @@ jobs:
                               setTextViewText(R.id.widget_meaning, meaning)
 
                               if (isExpanded) {
-                                  setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 23f)
-                                  setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14.5f)
-                                  setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                                  setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 22f)
+                                  setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14f)
+                                  setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12f)
                                   setViewVisibility(R.id.widget_example_hanzi, View.VISIBLE)
-                                  setTextViewTextSize(R.id.widget_example_hanzi, TypedValue.COMPLEX_UNIT_SP, 13f)
-                                  setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 12f)
-                                  setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                                  setTextViewTextSize(R.id.widget_example_hanzi, TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                                  setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                                  setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11f)
                               } else {
                                   setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 20f)
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 13f)
