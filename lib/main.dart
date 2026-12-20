@@ -1729,6 +1729,7 @@ class VocabRepository {
   final List<DialogueChapter> hsk4aDialogueChapters = [];
   final List<DialogueChapter> hsk4bDialogueChapters = [];
   final List<WordWheelCategory> wordWheelCategories = [];
+  final Map<String, dynamic> hanziStrokes = {}; // <-- নতুন: ৯৪৭টি অক্ষরের অফলাইন স্ট্রোক ডেটা
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
@@ -1777,6 +1778,7 @@ class VocabRepository {
     hsk4aDialogueChapters.clear();
     hsk4bDialogueChapters.clear();
     wordWheelCategories.clear();
+    hanziStrokes.clear(); // <-- ক্লিয়ার
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1872,7 +1874,24 @@ class VocabRepository {
       );
     } catch (_) {}
 
+    // নতুন: অফলাইন হানজি স্ট্রোক ডেটা লোড করা
+    try {
+      final strokesRaw =
+          await rootBundle.loadString('assets/vocab/hanzi_strokes.json');
+      final decodedStrokes = jsonDecode(strokesRaw) as Map<String, dynamic>;
+      hanziStrokes.addAll(decodedStrokes);
+    } catch (_) {}
+
     _loaded = true;
+  }
+
+  /// নতুন হেল্পার: একটি একক চাইনিজ অক্ষরের স্ট্রোক ও মিডিয়ান ডেটা বের করা
+  Map<String, dynamic>? getStrokeData(String char) {
+    final key = char.trim();
+    if (key.isEmpty) return null;
+    final data = hanziStrokes[key];
+    if (data is Map<String, dynamic>) return data;
+    return null;
   }
 
   List<VocabGroup> bySection(String section) =>
@@ -8183,7 +8202,7 @@ class HanziWritingCourseScreen extends StatefulWidget {
 }
 
 class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   String _selectedLevelKey = 'hsk12'; // 'hsk12', 'hsk3', 'hsk4'
   int _chapterIdx = 0;
   int _charIdx = 0;
@@ -8198,6 +8217,10 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
+
+  // নতুন: অফলাইন স্ট্রোক অর্ডার অ্যানিমেশনের কন্ট্রোলার
+  late AnimationController _strokeAnimController;
+  bool _isAnimatingStrokes = false;
 
   List<HanziCourseChapter> get _chapters {
     final repo = VocabRepository.instance;
@@ -8216,6 +8239,14 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
   HanziCourseChar get _char =>
       _chapter.characters[_charIdx.clamp(0, _chapter.characters.length - 1)];
 
+  List<dynamic>? get _currentMedians {
+    final data = VocabRepository.instance.getStrokeData(_char.char);
+    if (data == null) return null;
+    final m = data['medians'];
+    if (m is List<dynamic> && m.isNotEmpty) return m;
+    return null;
+  }
+
   Color _colorForStep(int idx) =>
       kHanziStrokeColors[idx % kHanziStrokeColors.length];
 
@@ -8229,16 +8260,64 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     _flipAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _flipController, curve: Curves.easeInOut),
     );
+
+    _strokeAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() => _isAnimatingStrokes = false);
+        }
+      });
   }
 
   @override
   void dispose() {
     _flipController.dispose();
+    _strokeAnimController.dispose();
     super.dispose();
+  }
+
+  void _stopStrokeAnimation() {
+    if (_isAnimatingStrokes || _strokeAnimController.isAnimating) {
+      _strokeAnimController.stop();
+      _strokeAnimController.reset();
+      _isAnimatingStrokes = false;
+    }
+  }
+
+  void _toggleStrokeAnimation() {
+    final medians = _currentMedians;
+    if (medians == null || medians.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('“${_char.char}” অক্ষরের অফলাইন স্ট্রোক ডেটা পাওয়া যায়নি।'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    HapticFeedback.selectionClick();
+    if (_isAnimatingStrokes) {
+      setState(() => _stopStrokeAnimation());
+      return;
+    }
+
+    // স্ট্রোক সংখ্যার ওপর ভিত্তি করে অ্যানিমেশনের সময় ঠিক করা (প্রতি স্ট্রোকে ~550ms)
+    final totalMs = (medians.length * 550).clamp(1200, 9000);
+    _strokeAnimController.duration = Duration(milliseconds: totalMs);
+    setState(() {
+      _isSelfTestMode = false;
+      _showColoredCheckChar = false;
+      _isAnimatingStrokes = true;
+    });
+    _strokeAnimController.forward(from: 0.0);
   }
 
   void _switchCourse(String levelKey) {
     _flipController.reset();
+    _stopStrokeAnimation();
     setState(() {
       _selectedLevelKey = levelKey;
       _chapterIdx = 0;
@@ -8253,6 +8332,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
   void _selectChar(int idx) {
     _flipController.reset();
+    _stopStrokeAnimation();
     setState(() {
       _charIdx = idx;
       _activeStep = 0;
@@ -8265,6 +8345,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
   void _toggleFlipSelfTest() {
     HapticFeedback.selectionClick();
+    _stopStrokeAnimation();
     final nextMode = !_isSelfTestMode;
     if (nextMode) {
       _flipController.forward();
@@ -8339,6 +8420,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
     final currentChar = _char;
     final stepCount = currentChar.steps.length;
+    final currentMedians = _currentMedians;
 
     return Scaffold(
       appBar: AppBar(
@@ -8397,6 +8479,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                   selected: selected,
                   onSelected: (_) {
                     _flipController.reset();
+                    _stopStrokeAnimation();
                     setState(() {
                       _chapterIdx = i;
                       _charIdx = 0;
@@ -8599,9 +8682,9 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
               ],
             ),
           ),
-          // Brush size & color toggle bar
+          // Brush size, Offline Stroke Animation & Color toggle bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Row(
               children: [
                 Text(
@@ -8612,13 +8695,57 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 _buildBrushChip('চিকন', 7.0, isDark),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 _buildBrushChip('মাঝারি', 13.0, isDark),
-                const SizedBox(width: 5),
+                const SizedBox(width: 4),
                 _buildBrushChip('মোটা', 20.0, isDark),
                 const Spacer(),
+                // নতুন: স্ট্রোক অর্ডার অ্যানিমেশন প্লে/স্টপ বাটন
+                if (currentMedians != null) ...[
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: _toggleStrokeAnimation,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _isAnimatingStrokes
+                            ? kImperialRed
+                            : kImperialRed.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: kImperialRed),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _isAnimatingStrokes
+                                ? Icons.stop_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 15,
+                            color: _isAnimatingStrokes
+                                ? Colors.white
+                                : kImperialRed,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            _isAnimatingStrokes ? 'থামান' : 'অ্যানিমেশন',
+                            style: TextStyle(
+                              fontSize: 11.2,
+                              fontWeight: FontWeight.bold,
+                              color: _isAnimatingStrokes
+                                  ? Colors.white
+                                  : kImperialRed,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 InkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: () => setState(
@@ -8647,11 +8774,11 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                               ? _colorForStep(_activeStep)
                               : (isDark ? Colors.white60 : Colors.black54),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
-                          _colorByStrokeOrder ? 'রঙিন ক্রম' : 'কালো কালি',
+                          _colorByStrokeOrder ? 'রঙিন' : 'কালো',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11.2,
                             fontWeight: FontWeight.bold,
                             color: _colorByStrokeOrder
                                 ? _colorForStep(_activeStep)
@@ -8704,6 +8831,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                       borderRadius: BorderRadius.circular(12),
                       child: GestureDetector(
                         onPanStart: (details) {
+                          if (_isAnimatingStrokes) _stopStrokeAnimation();
                           setState(() {
                             _currentStroke = [details.localPosition];
                             _strokes.add(_currentStroke);
@@ -8759,17 +8887,25 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                                       ),
                                     ),
                                   ),
-                                CustomPaint(
-                                  painter: _HanziPadPainter(
-                                    strokes: _strokes,
-                                    strokeColor: isDark
-                                        ? Colors.white
-                                        : Colors.black87,
-                                    strokeWidth: _brushWidth,
-                                    colorByStrokeOrder: _colorByStrokeOrder,
-                                    showDiagonalGuides: true,
+                                AnimatedBuilder(
+                                  animation: _strokeAnimController,
+                                  builder: (_, __) => CustomPaint(
+                                    painter: _HanziPadPainter(
+                                      strokes: _strokes,
+                                      strokeColor: isDark
+                                          ? Colors.white
+                                          : Colors.black87,
+                                      strokeWidth: _brushWidth,
+                                      colorByStrokeOrder: _colorByStrokeOrder,
+                                      showDiagonalGuides: true,
+                                      guideMedians: _isAnimatingStrokes
+                                          ? currentMedians
+                                          : null,
+                                      guideProgress:
+                                          _strokeAnimController.value,
+                                    ),
+                                    size: Size.infinite,
                                   ),
-                                  size: Size.infinite,
                                 ),
                               ],
                             );
@@ -8811,6 +8947,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                             _currentStroke = [];
                             _activeStep = 0;
                             _showColoredCheckChar = false;
+                            _stopStrokeAnimation();
                           }),
                 ),
                 const SizedBox(width: 4),
@@ -8895,6 +9032,8 @@ class _HanziPadPainter extends CustomPainter {
   final double strokeWidth;
   final bool colorByStrokeOrder;
   final bool showDiagonalGuides;
+  final List<dynamic>? guideMedians;
+  final double guideProgress;
 
   _HanziPadPainter({
     required this.strokes,
@@ -8902,6 +9041,8 @@ class _HanziPadPainter extends CustomPainter {
     this.strokeWidth = 13.0,
     this.colorByStrokeOrder = true,
     this.showDiagonalGuides = true,
+    this.guideMedians,
+    this.guideProgress = 0.0,
   });
 
   void _drawDashedLine(
@@ -8925,6 +9066,67 @@ class _HanziPadPainter extends CustomPainter {
       final end = Offset(p1.dx + ux * endDist, p1.dy + uy * endDist);
       canvas.drawLine(start, end, paint);
       dist += dashLen + gapLen;
+    }
+  }
+
+  /// hanzi-writer-data-এর 1024x1024 (y-flipped) কো-অর্ডিনেটকে ক্যানভাস সাইজে কনভার্ট করা
+  Offset _mapMedianPoint(List<dynamic> pt, Size size) {
+    final x = (pt[0] as num).toDouble();
+    final y = (pt[1] as num).toDouble();
+    final scale = math.min(size.width, size.height) / 1024.0;
+    final dx = (size.width - 1024.0 * scale) / 2.0;
+    final dy = (size.height - 1024.0 * scale) / 2.0;
+    // Make Me A Hanzi কো-অর্ডিনেটে y-এর মান উপরে 900 ও নিচে -124 এর আশেপাশে থাকে
+    final mappedY = 900.0 - y;
+    return Offset(dx + x * scale, dy + mappedY * scale);
+  }
+
+  void _drawAnimatedMedians(Canvas canvas, Size size) {
+    final medians = guideMedians;
+    if (medians == null || medians.isEmpty || guideProgress <= 0) return;
+
+    final totalStrokes = medians.length;
+    final scaledProgress = guideProgress * totalStrokes;
+
+    for (int s = 0; s < totalStrokes; s++) {
+      final strokePts = medians[s];
+      if (strokePts is! List || strokePts.length < 2) continue;
+
+      final strokeT = (scaledProgress - s).clamp(0.0, 1.0);
+      if (strokeT <= 0) break;
+
+      final mapped = strokePts
+          .whereType<List>()
+          .map((p) => _mapMedianPoint(p, size))
+          .toList();
+      if (mapped.length < 2) continue;
+
+      final path = Path()..moveTo(mapped.first.dx, mapped.first.dy);
+      final maxSeg = (mapped.length - 1) * strokeT;
+      final fullSegs = maxSeg.floor();
+      final frac = maxSeg - fullSegs;
+
+      for (int i = 1; i <= fullSegs && i < mapped.length; i++) {
+        path.lineTo(mapped[i].dx, mapped[i].dy);
+      }
+      if (fullSegs + 1 < mapped.length && frac > 0) {
+        final p0 = mapped[fullSegs];
+        final p1 = mapped[fullSegs + 1];
+        path.lineTo(
+          p0.dx + (p1.dx - p0.dx) * frac,
+          p0.dy + (p1.dy - p0.dy) * frac,
+        );
+      }
+
+      final paint = Paint()
+        ..color = kHanziStrokeColors[s % kHanziStrokeColors.length]
+            .withValues(alpha: 0.85)
+        ..strokeWidth = (strokeWidth * 0.95).clamp(8.0, 18.0)
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+
+      canvas.drawPath(path, paint);
     }
   }
 
@@ -8963,6 +9165,11 @@ class _HanziPadPainter extends CustomPainter {
         Offset(0, size.height),
         diagPaint,
       );
+    }
+
+    // অফলাইন স্ট্রোক অর্ডার অ্যানিমেশন আঁকা
+    if (guideMedians != null) {
+      _drawAnimatedMedians(canvas, size);
     }
 
     for (int s = 0; s < strokes.length; s++) {
