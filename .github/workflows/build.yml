@@ -10,16 +10,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+- name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+- name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Cache Gradle Dependencies
+- name: Cache Gradle Dependencies
         uses: actions/cache@v4
         with:
           path: |
@@ -29,13 +29,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Set up Flutter
+- name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.29.3'
           cache: true
 
-      - name: Recreate Clean Android Project Structure
+- name: Recreate Clean Android Project Structure
         run: |
           cp lib/main.dart /tmp/main.dart.bak
           cp pubspec.yaml /tmp/pubspec.yaml.bak
@@ -44,7 +44,7 @@ jobs:
           cp /tmp/main.dart.bak lib/main.dart
           cp /tmp/pubspec.yaml.bak pubspec.yaml
 
-      - name: Get Dependencies, Patch All Legacy Plugins & Setup Icons
+- name: Get Dependencies, Patch All Legacy Plugins & Setup Icons
         run: |
           flutter pub get
           find ~/.pub-cache/hosted/pub.dev -name "build.gradle" -exec sed -i 's/jcenter()/mavenCentral()/g' {} +
@@ -62,7 +62,7 @@ jobs:
           '
           dart run flutter_launcher_icons
 
-      - name: Configure Android 36 SDK, Background Audio & Responsive Home Widget
+- name: Configure Android 36 SDK, Background Audio & Responsive Home Widget
         run: |
           sed -i -E 's/compileSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/compileSdk = 36/g' android/app/build.gradle.kts
           sed -i -E 's/minSdk[[:space:]]*=[[:space:]]*[0-9a-zA-Z_.]+/minSdk = 24/g' android/app/build.gradle.kts
@@ -177,18 +177,18 @@ jobs:
               android:layout_height="match_parent"
               android:background="@drawable/widget_bg"
               android:orientation="vertical"
-              android:gravity="top"
+              android:gravity="center_vertical"
               android:paddingLeft="11dp"
               android:paddingRight="10dp"
-              android:paddingTop="7dp"
-              android:paddingBottom="7dp">
+              android:paddingTop="5dp"
+              android:paddingBottom="6dp">
 
-              <!-- TOP BAR: Badge FIXED Top-Left + Speaker & Refresh FIXED Top-Right -->
+              <!-- TOP CENTER BADGE INSIDE BORDER -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:orientation="horizontal"
-                  android:gravity="center_vertical">
+                  android:gravity="center"
+                  android:orientation="horizontal">
 
                   <TextView
                       android:id="@+id/widget_level"
@@ -197,104 +197,116 @@ jobs:
                       android:background="@drawable/widget_badge_bg"
                       android:paddingLeft="8dp"
                       android:paddingRight="8dp"
-                      android:paddingTop="2dp"
-                      android:paddingBottom="2dp"
+                      android:paddingTop="1dp"
+                      android:paddingBottom="1dp"
                       android:text="HSK 1"
                       android:textColor="#FFF8E1"
-                      android:textSize="8.5sp"
+                      android:textSize="8sp"
                       android:textStyle="bold" />
-
-                  <View
-                      android:layout_width="0dp"
-                      android:layout_height="1dp"
-                      android:layout_weight="1" />
-
-                  <ImageView
-                      android:id="@+id/btn_widget_speak"
-                      android:layout_width="28dp"
-                      android:layout_height="28dp"
-                      android:padding="6dp"
-                      android:clickable="true"
-                      android:focusable="true"
-                      android:background="@drawable/widget_btn_bg"
-                      android:src="@drawable/ic_speaker_gold"
-                      android:scaleType="fitCenter"
-                      android:contentDescription="Speak Word" />
-
-                  <ImageView
-                      android:id="@+id/btn_widget_refresh"
-                      android:layout_width="28dp"
-                      android:layout_height="28dp"
-                      android:layout_marginLeft="8dp"
-                      android:padding="6dp"
-                      android:clickable="true"
-                      android:focusable="true"
-                      android:background="@drawable/widget_btn_bg"
-                      android:src="@drawable/ic_refresh_gold"
-                      android:scaleType="fitCenter"
-                      android:contentDescription="Refresh Word" />
               </LinearLayout>
 
-              <!-- MIDDLE ROW: Primary Word (Hanzi + Pinyin + Meaning) -->
+              <!-- MIDDLE ROW: Primary Word (Left) + Side-by-Side Speaker & Refresh with Gap (Right) -->
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="4dp"
-                  android:orientation="vertical">
+                  android:layout_marginTop="2dp"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
 
                   <LinearLayout
-                      android:layout_width="match_parent"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:paddingRight="8dp"
+                      android:orientation="vertical">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="horizontal"
+                          android:gravity="center_vertical">
+
+                          <TextView
+                              android:id="@+id/widget_hanzi"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="学习"
+                              android:textColor="#FFD54F"
+                              android:textSize="20sp"
+                              android:textStyle="bold"
+                              android:maxLines="1" />
+
+                          <TextView
+                              android:id="@+id/widget_pinyin"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginLeft="8dp"
+                              android:text="xuéxí"
+                              android:textColor="#FFAB91"
+                              android:textSize="13sp"
+                              android:textStyle="bold|italic"
+                              android:maxLines="1"
+                              android:ellipsize="end" />
+                      </LinearLayout>
+
+                      <TextView
+                          android:id="@+id/widget_meaning"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="1dp"
+                          android:maxLines="1"
+                          android:ellipsize="end"
+                          android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
+                          android:textColor="#FAFAFA"
+                          android:textSize="11.5sp" />
+                  </LinearLayout>
+
+                  <!-- Right Side-by-Side Buttons -->
+                  <LinearLayout
+                      android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal"
                       android:gravity="center_vertical">
 
-                      <TextView
-                          android:id="@+id/widget_hanzi"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:text="学习"
-                          android:textColor="#FFD54F"
-                          android:textSize="20sp"
-                          android:textStyle="bold"
-                          android:maxLines="1" />
+                      <ImageView
+                          android:id="@+id/btn_widget_speak"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
+                          android:padding="6dp"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:background="@drawable/widget_btn_bg"
+                          android:src="@drawable/ic_speaker_gold"
+                          android:scaleType="fitCenter"
+                          android:contentDescription="Speak Word" />
 
-                      <TextView
-                          android:id="@+id/widget_pinyin"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
+                      <ImageView
+                          android:id="@+id/btn_widget_refresh"
+                          android:layout_width="28dp"
+                          android:layout_height="28dp"
                           android:layout_marginLeft="8dp"
-                          android:text="xuéxí"
-                          android:textColor="#FFAB91"
-                          android:textSize="13sp"
-                          android:textStyle="bold|italic"
-                          android:maxLines="1"
-                          android:ellipsize="end" />
+                          android:padding="6dp"
+                          android:clickable="true"
+                          android:focusable="true"
+                          android:background="@drawable/widget_btn_bg"
+                          android:src="@drawable/ic_refresh_gold"
+                          android:scaleType="fitCenter"
+                          android:contentDescription="Refresh Word" />
                   </LinearLayout>
-
-                  <TextView
-                      android:id="@+id/widget_meaning"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:layout_marginTop="1dp"
-                      android:maxLines="2"
-                      android:ellipsize="end"
-                      android:text="পড়াশোনা করা / শেখা (শুয়ে-শি)"
-                      android:textColor="#FAFAFA"
-                      android:textSize="11.5sp" />
               </LinearLayout>
 
-              <!-- BOTTOM ROW: Left Sentence Speaker + Hanzi, Pinyin & Bengali Meaning -->
+              <!-- BOTTOM ROW: Left Sentence Speaker + Pinyin & Bengali Meaning -->
               <LinearLayout
                   android:id="@+id/widget_example_container"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginTop="6dp"
+                  android:layout_marginTop="4dp"
                   android:background="@drawable/widget_example_bg"
                   android:orientation="horizontal"
-                  android:paddingLeft="6dp"
-                  android:paddingRight="8dp"
-                  android:paddingTop="5dp"
-                  android:paddingBottom="5dp"
+                  android:paddingLeft="5dp"
+                  android:paddingRight="7dp"
+                  android:paddingTop="3dp"
+                  android:paddingBottom="3dp"
                   android:gravity="center_vertical">
 
                   <ImageView
@@ -317,17 +329,6 @@ jobs:
                       android:orientation="vertical">
 
                       <TextView
-                          android:id="@+id/widget_example_hanzi"
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:text="我喜欢学习汉语。"
-                          android:textColor="#FFD54F"
-                          android:textSize="12sp"
-                          android:textStyle="bold"
-                          android:maxLines="2"
-                          android:ellipsize="end" />
-
-                      <TextView
                           android:id="@+id/widget_example_pinyin"
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
@@ -335,7 +336,7 @@ jobs:
                           android:textColor="#FFE082"
                           android:textSize="10.5sp"
                           android:textStyle="bold|italic"
-                          android:maxLines="2"
+                          android:maxLines="1"
                           android:ellipsize="end" />
 
                       <TextView
@@ -345,7 +346,7 @@ jobs:
                           android:text="আমি চাইনিজ ভাষা শিখতে পছন্দ করি।"
                           android:textColor="#E0E0E0"
                           android:textSize="10sp"
-                          android:maxLines="2"
+                          android:maxLines="1"
                           android:ellipsize="end" />
                   </LinearLayout>
               </LinearLayout>
@@ -561,7 +562,7 @@ jobs:
                       try {
                           val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
                           val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 40)
-                          val isExpanded = minHeight >= 75
+                          val isExpanded = minHeight >= 85
 
                           val views = RemoteViews(context.packageName, R.layout.hsk_widget_layout).apply {
                               val level = widgetData.getString("widget_level", null)
@@ -586,25 +587,27 @@ jobs:
                               setTextViewText(R.id.widget_meaning, meaning)
 
                               if (isExpanded) {
-                                  setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 22f)
-                                  setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14f)
-                                  setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12f)
-                                  setViewVisibility(R.id.widget_example_hanzi, View.VISIBLE)
-                                  setTextViewTextSize(R.id.widget_example_hanzi, TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                                  setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                                  setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11f)
+                                  setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 23f)
+                                  setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14.5f)
+                                  setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                                  setInt(R.id.widget_meaning, "setMaxLines", 2)
+                                  setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 12f)
+                                  setInt(R.id.widget_example_pinyin, "setMaxLines", 3)
+                                  setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                                  setInt(R.id.widget_example_meaning, "setMaxLines", 3)
                               } else {
                                   setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 20f)
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 13f)
                                   setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                                  setViewVisibility(R.id.widget_example_hanzi, View.GONE)
+                                  setInt(R.id.widget_meaning, "setMaxLines", 1)
                                   setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                                  setInt(R.id.widget_example_pinyin, "setMaxLines", 1)
                                   setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 10f)
+                                  setInt(R.id.widget_example_meaning, "setMaxLines", 1)
                               }
 
                               if (exPinyin.isNotEmpty() || exMeaning.isNotEmpty() || exHanzi.isNotEmpty()) {
                                   setViewVisibility(R.id.widget_example_container, View.VISIBLE)
-                                  setTextViewText(R.id.widget_example_hanzi, exHanzi)
                                   setTextViewText(
                                       R.id.widget_example_pinyin,
                                       if (exPinyin.isNotEmpty()) exPinyin else exHanzi
@@ -743,10 +746,10 @@ jobs:
           </manifest>
           EOF
 
-      - name: Build Release APK
+- name: Build Release APK
         run: flutter build apk --release
 
-      - name: Upload APK Artifact
+- name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: HSK-Release-APK
