@@ -589,24 +589,17 @@ jobs:
                                   setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 23f)
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 14.5f)
                                   setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                                  setInt(R.id.widget_meaning, "setMaxLines", 2)
                                   setViewVisibility(R.id.widget_example_hanzi, View.VISIBLE)
                                   setTextViewTextSize(R.id.widget_example_hanzi, TypedValue.COMPLEX_UNIT_SP, 13f)
-                                  setInt(R.id.widget_example_hanzi, "setMaxLines", 2)
                                   setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 12f)
-                                  setInt(R.id.widget_example_pinyin, "setMaxLines", 3)
                                   setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                                  setInt(R.id.widget_example_meaning, "setMaxLines", 3)
                               } else {
                                   setTextViewTextSize(R.id.widget_hanzi, TypedValue.COMPLEX_UNIT_SP, 20f)
                                   setTextViewTextSize(R.id.widget_pinyin, TypedValue.COMPLEX_UNIT_SP, 13f)
                                   setTextViewTextSize(R.id.widget_meaning, TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                                  setInt(R.id.widget_meaning, "setMaxLines", 1)
                                   setViewVisibility(R.id.widget_example_hanzi, View.GONE)
                                   setTextViewTextSize(R.id.widget_example_pinyin, TypedValue.COMPLEX_UNIT_SP, 10.5f)
-                                  setInt(R.id.widget_example_pinyin, "setMaxLines", 1)
                                   setTextViewTextSize(R.id.widget_example_meaning, TypedValue.COMPLEX_UNIT_SP, 10f)
-                                  setInt(R.id.widget_example_meaning, "setMaxLines", 1)
                               }
 
                               if (exPinyin.isNotEmpty() || exMeaning.isNotEmpty() || exHanzi.isNotEmpty()) {
