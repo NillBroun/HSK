@@ -62,6 +62,8 @@ flutter:
     - assets/vocab/hanzi_course_300.json
     - assets/vocab/hanzi_course_hsk3.json
     - assets/vocab/hanzi_course_hsk4.json
+    - assets/vocab/hanzi_course_hsk5.json
+    - assets/vocab/hanzi_course_hsk6.json
     - assets/vocab/hsk1_dialogues.json
     - assets/vocab/hsk2_dialogues.json
     - assets/vocab/hsk3_dialogues.json
