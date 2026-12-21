@@ -1723,13 +1723,15 @@ class VocabRepository {
   final List<HanziCourseChapter> hanziChapters = [];
   final List<HanziCourseChapter> hanziHsk3Chapters = [];
   final List<HanziCourseChapter> hanziHsk4Chapters = [];
+  final List<HanziCourseChapter> hanziHsk5Chapters = []; // <-- নতুন: HSK 5 Hanzi
+  final List<HanziCourseChapter> hanziHsk6Chapters = []; // <-- নতুন: HSK 6 Hanzi
   final List<DialogueChapter> hsk1DialogueChapters = [];
   final List<DialogueChapter> hsk2DialogueChapters = [];
   final List<DialogueChapter> hsk3DialogueChapters = [];
   final List<DialogueChapter> hsk4aDialogueChapters = [];
   final List<DialogueChapter> hsk4bDialogueChapters = [];
   final List<WordWheelCategory> wordWheelCategories = [];
-  final Map<String, dynamic> hanziStrokes = {}; // <-- নতুন: ৯৪৭টি অক্ষরের অফলাইন স্ট্রোক ডেটা
+  final Map<String, dynamic> hanziStrokes = {}; // <-- ২,২২৩টি অক্ষরের অফলাইন স্ট্রোক ডেটা
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
@@ -1772,13 +1774,15 @@ class VocabRepository {
     hanziChapters.clear();
     hanziHsk3Chapters.clear();
     hanziHsk4Chapters.clear();
+    hanziHsk5Chapters.clear();
+    hanziHsk6Chapters.clear();
     hsk1DialogueChapters.clear();
     hsk2DialogueChapters.clear();
     hsk3DialogueChapters.clear();
     hsk4aDialogueChapters.clear();
     hsk4bDialogueChapters.clear();
     wordWheelCategories.clear();
-    hanziStrokes.clear(); // <-- ক্লিয়ার
+    hanziStrokes.clear();
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1832,6 +1836,10 @@ class VocabRepository {
         .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk3.json'));
     hanziHsk4Chapters
         .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk4.json'));
+    hanziHsk5Chapters
+        .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk5.json'));
+    hanziHsk6Chapters
+        .addAll(await _loadHanziAsset('assets/vocab/hanzi_course_hsk6.json'));
 
     hsk1DialogueChapters
         .addAll(await _loadDialogueAsset('assets/vocab/hsk1_dialogues.json'));
@@ -1874,7 +1882,7 @@ class VocabRepository {
       );
     } catch (_) {}
 
-    // নতুন: অফলাইন হানজি স্ট্রোক ডেটা লোড করা
+    // অফলাইন হানজি স্ট্রোক ডেটা লোড করা
     try {
       final strokesRaw =
           await rootBundle.loadString('assets/vocab/hanzi_strokes.json');
@@ -1885,7 +1893,7 @@ class VocabRepository {
     _loaded = true;
   }
 
-  /// নতুন হেল্পার: একটি একক চাইনিজ অক্ষরের স্ট্রোক ও মিডিয়ান ডেটা বের করা
+  /// একটি একক চাইনিজ অক্ষরের স্ট্রোক ও মিডিয়ান ডেটা বের করা
   Map<String, dynamic>? getStrokeData(String char) {
     final key = char.trim();
     if (key.isEmpty) return null;
@@ -1975,7 +1983,6 @@ class VocabRepository {
     final source = pool ?? allWords;
 
     return source.where((w) {
-      // Respect Diary Category Filter for department & daily_nature words
       if (activeDiaryTags != null &&
           (w.groupId.isNotEmpty &&
               byId(w.groupId)?.section != 'hsk')) {
@@ -7911,7 +7918,7 @@ class _FlashcardPracticeScreenState extends State<FlashcardPracticeScreen>
 }
 
 // ============================================================================
-// 10B. FAVORITES FULL-SCREEN HANZI WRITING
+// 10B. FAVORITES FULL-SCREEN HANZI WRITING (WITH STROKE ANIMATION & GUIDES)
 // ============================================================================
 
 class FullScreenFavoriteWritingScreen extends StatefulWidget {
@@ -7930,12 +7937,21 @@ class FullScreenFavoriteWritingScreen extends StatefulWidget {
 }
 
 class _FullScreenFavoriteWritingScreenState
-    extends State<FullScreenFavoriteWritingScreen> {
+    extends State<FullScreenFavoriteWritingScreen>
+    with TickerProviderStateMixin {
   int _charIdx = 0;
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
-  String? _feedbackText;
-  bool _feedbackIsError = false;
+
+  double _brushWidth = 13.0;
+  bool _colorByStrokeOrder = true;
+  bool _isSelfTestMode = false;
+  bool _showColoredCheckChar = false;
+
+  late AnimationController _flipController;
+  late Animation<double> _flipAnimation;
+  late AnimationController _strokeAnimController;
+  bool _isAnimatingStrokes = false;
 
   List<String> get _chars {
     final chars = widget.word.hanzi.runes
@@ -7947,58 +7963,136 @@ class _FullScreenFavoriteWritingScreenState
 
   String get _targetChar => _chars[_charIdx.clamp(0, _chars.length - 1)];
 
-  void _validateWriting() {
-    if (_strokes.isEmpty) {
-      HapticFeedback.vibrate();
-      setState(() {
-        _feedbackIsError = true;
-        _feedbackText =
-            'ভুল হয়েছে! আগে বর্গাকার ঘরে হানজি লিখুন, তারপর আবার চেষ্টা করো।';
-      });
+  List<dynamic>? get _currentMedians {
+    final data = VocabRepository.instance.getStrokeData(_targetChar);
+    if (data == null) return null;
+    final m = data['medians'];
+    if (m is List<dynamic> && m.isNotEmpty) return m;
+    return null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _flipController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    );
+    _flipAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _flipController, curve: Curves.easeInOut),
+    );
+    _strokeAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    );
+  }
+
+  @override
+  void dispose() {
+    _flipController.dispose();
+    _strokeAnimController.dispose();
+    super.dispose();
+  }
+
+  void _stopStrokeAnimation() {
+    if (_isAnimatingStrokes || _strokeAnimController.isAnimating) {
+      _strokeAnimController.stop();
+      _strokeAnimController.reset();
+      _isAnimatingStrokes = false;
+    }
+  }
+
+  void _toggleStrokeAnimation() {
+    final medians = _currentMedians;
+    if (medians == null || medians.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('“$_targetChar” অক্ষরের অফলাইন স্ট্রোক ডেটা পাওয়া যায়নি।'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
       return;
     }
 
-    double minX = double.infinity,
-        minY = double.infinity,
-        maxX = -double.infinity,
-        maxY = -double.infinity;
-    int totalPoints = 0;
-
-    for (final s in _strokes) {
-      for (final p in s) {
-        totalPoints++;
-        if (p.dx < minX) minX = p.dx;
-        if (p.dy < minY) minY = p.dy;
-        if (p.dx > maxX) maxX = p.dx;
-        if (p.dy > maxY) maxY = p.dy;
-      }
+    HapticFeedback.selectionClick();
+    if (_isAnimatingStrokes) {
+      setState(() => _stopStrokeAnimation());
+      return;
     }
 
-    final spanW = maxX - minX;
-    final spanH = maxY - minY;
-    final looksValid = totalPoints >= 10 && spanW >= 24 && spanH >= 24;
+    final totalMs = (medians.length * 2000).clamp(2000, 30000);
+    _strokeAnimController.duration = Duration(milliseconds: totalMs);
+    setState(() {
+      _isSelfTestMode = false;
+      _showColoredCheckChar = false;
+      _isAnimatingStrokes = true;
+    });
+    _strokeAnimController.forward(from: 0.0);
+  }
 
-    if (!looksValid) {
-      HapticFeedback.vibrate();
-      setState(() {
-        _feedbackIsError = true;
-        _feedbackText =
-            'ভুল হয়েছে! অক্ষরের আকৃতি বা দাগ ঠিক হয়নি — আবার চেষ্টা করো।';
-        _strokes.clear();
-        _currentStroke = [];
-      });
+  void _toggleFlipSelfTest() {
+    HapticFeedback.selectionClick();
+    _stopStrokeAnimation();
+    final nextMode = !_isSelfTestMode;
+    if (nextMode) {
+      _flipController.forward();
     } else {
-      HapticFeedback.lightImpact();
-      setState(() {
-        _feedbackIsError = false;
-        _feedbackText = 'সঠিক হয়েছে! "$_targetChar" সুন্দরভাবে লেখা হয়েছে।';
-      });
+      _flipController.reverse();
     }
+    setState(() {
+      _isSelfTestMode = nextMode;
+      _strokes.clear();
+      _currentStroke = [];
+      _showColoredCheckChar = false;
+    });
+  }
+
+  void _switchChar(int newIdx) {
+    _flipController.reset();
+    _stopStrokeAnimation();
+    setState(() {
+      _charIdx = newIdx;
+      _strokes.clear();
+      _currentStroke = [];
+      _isSelfTestMode = false;
+      _showColoredCheckChar = false;
+    });
+  }
+
+  Widget _buildBrushChip(String label, double width, bool isDark) {
+    final selected = _brushWidth == width;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => setState(() => _brushWidth = width),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected
+              ? kImperialRed
+              : (isDark ? kNightCard : Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: selected
+                ? Colors.white
+                : (isDark ? Colors.white70 : Colors.black87),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
+    final currentMedians = _currentMedians;
+    final totalStrokes = currentMedians?.length ?? 0;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Favorite Hanzi Writing'),
@@ -8007,16 +8101,42 @@ class _FullScreenFavoriteWritingScreenState
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            color: isDark ? kNightCard : const Color(0xFFFFF5F5),
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : kWarmCream,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+              ),
+            ),
             child: Row(
               children: [
-                Text(
-                  widget.word.hanzi,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold),
+                InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => TtsService.instance.speak(_targetChar),
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: kImperialRed.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: kImperialRed.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Text(
+                      _targetChar,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: kImperialRed,
+                      ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -8026,19 +8146,29 @@ class _FullScreenFavoriteWritingScreenState
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        widget.word.en,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style:
-                            const TextStyle(fontSize: 12, color: Colors.grey),
+                        totalStrokes > 0
+                            ? 'মোট স্ট্রোক: $totalStrokesটি • আপনার টান: ${_strokes.length}'
+                            : '${widget.word.en} • আপনার টান: ${_strokes.length}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white70 : Colors.black87,
+                        ),
                       ),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Listen Pronunciation',
+                  icon: const Icon(Icons.volume_up_rounded,
+                      color: kImperialRed),
+                  onPressed: () => TtsService.instance.speak(_targetChar),
                 ),
                 if (_chars.length > 1)
                   Row(
@@ -8047,24 +8177,16 @@ class _FullScreenFavoriteWritingScreenState
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.chevron_left_rounded),
-                        onPressed: _charIdx > 0
-                            ? () => setState(() {
-                                  _charIdx--;
-                                  _strokes.clear();
-                                  _feedbackText = null;
-                                })
-                            : null,
+                        onPressed:
+                            _charIdx > 0 ? () => _switchChar(_charIdx - 1) : null,
                       ),
-                      Text('${_charIdx + 1}/${_chars.length}'),
+                      Text('${_charIdx + 1}/${_chars.length}',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.chevron_right_rounded),
                         onPressed: _charIdx < _chars.length - 1
-                            ? () => setState(() {
-                                  _charIdx++;
-                                  _strokes.clear();
-                                  _feedbackText = null;
-                                })
+                            ? () => _switchChar(_charIdx + 1)
                             : null,
                       ),
                     ],
@@ -8072,56 +8194,222 @@ class _FullScreenFavoriteWritingScreenState
               ],
             ),
           ),
-          if (_feedbackText != null)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              color: _feedbackIsError
-                  ? Colors.red.shade700
-                  : Colors.green.shade700,
-              child: Text(
-                _feedbackText!,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF191919) : Colors.white,
-                    border: Border.all(color: kImperialRed, width: 1.5),
-                    borderRadius: BorderRadius.circular(16),
+          // Brush, Animation & Color bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Row(
+              children: [
+                Text(
+                  'কলম:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white70 : Colors.black87,
                   ),
-                  child: GestureDetector(
-                    onPanStart: (details) {
-                      setState(() {
-                        _feedbackText = null;
-                        _currentStroke = [details.localPosition];
-                        _strokes.add(_currentStroke);
-                      });
-                    },
-                    onPanUpdate: (details) {
-                      setState(() {
-                        _currentStroke.add(details.localPosition);
-                      });
-                    },
-                    onPanEnd: (_) => _currentStroke = [],
-                    child: CustomPaint(
-                      painter: _HanziPadPainter(
-                        strokes: _strokes,
-                        strokeColor: isDark ? Colors.white : Colors.black87,
-                        showDiagonalGuides: true,
+                ),
+                const SizedBox(width: 5),
+                _buildBrushChip('চিকন', 7.0, isDark),
+                const SizedBox(width: 4),
+                _buildBrushChip('মাঝারি', 13.0, isDark),
+                const SizedBox(width: 4),
+                _buildBrushChip('মোটা', 20.0, isDark),
+                const Spacer(),
+                if (currentMedians != null) ...[
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: _toggleStrokeAnimation,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _isAnimatingStrokes
+                            ? kImperialRed
+                            : kImperialRed.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: kImperialRed),
                       ),
-                      size: Size.infinite,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _isAnimatingStrokes
+                                ? Icons.stop_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 15,
+                            color: _isAnimatingStrokes
+                                ? Colors.white
+                                : kImperialRed,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            _isAnimatingStrokes ? 'থামান' : 'অ্যানিমেশন',
+                            style: TextStyle(
+                              fontSize: 11.2,
+                              fontWeight: FontWeight.bold,
+                              color: _isAnimatingStrokes
+                                  ? Colors.white
+                                  : kImperialRed,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(
+                      () => _colorByStrokeOrder = !_colorByStrokeOrder),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _colorByStrokeOrder
+                          ? kImperialRed.withValues(alpha: 0.14)
+                          : (isDark ? kNightCard : Colors.grey.shade200),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.palette_rounded,
+                          size: 14,
+                          color: _colorByStrokeOrder
+                              ? kImperialRed
+                              : (isDark ? Colors.white60 : Colors.black54),
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          _colorByStrokeOrder ? 'রঙিন' : 'কালো',
+                          style: TextStyle(
+                            fontSize: 11.2,
+                            fontWeight: FontWeight.bold,
+                            color: _colorByStrokeOrder
+                                ? kImperialRed
+                                : (isDark ? Colors.white60 : Colors.black54),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: AnimatedBuilder(
+                animation: _flipAnimation,
+                builder: (context, child) {
+                  final angle = _flipAnimation.value * math.pi;
+                  final isBack = angle > math.pi / 2;
+                  return Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.001)
+                      ..rotateY(angle),
+                    child: Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..rotateY(isBack ? math.pi : 0.0),
+                      child: child,
+                    ),
+                  );
+                },
+                child: AspectRatio(
+                  aspectRatio: 1.0,
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF191919) : Colors.white,
+                      border: Border.all(
+                        color: _isSelfTestMode
+                            ? const Color(0xFF2E7D32)
+                            : kImperialRed,
+                        width: 2.2,
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: GestureDetector(
+                        onPanStart: (details) {
+                          if (_isAnimatingStrokes) _stopStrokeAnimation();
+                          setState(() {
+                            _currentStroke = [details.localPosition];
+                            _strokes.add(_currentStroke);
+                          });
+                        },
+                        onPanUpdate: (details) {
+                          setState(() {
+                            _currentStroke.add(details.localPosition);
+                          });
+                        },
+                        onPanEnd: (_) => _currentStroke = [],
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final boxSize = math.min(
+                                constraints.maxWidth, constraints.maxHeight);
+                            return Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (!_isSelfTestMode && !_showColoredCheckChar)
+                                  IgnorePointer(
+                                    child: Text(
+                                      _targetChar,
+                                      style: TextStyle(
+                                        fontSize: boxSize * 0.72,
+                                        height: 1.0,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? Colors.white
+                                                .withValues(alpha: 0.14)
+                                            : Colors.black
+                                                .withValues(alpha: 0.13),
+                                      ),
+                                    ),
+                                  ),
+                                if (_showColoredCheckChar)
+                                  IgnorePointer(
+                                    child: Text(
+                                      _targetChar,
+                                      style: TextStyle(
+                                        fontSize: boxSize * 0.72,
+                                        height: 1.0,
+                                        fontWeight: FontWeight.bold,
+                                        color: kImperialRed.withValues(
+                                            alpha: isDark ? 0.55 : 0.42),
+                                      ),
+                                    ),
+                                  ),
+                                AnimatedBuilder(
+                                  animation: _strokeAnimController,
+                                  builder: (_, __) => CustomPaint(
+                                    painter: _HanziPadPainter(
+                                      strokes: _strokes,
+                                      strokeColor: isDark
+                                          ? Colors.white
+                                          : Colors.black87,
+                                      strokeWidth: _brushWidth,
+                                      colorByStrokeOrder: _colorByStrokeOrder,
+                                      showDiagonalGuides: true,
+                                      guideMedians: _isAnimatingStrokes
+                                          ? currentMedians
+                                          : null,
+                                      guideProgress:
+                                          _strokeAnimController.value,
+                                    ),
+                                    size: Size.infinite,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -8129,41 +8417,78 @@ class _FullScreenFavoriteWritingScreenState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 14),
             child: Row(
               children: [
-                OutlinedButton.icon(
+                IconButton(
+                  tooltip: 'Undo',
+                  icon: const Icon(Icons.undo_rounded),
                   onPressed: _strokes.isEmpty
                       ? null
-                      : () => setState(() {
-                            _strokes.removeLast();
-                            _feedbackText = null;
-                          }),
-                  icon: const Icon(Icons.undo_rounded),
-                  label: const Text('Undo'),
+                      : () => setState(() => _strokes.removeLast()),
                 ),
-                const SizedBox(width: 8),
-                OutlinedButton.icon(
-                  onPressed: _strokes.isEmpty && _feedbackText == null
+                IconButton(
+                  tooltip: 'Clear',
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  onPressed: (_strokes.isEmpty &&
+                          !_showColoredCheckChar &&
+                          !_isAnimatingStrokes)
                       ? null
                       : () => setState(() {
                             _strokes.clear();
                             _currentStroke = [];
-                            _feedbackText = null;
+                            _showColoredCheckChar = false;
+                            _stopStrokeAnimation();
                           }),
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Clear'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 Expanded(
+                  flex: 3,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _isSelfTestMode
+                          ? kImperialRed
+                          : const Color(0xFF2E7D32),
+                      side: BorderSide(
+                        color: _isSelfTestMode
+                            ? kImperialRed
+                            : const Color(0xFF2E7D32),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 11),
+                    ),
+                    onPressed: _toggleFlipSelfTest,
+                    icon: const Icon(Icons.flip_rounded, size: 18),
+                    label: Text(
+                      _isSelfTestMode ? 'দেখে লিখুন' : 'নিজে লিখুন',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  flex: 2,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: kImperialRed,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      backgroundColor: _showColoredCheckChar
+                          ? const Color(0xFF2E7D32)
+                          : kImperialRed,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 11),
                     ),
-                    onPressed: _validateWriting,
-                    icon: const Icon(Icons.fact_check_rounded),
-                    label: const Text('Check Writing'),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      setState(() =>
+                          _showColoredCheckChar = !_showColoredCheckChar);
+                    },
+                    icon: const Icon(Icons.visibility_rounded, size: 17),
+                    label: const Text('Check',
+                        style: TextStyle(fontSize: 12.5)),
                   ),
                 ),
               ],
@@ -8176,7 +8501,7 @@ class _FullScreenFavoriteWritingScreenState
 }
 
 // ============================================================================
-// 10C. HANZI WRITING COURSE SCREEN (HSK 1-2, HSK 3 & HSK 4 COURSES)
+// 10C. HANZI WRITING COURSE SCREEN (HSK 1-2, HSK 3, HSK 4, HSK 5 & HSK 6)
 // ============================================================================
 
 const List<Color> kHanziStrokeColors = [
@@ -8203,25 +8528,23 @@ class HanziWritingCourseScreen extends StatefulWidget {
 
 class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     with TickerProviderStateMixin {
-  String _selectedLevelKey = 'hsk12'; // 'hsk12', 'hsk3', 'hsk4'
+  String _selectedLevelKey = 'hsk12'; // 'hsk12', 'hsk3', 'hsk4', 'hsk5', 'hsk6'
   int _chapterIdx = 0;
   int _charIdx = 0;
   int _activeStep = 0;
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
 
-  double _brushWidth = 13.0; // Default thicker stroke (S: 7, M: 13, L: 20)
-  bool _colorByStrokeOrder = true; // Color each stroke by its order
+  double _brushWidth = 13.0;
+  bool _colorByStrokeOrder = true;
   bool _isSelfTestMode = false;
   bool _showColoredCheckChar = false;
 
   late AnimationController _flipController;
   late Animation<double> _flipAnimation;
-
-  // নতুন: অফলাইন স্ট্রোক অর্ডার অ্যানিমেশনের কন্ট্রোলার
   late AnimationController _strokeAnimController;
   bool _isAnimatingStrokes = false;
-  int? _highlightStrokeIdx; // নির্দিষ্ট কোনো স্ট্রোক (যেমন 4 নম্বর) প্রিভিউ করার জন্য
+  int? _highlightStrokeIdx;
 
   List<HanziCourseChapter> get _chapters {
     final repo = VocabRepository.instance;
@@ -8230,6 +8553,12 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     }
     if (_selectedLevelKey == 'hsk4' && repo.hanziHsk4Chapters.isNotEmpty) {
       return repo.hanziHsk4Chapters;
+    }
+    if (_selectedLevelKey == 'hsk5' && repo.hanziHsk5Chapters.isNotEmpty) {
+      return repo.hanziHsk5Chapters;
+    }
+    if (_selectedLevelKey == 'hsk6' && repo.hanziHsk6Chapters.isNotEmpty) {
+      return repo.hanziHsk6Chapters;
     }
     return repo.hanziChapters;
   }
@@ -8261,12 +8590,10 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     _flipAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _flipController, curve: Curves.easeInOut),
     );
-
     _strokeAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
     );
-    // অ্যানিমেশন শেষে কোনো status listener নেই, তাই দাগগুলো স্ক্রিনে স্থির হয়ে থাকবে।
   }
 
   @override
@@ -8287,13 +8614,13 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     }
   }
 
-  /// পুরো অক্ষরের প্রতিটি স্ট্রোক ধীরে সুস্থে (~২ সেকেন্ড প্রতি স্ট্রোক) অ্যানিমেট করা
   void _toggleStrokeAnimation() {
     final medians = _currentMedians;
     if (medians == null || medians.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('“${_char.char}” অক্ষরের অফলাইন স্ট্রোক ডেটা পাওয়া যায়নি।'),
+          content:
+              Text('“${_char.char}” অক্ষরের অফলাইন স্ট্রোক ডেটা পাওয়া যায়নি।'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -8306,32 +8633,24 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
       return;
     }
 
-    // প্রতি স্ট্রোকে ২ সেকেন্ড (2000ms) সময় দেওয়া হলো
     final totalMs = (medians.length * 2000).clamp(2000, 30000);
     _strokeAnimController.duration = Duration(milliseconds: totalMs);
     setState(() {
       _isSelfTestMode = false;
       _showColoredCheckChar = false;
       _isAnimatingStrokes = true;
-      _highlightStrokeIdx = null; // পুরো অক্ষর দেখাবে
+      _highlightStrokeIdx = null;
     });
     _strokeAnimController.forward(from: 0.0);
   }
 
-  /// নির্দিষ্ট একটি স্ট্রোকে (যেমন 4 নম্বর) ক্লিক করলে সেটি ঠিক কোন বরাবর হবে তা দেখানো
   void _previewSingleStroke(int strokeIdx) {
     final medians = _currentMedians;
-    setState(() {
-      _activeStep = strokeIdx;
-    });
-
-    if (medians == null || strokeIdx >= medians.length) {
-      return;
-    }
+    setState(() => _activeStep = strokeIdx);
+    if (medians == null || strokeIdx >= medians.length) return;
 
     HapticFeedback.lightImpact();
     _strokeAnimController.stop();
-    // একক স্ট্রোকটি খুব সুন্দরভাবে ১.৬ সেকেন্ড ধরে এঁকে দেখাবে এবং স্থির থাকবে
     _strokeAnimController.duration = const Duration(milliseconds: 1600);
     setState(() {
       _isSelfTestMode = false;
@@ -8390,9 +8709,7 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
   void _revealColoredReference() {
     HapticFeedback.lightImpact();
-    setState(() {
-      _showColoredCheckChar = !_showColoredCheckChar;
-    });
+    setState(() => _showColoredCheckChar = !_showColoredCheckChar);
   }
 
   Widget _buildBrushChip(String label, double width, bool isDark) {
@@ -8407,9 +8724,6 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
               ? kImperialRed
               : (isDark ? kNightCard : Colors.grey.shade200),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? kImperialRed : Colors.transparent,
-          ),
         ),
         child: Text(
           label,
@@ -8457,36 +8771,48 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
       ),
       body: Column(
         children: [
-          // Course Selector Bar (HSK 1-2, HSK 3, HSK 4)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
-            child: Row(
+          // Course Selector Bar (Scrollable: HSK 1-2, 3, 4, 5, 6)
+          SizedBox(
+            height: 46,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              scrollDirection: Axis.horizontal,
               children: [
-                Expanded(
-                  child: ChoiceChip(
-                    label: const Center(child: Text('HSK 1–2 (300)')),
-                    selected: _selectedLevelKey == 'hsk12',
-                    onSelected: (_) => _switchCourse('hsk12'),
-                  ),
+                ChoiceChip(
+                  label: const Text('HSK 1–2 (300)'),
+                  selected: _selectedLevelKey == 'hsk12',
+                  onSelected: (_) => _switchCourse('hsk12'),
                 ),
                 if (repo.hanziHsk3Chapters.isNotEmpty) ...[
                   const SizedBox(width: 6),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('HSK 3 Hanzi')),
-                      selected: _selectedLevelKey == 'hsk3',
-                      onSelected: (_) => _switchCourse('hsk3'),
-                    ),
+                  ChoiceChip(
+                    label: const Text('HSK 3 Hanzi'),
+                    selected: _selectedLevelKey == 'hsk3',
+                    onSelected: (_) => _switchCourse('hsk3'),
                   ),
                 ],
                 if (repo.hanziHsk4Chapters.isNotEmpty) ...[
                   const SizedBox(width: 6),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('HSK 4 Hanzi')),
-                      selected: _selectedLevelKey == 'hsk4',
-                      onSelected: (_) => _switchCourse('hsk4'),
-                    ),
+                  ChoiceChip(
+                    label: const Text('HSK 4 Hanzi'),
+                    selected: _selectedLevelKey == 'hsk4',
+                    onSelected: (_) => _switchCourse('hsk4'),
+                  ),
+                ],
+                if (repo.hanziHsk5Chapters.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  ChoiceChip(
+                    label: const Text('HSK 5 Hanzi'),
+                    selected: _selectedLevelKey == 'hsk5',
+                    onSelected: (_) => _switchCourse('hsk5'),
+                  ),
+                ],
+                if (repo.hanziHsk6Chapters.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  ChoiceChip(
+                    label: const Text('HSK 6 Hanzi'),
+                    selected: _selectedLevelKey == 'hsk6',
+                    onSelected: (_) => _switchCourse('hsk6'),
                   ),
                 ],
               ],
@@ -8650,7 +8976,6 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                         final sColor = _colorForStep(sIdx);
                         return InkWell(
                           borderRadius: BorderRadius.circular(10),
-                          // যেকোনো স্ট্রোকে ক্লিক করলে সেটি ক্যানভাসে কোন বরাবর হবে তা দেখাবে
                           onTap: () => _previewSingleStroke(sIdx),
                           child: Container(
                             width: 46,
@@ -8710,7 +9035,6 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
               ],
             ),
           ),
-          // Brush size, Offline Stroke Animation & Color toggle bar
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Row(
@@ -8730,7 +9054,6 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
                 const SizedBox(width: 4),
                 _buildBrushChip('মোটা', 20.0, isDark),
                 const Spacer(),
-                // নতুন: স্ট্রোক অর্ডার অ্যানিমেশন প্লে/স্টপ বাটন
                 if (currentMedians != null) ...[
                   InkWell(
                     borderRadius: BorderRadius.circular(8),
@@ -9112,14 +9435,12 @@ class _HanziPadPainter extends CustomPainter {
     }
   }
 
-  /// hanzi-writer-data-এর 1024x1024 (y-flipped) কো-অর্ডিনেটকে ক্যানভাস সাইজে কনভার্ট করা
   Offset _mapMedianPoint(List<dynamic> pt, Size size) {
     final x = (pt[0] as num).toDouble();
     final y = (pt[1] as num).toDouble();
     final scale = math.min(size.width, size.height) / 1024.0;
     final dx = (size.width - 1024.0 * scale) / 2.0;
     final dy = (size.height - 1024.0 * scale) / 2.0;
-    // Make Me A Hanzi কো-অর্ডিনেটে y-এর মান উপরে 900 ও নিচে -124 এর আশেপাশে থাকে
     final mappedY = 900.0 - y;
     return Offset(dx + x * scale, dy + mappedY * scale);
   }
@@ -9150,7 +9471,6 @@ class _HanziPadPainter extends CustomPainter {
 
     final totalStrokes = medians.length;
 
-    // মোড ১: নির্দিষ্ট কোনো একটি স্ট্রোকে (যেমন 4 নম্বর) ক্লিক করে দেখলে
     if (highlightStrokeIdx != null) {
       final target = highlightStrokeIdx!;
       for (int s = 0; s < totalStrokes; s++) {
@@ -9164,7 +9484,6 @@ class _HanziPadPainter extends CustomPainter {
         if (mapped.length < 2) continue;
 
         if (s < target) {
-          // আগের স্ট্রোকগুলো হালকা হয়ে দেখাবে যাতে পুরো অক্ষরের অবস্থান বোঝা যায়
           final paint = Paint()
             ..color = Colors.grey.withValues(alpha: 0.35)
             ..strokeWidth = (strokeWidth * 0.85).clamp(7.0, 16.0)
@@ -9173,7 +9492,6 @@ class _HanziPadPainter extends CustomPainter {
             ..style = PaintingStyle.stroke;
           canvas.drawPath(_buildPartialPath(mapped, 1.0), paint);
         } else if (s == target) {
-          // নির্বাচিত স্ট্রোকটি উজ্জ্বল রঙে অ্যানিমেট হয়ে আঁকা হবে
           final t = guideProgress.clamp(0.0, 1.0);
           if (t > 0) {
             final paint = Paint()
@@ -9189,7 +9507,6 @@ class _HanziPadPainter extends CustomPainter {
       return;
     }
 
-    // মোড ২: পুরো অক্ষরের সবগুলো স্ট্রোক একটার পর একটা ধীরে সুস্থে অ্যানিমেট করা
     if (guideProgress <= 0) return;
     final scaledProgress = guideProgress * totalStrokes;
 
@@ -9199,7 +9516,6 @@ class _HanziPadPainter extends CustomPainter {
 
       final rawT = (scaledProgress - s).clamp(0.0, 1.0);
       if (rawT <= 0) break;
-      // প্রতি স্ট্রোকের ৭৫% সময়ে আঁকবে এবং বাকি ২৫% সময়ে একটু থেমে পরেরটা শুরু করবে
       final strokeT = (rawT / 0.75).clamp(0.0, 1.0);
 
       final mapped = strokePts
@@ -9257,7 +9573,6 @@ class _HanziPadPainter extends CustomPainter {
       );
     }
 
-    // অফলাইন স্ট্রোক অর্ডার অ্যানিমেশন আঁকা
     if (guideMedians != null) {
       _drawAnimatedMedians(canvas, size);
     }
