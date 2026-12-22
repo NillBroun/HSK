@@ -3457,8 +3457,8 @@ class GlobalMiniAudioShell extends StatelessWidget {
     return courseTitle.isNotEmpty ? courseTitle : 'HSK';
   }
 
+  /// কোনো নতুন PDF না খুলেই সরাসরি নির্বাচিত HSK লেভেলের অডিও লোড ও প্লে করে
   Future<void> _switchBookLevel(String selectedLevel) async {
-    final base = await getApplicationDocumentsDirectory();
     final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
     HskCourseItem? targetCourse;
 
@@ -3471,37 +3471,29 @@ class GlobalMiniAudioShell extends StatelessWidget {
 
     if (targetCourse == null) return;
 
-    final targetDir = Directory('${base.path}/hsk_offline/${targetCourse.id}');
-    final targetPdf = File('${targetDir.path}/${targetCourse.primaryPdfName}');
-    if (!targetPdf.existsSync()) {
+    final tracks = await scanCourseAudioTracks(targetCourse.id);
+    if (tracks.isEmpty) {
       final ctx = kRootNavigatorKey.currentContext;
       if (ctx != null && ctx.mounted) {
         ScaffoldMessenger.of(ctx).showSnackBar(
           SnackBar(
             content: Text(
-                '${targetCourse.title} PDF ডাউনলোড করা নেই। আগে ডাউনলোড করে নিন।'),
+              '${targetCourse.title}-এর অডিও ডাউনলোড করা নেই। আগে অডিও প্যাক ডাউনলোড করে নিন।',
+            ),
           ),
         );
       }
       return;
     }
 
-    final tracks = await scanCourseAudioTracks(targetCourse.id);
     final names = tracks.keys.toList()..sort();
-    final nav = kRootNavigatorKey.currentState;
-    if (nav == null) return;
-
-    nav.push(
-      MaterialPageRoute(
-        builder: (_) => FastPdfReaderScreen(
-          courseId: targetCourse!.id,
-          title: targetCourse.title,
-          filePath: targetPdf.path,
-          lessonNames: names,
-          lessonTracks: tracks,
-          appState: appState,
-        ),
-      ),
+    await GlobalAudioService.instance.loadLessonAndPlay(
+      courseId: targetCourse.id,
+      courseTitle: targetCourse.title,
+      allLessonNames: names,
+      allLessonTracks: tracks,
+      lessonIndex: 0,
+      autoPlay: true,
     );
   }
 
@@ -3598,7 +3590,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                  'Switch HSK Level',
+                  'Switch HSK Level (Audio Only)',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -3827,7 +3819,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
 
-                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার
+                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার (শুধু অডিও)
                             Flexible(
                               flex: 2,
                               child: InkWell(
