@@ -2373,12 +2373,16 @@ class AppState extends ChangeNotifier {
 
   // v1.3.0+ States
   double ttsSpeed = 0.9; // 0.6x to 1.2x
+  int strokeAnimSeconds = 2; // নতুন: 1s থেকে 5s পর্যন্ত প্রতি স্ট্রোকের গতি
+  bool dialogueShowPinyin = true; // নতুন: ডায়ালগে পিনইন দেখাবে কিনা
+  bool dialogueShowMeaning = true; // নতুন: ডায়ালগে বাংলা/ইংরেজি অনুবাদ দেখাবে কিনা
+  bool dialogueShowWordByWord = true; // নতুন: ডায়ালগে শব্দে শব্দে দেখাবে কিনা
+
   bool showOnboarding = false;
   bool _initialized = false;
   Set<String> widgetEnabledLevels = {'hsk1', 'hsk2'};
   Map<String, Set<String>> favoriteAudioTracksByCourse = {};
 
-  // Selected 26 Profession & Daily Life Topics for Home Screen Widget
   Set<String> widgetDiaryTags = {};
 
   Set<String> favoriteSliceKeys = {};
@@ -2553,6 +2557,12 @@ class AppState extends ChangeNotifier {
     defaultSpeed = prefs.getDouble('default_speed') ?? 1.0;
     shadowingGapSeconds = prefs.getInt('shadowing_gap') ?? 0;
 
+    // নতুন সেটিংসগুলো লোড করা
+    strokeAnimSeconds = (prefs.getInt('stroke_anim_seconds') ?? 2).clamp(1, 5);
+    dialogueShowPinyin = prefs.getBool('dialogue_show_pinyin') ?? true;
+    dialogueShowMeaning = prefs.getBool('dialogue_show_meaning') ?? true;
+    dialogueShowWordByWord = prefs.getBool('dialogue_show_word_by_word') ?? true;
+
     cachedPdfReady
       ..clear()
       ..addAll(prefs.getStringList('cached_pdf_ready') ?? const []);
@@ -2602,6 +2612,34 @@ class AppState extends ChangeNotifier {
     await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
 
     _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> setStrokeAnimSeconds(int sec) async {
+    strokeAnimSeconds = sec.clamp(1, 5);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('stroke_anim_seconds', strokeAnimSeconds);
+    notifyListeners();
+  }
+
+  Future<void> setDialogueShowPinyin(bool val) async {
+    dialogueShowPinyin = val;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dialogue_show_pinyin', val);
+    notifyListeners();
+  }
+
+  Future<void> setDialogueShowMeaning(bool val) async {
+    dialogueShowMeaning = val;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dialogue_show_meaning', val);
+    notifyListeners();
+  }
+
+  Future<void> setDialogueShowWordByWord(bool val) async {
+    dialogueShowWordByWord = val;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dialogue_show_word_by_word', val);
     notifyListeners();
   }
 
@@ -2772,7 +2810,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   late final Animation<Offset> _slideAnimation;
   late final Animation<double> _fadeAnimation;
 
-  static const List _features = [
+  static const List> _features = [
     {
       'badge': '书',
       'title': 'HSK 1-6 BOOKS & AUDIO',
@@ -3037,7 +3075,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               ),
                               child: Row(
                                 children: [
-                                  // 3D Red-Gold Seal Badge
                                   Container(
                                     width: 40,
                                     height: 40,
@@ -4622,7 +4659,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ============================================================================
-// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS & POS COLOR CODING)
+// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS, POS COLORS & SETTINGS TOGGLES)
 // ============================================================================
 
 class DialogueCourseScreen extends StatefulWidget {
@@ -4672,331 +4709,354 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = widget.appState.isDarkMode;
+    return AnimatedBuilder(
+      animation: widget.appState,
+      builder: (context, _) {
+        final isDark = widget.appState.isDarkMode;
+        final showPinyin = widget.appState.dialogueShowPinyin;
+        final showMeaning = widget.appState.dialogueShowMeaning;
+        final showWordByWord = widget.appState.dialogueShowWordByWord;
 
-    if (widget.chapters.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: Text(widget.levelTitle)),
-        body: const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24),
-            child: Text(
-              'Dialogue JSON file not loaded yet. Check pubspec.yaml assets.',
-              textAlign: TextAlign.center,
+        if (widget.chapters.isEmpty) {
+          return Scaffold(
+            appBar: AppBar(title: Text(widget.levelTitle)),
+            body: const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Dialogue JSON file not loaded yet. Check pubspec.yaml assets.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
-          ),
-        ),
-      );
-    }
+          );
+        }
 
-    final chapter = widget
-        .chapters[_selectedChapterIdx.clamp(0, widget.chapters.length - 1)];
+        final chapter = widget.chapters[
+            _selectedChapterIdx.clamp(0, widget.chapters.length - 1)];
 
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.levelTitle)),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 48,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.chapters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final c = widget.chapters[i];
-                final selected = i == _selectedChapterIdx;
-                return ChoiceChip(
-                  label: Text('অধ্যায় ${c.chapter}'),
-                  selected: selected,
-                  onSelected: (_) => _selectChapter(i),
-                );
-              },
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              key: ValueKey('chapter_list_${chapter.chapter}'),
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
-              itemCount: chapter.lessons.length + 1,
-              itemBuilder: (_, index) {
-                if (index == 0) {
-                  return Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: isDark ? kNightCard : const Color(0xFFFFEFEF),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: kImperialRed.withValues(alpha: 0.25),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          chapter.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? const Color(0xFFEF5350)
-                                : kImperialRed,
+        return Scaffold(
+          appBar: AppBar(title: Text(widget.levelTitle)),
+          body: Column(
+            children: [
+              SizedBox(
+                height: 48,
+                child: ListView.separated(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: widget.chapters.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (_, i) {
+                    final c = widget.chapters[i];
+                    final selected = i == _selectedChapterIdx;
+                    return ChoiceChip(
+                      label: Text('অধ্যায় ${c.chapter}'),
+                      selected: selected,
+                      onSelected: (_) => _selectChapter(i),
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  key: ValueKey('chapter_list_${chapter.chapter}'),
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+                  itemCount: chapter.lessons.length + 1,
+                  itemBuilder: (_, index) {
+                    if (index == 0) {
+                      return Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(bottom: 14),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isDark ? kNightCard : const Color(0xFFFFEFEF),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: kImperialRed.withValues(alpha: 0.25),
                           ),
                         ),
-                        if (chapter.subtitle.isNotEmpty) ...[
-                          const SizedBox(height: 3),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              chapter.title,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? const Color(0xFFEF5350)
+                                    : kImperialRed,
+                              ),
+                            ),
+                            if (chapter.subtitle.isNotEmpty) ...[
+                              const SizedBox(height: 3),
+                              Text(
+                                chapter.subtitle,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isDark ? Colors.white70 : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      );
+                    }
+
+                    final lesson = chapter.lessons[index - 1];
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark ? kNightCard : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white12
+                              : kImperialRed.withValues(alpha: 0.28),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            chapter.subtitle,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                            lesson.lessonTitle,
+                            style: const TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                              color: kImperialRed,
                             ),
                           ),
-                        ],
-                      ],
-                    ),
-                  );
-                }
-
-                final lesson = chapter.lessons[index - 1];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isDark ? kNightCard : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white12
-                          : kImperialRed.withValues(alpha: 0.28),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        lesson.lessonTitle,
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.bold,
-                          color: kImperialRed,
-                        ),
-                      ),
-                      if (lesson.newWords.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.black26
-                                : const Color(0xFFFDF8EE),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: kImperialGold.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Row(
+                          if (lesson.newWords.isNotEmpty) ...[
+                            const SizedBox(height: 10),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.black26
+                                    : const Color(0xFFFDF8EE),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: kImperialGold.withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(Icons.volume_up_rounded,
-                                      size: 15, color: kImperialRed),
-                                  SizedBox(width: 5),
-                                  Text(
-                                    'New Words (Tap any card to listen):',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: kImperialRed,
-                                    ),
+                                  const Row(
+                                    children: [
+                                      Icon(Icons.volume_up_rounded,
+                                          size: 15, color: kImperialRed),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        'New Words (Tap any card to listen):',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: kImperialRed,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: lesson.newWords.map((nw) {
+                                      final posColor =
+                                          PosColorHelper.getHanziColor(
+                                        nw.posType,
+                                        isDark: isDark,
+                                        enableHighlight: true,
+                                      );
+                                      return Material(
+                                        color:
+                                            isDark ? kNightCard : Colors.white,
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: InkWell(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          onTap: () => TtsService.instance
+                                              .speak(nw.hanzi),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 6),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: isDark
+                                                    ? Colors.white12
+                                                    : Colors.black12,
+                                              ),
+                                            ),
+                                            child: RichText(
+                                              text: TextSpan(
+                                                style: TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isDark
+                                                      ? Colors.white
+                                                      : Colors.black87,
+                                                ),
+                                                children: [
+                                                  TextSpan(
+                                                    text: nw.hanzi,
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: posColor,
+                                                    ),
+                                                  ),
+                                                  if (showPinyin)
+                                                    TextSpan(
+                                                      text:
+                                                          ' (${nw.pinyin} • ${nw.pron})',
+                                                    ),
+                                                  if (showMeaning)
+                                                    TextSpan(
+                                                      text: nw.en.isNotEmpty
+                                                          ? ' — ${nw.bn} [${nw.en}]'
+                                                          : ' — ${nw.bn}',
+                                                    ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: lesson.newWords.map((nw) {
-                                  final posColor = PosColorHelper.getHanziColor(
-                                    nw.posType,
-                                    isDark: isDark,
-                                    enableHighlight: true,
-                                  );
-                                  return Material(
-                                    color:
-                                        isDark ? kNightCard : Colors.white,
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(10),
-                                      onTap: () =>
-                                          TtsService.instance.speak(nw.hanzi),
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: isDark
-                                                ? Colors.white12
-                                                : Colors.black12,
-                                          ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          ...lesson.dialogues.map((d) => Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(11),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF242424)
+                                      : const Color(0xFFFAF7F2),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: (d.speaker == 'A' ||
+                                                d.speaker == '小丽' ||
+                                                d.speaker == '周太太')
+                                            ? kImperialRed
+                                            : const Color(0xFF2E7D32),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        d.speaker,
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
                                         ),
-                                        child: RichText(
-                                          text: TextSpan(
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: isDark
-                                                  ? Colors.white
-                                                  : Colors.black87,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            d.hanzi,
+                                            style: const TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
                                             ),
-                                            children: [
-                                              TextSpan(
-                                                text: nw.hanzi,
+                                          ),
+                                          if (showPinyin) ...[
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${d.pinyin}  (${d.pron})',
+                                              style: TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: isDark
+                                                    ? const Color(0xFFEF5350)
+                                                    : kImperialRed,
+                                              ),
+                                            ),
+                                          ],
+                                          if (showMeaning) ...[
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              d.bn,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            if (d.en.isNotEmpty) ...[
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                d.en,
                                                 style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: posColor,
+                                                  fontSize: 12.5,
+                                                  color: isDark
+                                                      ? Colors.white70
+                                                      : Colors.black87,
                                                 ),
                                               ),
-                                              TextSpan(
-                                                text: nw.en.isNotEmpty
-                                                    ? ' (${nw.pinyin} • ${nw.pron}) — ${nw.bn} [${nw.en}]'
-                                                    : ' (${nw.pinyin} • ${nw.pron}) — ${nw.bn}',
-                                              ),
                                             ],
-                                          ),
-                                        ),
+                                          ],
+                                          if (showWordByWord &&
+                                              d.wordByWord.isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              'শব্দে শব্দে: ${d.wordByWord}',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: isDark
+                                                    ? Colors.white60
+                                                    : Colors.black54,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                     ),
-                                  );
-                                }).toList(),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      ...lesson.dialogues.map((d) => Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(11),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF242424)
-                                  : const Color(0xFFFAF7F2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: (d.speaker == 'A' ||
-                                            d.speaker == '小丽' ||
-                                            d.speaker == '周太太')
-                                        ? kImperialRed
-                                        : const Color(0xFF2E7D32),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    d.speaker,
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                    IconButton(
+                                      tooltip: 'Speak Dialogue Line',
+                                      visualDensity: VisualDensity.compact,
+                                      icon: const Icon(
+                                        Icons.volume_up_rounded,
+                                        color: kImperialRed,
+                                        size: 22,
+                                      ),
+                                      onPressed: () =>
+                                          TtsService.instance.speak(d.hanzi),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        d.hanzi,
-                                        style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        '${d.pinyin}  (${d.pron})',
-                                        style: TextStyle(
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w600,
-                                          color: isDark
-                                              ? const Color(0xFFEF5350)
-                                              : kImperialRed,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        d.bn,
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      if (d.en.isNotEmpty) ...[
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          d.en,
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: isDark
-                                                ? Colors.white70
-                                                : Colors.black87,
-                                          ),
-                                        ),
-                                      ],
-                                      if (d.wordByWord.isNotEmpty) ...[
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'শব্দে শব্দে: ${d.wordByWord}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: isDark
-                                                ? Colors.white60
-                                                : Colors.black54,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Speak Dialogue Line',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(
-                                    Icons.volume_up_rounded,
-                                    color: kImperialRed,
-                                    size: 22,
-                                  ),
-                                  onPressed: () =>
-                                      TtsService.instance.speak(d.hanzi),
-                                ),
-                              ],
-                            ),
-                          )),
-                    ],
-                  ),
-                );
-              },
-            ),
+                              )),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -7924,11 +7984,13 @@ class _FlashcardPracticeScreenState extends State<FlashcardPracticeScreen>
 class FullScreenFavoriteWritingScreen extends StatefulWidget {
   final VocabWord word;
   final bool isDark;
+  final AppState? appState; // অপশনাল: Settings-এর অ্যানিমেশন স্পিড পড়ার জন্য
 
   const FullScreenFavoriteWritingScreen({
     super.key,
     required this.word,
     required this.isDark,
+    this.appState,
   });
 
   @override
@@ -8021,7 +8083,8 @@ class _FullScreenFavoriteWritingScreenState
       return;
     }
 
-    final totalMs = (medians.length * 2000).clamp(2000, 30000);
+    final secPerStroke = widget.appState?.strokeAnimSeconds ?? 2;
+    final totalMs = (medians.length * secPerStroke * 1000).clamp(1000, 60000);
     _strokeAnimController.duration = Duration(milliseconds: totalMs);
     setState(() {
       _isSelfTestMode = false;
@@ -8633,7 +8696,8 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
       return;
     }
 
-    final totalMs = (medians.length * 2000).clamp(2000, 30000);
+    final secPerStroke = widget.appState.strokeAnimSeconds;
+    final totalMs = (medians.length * secPerStroke * 1000).clamp(1000, 60000);
     _strokeAnimController.duration = Duration(milliseconds: totalMs);
     setState(() {
       _isSelfTestMode = false;
@@ -8651,7 +8715,9 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
     HapticFeedback.lightImpact();
     _strokeAnimController.stop();
-    _strokeAnimController.duration = const Duration(milliseconds: 1600);
+    final secPerStroke = widget.appState.strokeAnimSeconds;
+    _strokeAnimController.duration =
+        Duration(milliseconds: (secPerStroke * 1000).clamp(800, 5000));
     setState(() {
       _isSelfTestMode = false;
       _showColoredCheckChar = false;
@@ -12111,7 +12177,7 @@ class _StorageManagerScreenState extends State<StorageManagerScreen> {
 }
 
 // ============================================================================
-// 17. SETTINGS SCREEN (GOOGLE TTS & WIDGET WITH 26 PROFESSION/DAILY TOPICS)
+// 17. SETTINGS SCREEN (TTS, ANIMATION SPEED, DIALOGUE TOGGLES & WIDGET)
 // ============================================================================
 
 class SettingsScreen extends StatefulWidget {
@@ -12250,6 +12316,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       animation: widget.appState,
       builder: (context, _) {
         final isMaleVoice = TtsService.instance.voiceGender == 'male';
+        final animSec = widget.appState.strokeAnimSeconds;
         return Scaffold(
           appBar: AppBar(title: const Text('Settings')),
           body: ListView(
@@ -12277,7 +12344,110 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 2. GOOGLE TTS PRONUNCIATION SETTINGS
+              // 2. HANZI WRITING ANIMATION SPEED (1s - 5s)
+              Text(
+                'HANZI WRITING & ANIMATION',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Stroke Animation Speed', style: optionTitleStyle),
+                        const Text(
+                          'Duration per stroke (1s fast – 5s slow)',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.remove_circle_outline_rounded,
+                        color: kImperialRed),
+                    onPressed: animSec > 1
+                        ? () => widget.appState
+                            .setStrokeAnimSeconds(animSec - 1)
+                        : null,
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: kImperialRed.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${animSec}s',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: kImperialRed,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.add_circle_outline_rounded,
+                        color: kImperialRed),
+                    onPressed: animSec < 5
+                        ? () => widget.appState
+                            .setStrokeAnimSeconds(animSec + 1)
+                        : null,
+                  ),
+                ],
+              ),
+              const Divider(),
+              const SizedBox(height: 6),
+
+              // 3. DIALOGUE DISPLAY OPTIONS
+              Text(
+                'DIALOGUE DISPLAY OPTIONS',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                  letterSpacing: 0.8,
+                  color: isDark ? const Color(0xFFEF5350) : kImperialRed,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Chinese (Hanzi) is always shown. Toggle extra layers below for reading practice:',
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Show Pinyin & Pronunciation',
+                    style: optionTitleStyle),
+                value: widget.appState.dialogueShowPinyin,
+                onChanged: widget.appState.setDialogueShowPinyin,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Show Bangla & English Meaning',
+                    style: optionTitleStyle),
+                value: widget.appState.dialogueShowMeaning,
+                onChanged: widget.appState.setDialogueShowMeaning,
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title:
+                    Text('Show Word-by-Word (শব্দে শব্দে)', style: optionTitleStyle),
+                value: widget.appState.dialogueShowWordByWord,
+                onChanged: widget.appState.setDialogueShowWordByWord,
+              ),
+              const Divider(),
+              const SizedBox(height: 6),
+
+              // 4. GOOGLE TTS PRONUNCIATION SETTINGS
               Text(
                 'MANDARIN PRONUNCIATION (GOOGLE TTS)',
                 style: TextStyle(
@@ -12396,7 +12566,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 3. ANDROID HOME SCREEN WIDGET
+              // 5. ANDROID HOME SCREEN WIDGET
               Text(
                 'ANDROID HOME SCREEN WIDGET',
                 style: TextStyle(
@@ -12495,7 +12665,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 4. AUDIO STUDY PREFERENCES
+              // 6. AUDIO STUDY PREFERENCES
               Text(
                 'AUDIO STUDY PREFERENCES',
                 style: TextStyle(
@@ -12579,7 +12749,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(),
               const SizedBox(height: 6),
 
-              // 5. OFFLINE STORAGE
+              // 7. OFFLINE STORAGE
               Text(
                 'OFFLINE STORAGE',
                 style: TextStyle(
