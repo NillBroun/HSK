@@ -3457,8 +3457,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
     return courseTitle.isNotEmpty ? courseTitle : 'HSK';
   }
 
-  Future<void> _switchBookLevel(
-      BuildContext context, String selectedLevel) async {
+  Future<void> _switchBookLevel(String selectedLevel) async {
     final base = await getApplicationDocumentsDirectory();
     final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
     HskCourseItem? targetCourse;
@@ -3506,6 +3505,207 @@ class GlobalMiniAudioShell extends StatelessWidget {
     );
   }
 
+  void _openLessonPicker(GlobalAudioService audio) {
+    final navCtx = kRootNavigatorKey.currentContext;
+    if (navCtx == null || audio.allLessonNames.isEmpty) return;
+    final isDark = appState.isDarkMode;
+
+    showModalBottomSheet(
+      context: navCtx,
+      backgroundColor: isDark ? kNightCard : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text(
+                  'Select Lesson',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: kImperialRed,
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: audio.allLessonNames.length,
+                  itemBuilder: (_, i) {
+                    final selected = i == audio.lessonIndex;
+                    return ListTile(
+                      leading: Icon(
+                        Icons.menu_book_rounded,
+                        color: selected ? kImperialRed : Colors.grey,
+                      ),
+                      title: Text(
+                        audio.allLessonNames[i],
+                        style: TextStyle(
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.normal,
+                          color: selected ? kImperialRed : null,
+                        ),
+                      ),
+                      trailing: selected
+                          ? const Icon(Icons.check_circle_rounded,
+                              color: kImperialRed)
+                          : null,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        audio.loadLessonAndPlay(
+                          courseId: audio.courseId,
+                          courseTitle: audio.courseTitle,
+                          allLessonNames: audio.allLessonNames,
+                          allLessonTracks: audio.allLessonTracks,
+                          lessonIndex: i,
+                          autoPlay: true,
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _openHskLevelPicker(GlobalAudioService audio) {
+    final navCtx = kRootNavigatorKey.currentContext;
+    if (navCtx == null) return;
+    final isDark = appState.isDarkMode;
+    const levels = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6'];
+
+    showModalBottomSheet(
+      context: navCtx,
+      backgroundColor: isDark ? kNightCard : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text(
+                  'Switch HSK Level',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: kImperialRed,
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              ...levels.map((lvl) {
+                final active =
+                    _shortLevelLabel(audio.courseTitle, audio.courseId) == lvl;
+                return ListTile(
+                  leading: Icon(
+                    Icons.library_books_rounded,
+                    color: active ? kImperialRed : Colors.grey,
+                  ),
+                  title: Text(
+                    lvl,
+                    style: TextStyle(
+                      fontWeight: active ? FontWeight.bold : FontWeight.normal,
+                      color: active ? kImperialRed : null,
+                    ),
+                  ),
+                  trailing: active
+                      ? const Icon(Icons.check_circle_rounded,
+                          color: kImperialRed)
+                      : null,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _switchBookLevel(lvl);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _openTrackPicker(GlobalAudioService audio) {
+    final navCtx = kRootNavigatorKey.currentContext;
+    final tracks = audio.currentTracks;
+    if (navCtx == null || tracks.isEmpty) return;
+    final isDark = appState.isDarkMode;
+
+    showModalBottomSheet(
+      context: navCtx,
+      backgroundColor: isDark ? kNightCard : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(14),
+                child: Text(
+                  'Select Track',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: kImperialRed,
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: tracks.length,
+                  itemBuilder: (_, i) {
+                    final selected = i == audio.trackIndex;
+                    return ListTile(
+                      leading: Icon(
+                        Icons.audiotrack_rounded,
+                        color: selected ? kImperialRed : Colors.grey,
+                      ),
+                      title: Text(
+                        'Track ${i + 1} / ${tracks.length}',
+                        style: TextStyle(
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.normal,
+                          color: selected ? kImperialRed : null,
+                        ),
+                      ),
+                      trailing: selected
+                          ? const Icon(Icons.play_circle_fill_rounded,
+                              color: kImperialRed)
+                          : null,
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        audio.playTrackAt(i);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   void _openFullPlayer() {
     final audio = GlobalAudioService.instance;
     final nav = kRootNavigatorKey.currentState;
@@ -3542,10 +3742,16 @@ class GlobalMiniAudioShell extends StatelessWidget {
         final safeLessonIdx = lessonNames.isEmpty
             ? 0
             : audio.lessonIndex.clamp(0, lessonNames.length - 1);
+        final activeLessonLabel =
+            lessonNames.isNotEmpty ? lessonNames[safeLessonIdx] : 'LESSON';
+
         final activeTracks = audio.currentTracks;
         final safeTrackIdx = activeTracks.isEmpty
             ? 0
             : audio.trackIndex.clamp(0, activeTracks.length - 1);
+        final activeTrackLabel = activeTracks.isNotEmpty
+            ? 'Track ${safeTrackIdx + 1}/${activeTracks.length}'
+            : 'Track';
 
         return Column(
           children: [
@@ -3573,86 +3779,60 @@ class GlobalMiniAudioShell extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // ১. বাম পাশে: LESSON ড্রপডাউন
+                            // ১. বাম পাশে: LESSON পিকার
                             Flexible(
                               flex: 3,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  InkWell(
-                                    onTap: _openFullPlayer,
-                                    child: const Icon(Icons.menu_book_rounded,
-                                        size: 15, color: kImperialRed),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  if (lessonNames.isNotEmpty)
-                                    Flexible(
-                                      child: DropdownButton<int>(
-                                        value: safeLessonIdx,
-                                        isDense: true,
-                                        isExpanded: true,
-                                        underline: const SizedBox(),
-                                        iconEnabledColor: isDark
-                                            ? Colors.white
-                                            : kImperialRed,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark
-                                              ? Colors.white
-                                              : kImperialRed,
-                                        ),
-                                        items: List.generate(
-                                          lessonNames.length,
-                                          (i) => DropdownMenuItem(
-                                            value: i,
-                                            child: Text(
-                                              lessonNames[i],
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(6),
+                                onTap: () => _openLessonPicker(audio),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 3, horizontal: 2),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      GestureDetector(
+                                        onTap: _openFullPlayer,
+                                        child: const Icon(
+                                            Icons.menu_book_rounded,
+                                            size: 15,
+                                            color: kImperialRed),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          activeLessonLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark
+                                                ? Colors.white
+                                                : kImperialRed,
                                           ),
                                         ),
-                                        onChanged: (v) {
-                                          if (v != null) {
-                                            audio.loadLessonAndPlay(
-                                              courseId: audio.courseId,
-                                              courseTitle: audio.courseTitle,
-                                              allLessonNames: lessonNames,
-                                              allLessonTracks:
-                                                  audio.allLessonTracks,
-                                              lessonIndex: v,
-                                              autoPlay: true,
-                                            );
-                                          }
-                                        },
                                       ),
-                                    ),
-                                ],
+                                      Icon(
+                                        Icons.arrow_drop_down_rounded,
+                                        size: 18,
+                                        color: isDark
+                                            ? Colors.white
+                                            : kImperialRed,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
 
-                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার
+                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার
                             Flexible(
                               flex: 2,
-                              child: PopupMenuButton<String>(
-                                tooltip: 'Switch HSK Book',
-                                onSelected: (val) =>
-                                    _switchBookLevel(context, val),
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                      value: 'HSK 1', child: Text('HSK 1')),
-                                  PopupMenuItem(
-                                      value: 'HSK 2', child: Text('HSK 2')),
-                                  PopupMenuItem(
-                                      value: 'HSK 3', child: Text('HSK 3')),
-                                  PopupMenuItem(
-                                      value: 'HSK 4', child: Text('HSK 4')),
-                                  PopupMenuItem(
-                                      value: 'HSK 5', child: Text('HSK 5')),
-                                  PopupMenuItem(
-                                      value: 'HSK 6', child: Text('HSK 6')),
-                                ],
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(8),
+                                onTap: () => _openHskLevelPicker(audio),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 3),
@@ -3689,50 +3869,48 @@ class GlobalMiniAudioShell extends StatelessWidget {
                             ),
                             const SizedBox(width: 6),
 
-                            // ৩. ডান পাশে: সংক্ষিপ্ত Track 1/5 ও Close (×)
+                            // ৩. ডান পাশে: Track 1/5 পিকার ও Close (×)
                             Flexible(
                               flex: 3,
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  if (activeTracks.isNotEmpty)
-                                    Flexible(
-                                      child: DropdownButton<int>(
-                                        value: safeTrackIdx,
-                                        isDense: true,
-                                        underline: const SizedBox(),
-                                        iconEnabledColor: isDark
-                                            ? Colors.white
-                                            : kImperialRed,
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark
-                                              ? Colors.white
-                                              : kImperialRed,
-                                        ),
-                                        items: List.generate(
-                                          activeTracks.length,
-                                          (i) => DropdownMenuItem(
-                                            value: i,
-                                            alignment:
-                                                AlignmentDirectional.centerEnd,
-                                            child: Text(
-                                              'Track ${i + 1}/${activeTracks.length}',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                  Flexible(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(6),
+                                      onTap: () => _openTrackPicker(audio),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 3, horizontal: 2),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                activeTrackLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: isDark
+                                                      ? Colors.white
+                                                      : kImperialRed,
+                                                ),
+                                              ),
                                             ),
-                                          ),
+                                            Icon(
+                                              Icons.arrow_drop_down_rounded,
+                                              size: 18,
+                                              color: isDark
+                                                  ? Colors.white
+                                                  : kImperialRed,
+                                            ),
+                                          ],
                                         ),
-                                        onChanged: (v) {
-                                          if (v != null) {
-                                            audio.playTrackAt(v);
-                                          }
-                                        },
                                       ),
                                     ),
+                                  ),
                                   const SizedBox(width: 4),
                                   InkWell(
                                     borderRadius: BorderRadius.circular(12),
