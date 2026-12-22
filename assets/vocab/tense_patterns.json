@@ -1,0 +1,951 @@
+{
+  "title": "HSK 1–4 Tense & Grammar Patterns",
+  "levels": {
+    "hsk1": [
+      {
+        "id": "hsk1_svo",
+        "pattern": "Subject + Verb + Object",
+        "title": "মৌলিক বাক্য গঠন (Basic Present)",
+        "category": "Structure",
+        "explanationBn": "চাইনিজ বাক্যের সাধারণ ক্রম ইংরেজির মতোই: কর্তা + ক্রিয়া + কর্ম। সাধারণ বর্তমান কালে (Present Simple) ভার্বের কোনো রূপ পরিবর্তন হয় না।",
+        "examples": [
+          {
+            "hanzi": "我去学校。",
+            "pinyin": "Wǒ qù xuéxiào.",
+            "pron": "উও ছু শুয়েশিয়াও",
+            "bn": "আমি স্কুলে যাই।",
+            "en": "I go to school."
+          },
+          {
+            "hanzi": "他吃米饭。",
+            "pinyin": "Tā chī mǐfàn.",
+            "pron": "থা ছি মিফান",
+            "bn": "সে ভাত খায়।",
+            "en": "He eats rice."
+          },
+          {
+            "hanzi": "我喜欢喝茶。",
+            "pinyin": "Wǒ xǐhuan hē chá.",
+            "pron": "উও শিহুয়ান হে ছা",
+            "bn": "আমি চা খেতে পছন্দ করি।",
+            "en": "I like drinking tea."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_shi_bushi",
+        "pattern": "S + 是 / 不是 + Noun",
+        "title": "হওয়া বা না হওয়া (To Be: 是)",
+        "category": "Structure",
+        "explanationBn": "পরিচয় বা পেশা বোঝাতে 是 (shì) বসে। না-বোধক করতে সামনে 不 বসিয়ে 不是 (bú shì) বলা হয়।",
+        "examples": [
+          {
+            "hanzi": "我是学生。",
+            "pinyin": "Wǒ shì xuéshēng.",
+            "pron": "উও শি শুয়েশেং",
+            "bn": "আমি একজন ছাত্র।",
+            "en": "I am a student."
+          },
+          {
+            "hanzi": "我不是医生。",
+            "pinyin": "Wǒ bú shì yīshēng.",
+            "pron": "উও বু শি ইশেং",
+            "bn": "আমি ডাক্তার নই।",
+            "en": "I am not a doctor."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_you_meiyou",
+        "pattern": "S + 有 / 没有 + Noun",
+        "title": "আছে বা নেই বোঝানো (Possession: 有)",
+        "category": "Structure",
+        "explanationBn": "কোনো কিছু থাকা বোঝাতে 有 (yǒu) বসে। মনে রাখবে, 有-এর নেগেটিভ কখনো 不有 হয় না, সবসময় 没有 (méiyǒu) হয়।",
+        "examples": [
+          {
+            "hanzi": "我有一本书。",
+            "pinyin": "Wǒ yǒu yì běn shū.",
+            "pron": "উও ইওউ ই বেন শু",
+            "bn": "আমার একটি বই আছে।",
+            "en": "I have a book."
+          },
+          {
+            "hanzi": "我没有钱。",
+            "pinyin": "Wǒ méiyǒu qián.",
+            "pron": "উও মেইইওউ ছিয়ান",
+            "bn": "আমার কাছে টাকা নেই।",
+            "en": "I do not have money."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_present_continuous",
+        "pattern": "S + 在 + Verb (+ O) (+ 呢)",
+        "title": "চলমান বর্তমান (Present Continuous)",
+        "category": "Tense",
+        "explanationBn": "কোনো কাজ এই মুহূর্তে চলছে বোঝাতে ভার্বের আগে 在 (zài) বসে। শেষে 呢 (ne) যোগ করলে বাক্যটি শুনতে আরও স্বাভাবিক হয়।",
+        "examples": [
+          {
+            "hanzi": "我在睡觉呢。",
+            "pinyin": "Wǒ zài shuìjiào ne.",
+            "pron": "উও জাই শুইজিয়াও নে",
+            "bn": "আমি ঘুমাচ্ছি।",
+            "en": "I am sleeping."
+          },
+          {
+            "hanzi": "她在看书呢。",
+            "pinyin": "Tā zài kànshū ne.",
+            "pron": "থা জাই খানশু নে",
+            "bn": "সে বই পড়ছে।",
+            "en": "She is reading a book."
+          },
+          {
+            "hanzi": "我们在学习汉语。",
+            "pinyin": "Wǒmen zài xuéxí Hànyǔ.",
+            "pron": "উওমেন জাই শুয়েশি হানইউ",
+            "bn": "আমরা চাইনিজ ভাষা শিখছি।",
+            "en": "We are studying Chinese."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_past_le",
+        "pattern": "S + Verb + 了 + O  /  S + 没 + Verb + O",
+        "title": "অতীত বা কাজ শেষ (Completed Action)",
+        "category": "Tense",
+        "explanationBn": "কোনো কাজ শেষ হয়ে গেছে বোঝাতে ভার্বের পরে 了 (le) বসে। না-বোধক করতে ভার্বের আগে 没 (méi) বসে এবং 了 উঠে যায়।",
+        "examples": [
+          {
+            "hanzi": "我买了衣服。",
+            "pinyin": "Wǒ mǎi le yīfu.",
+            "pron": "উও মাই লে ইফু",
+            "bn": "আমি কাপড় কিনেছি।",
+            "en": "I bought clothes."
+          },
+          {
+            "hanzi": "他吃了三个苹果。",
+            "pinyin": "Tā chī le sān gè píngguǒ.",
+            "pron": "থা ছি লে সান গে ফিংগুও",
+            "bn": "সে তিনটি আপেল খেয়েছে।",
+            "en": "He ate three apples."
+          },
+          {
+            "hanzi": "她没去商店。",
+            "pinyin": "Tā méi qù shāngdiàn.",
+            "pron": "থা মেই ছু শাংদিয়ান",
+            "bn": "সে দোকানে যায়নি।",
+            "en": "She did not go to the shop."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_future_hui_xiang",
+        "pattern": "S + 会 / 想 + Verb (+ O)",
+        "title": "ভবিষ্যৎ, সম্ভাবনা ও ইচ্ছা (Future / Intention)",
+        "category": "Tense",
+        "explanationBn": "ভবিষ্যতে কোনো কাজ হবে বা শেখা দক্ষতা বোঝাতে 会 (huì) এবং ইচ্ছা প্রকাশ করতে 想 (xiǎng) বসে।",
+        "examples": [
+          {
+            "hanzi": "明天会下雨。",
+            "pinyin": "Míngtiān huì xiàyǔ.",
+            "pron": "মিংথিয়ান হুই শিয়াইউ",
+            "bn": "আগামীকাল বৃষ্টি হবে।",
+            "en": "It will rain tomorrow."
+          },
+          {
+            "hanzi": "我想去中国。",
+            "pinyin": "Wǒ xiǎng qù Zhōngguó.",
+            "pron": "উও শিয়াং ছু ঝোংগুও",
+            "bn": "আমি চায়না যেতে চাই।",
+            "en": "I want to go to China."
+          },
+          {
+            "hanzi": "我会说汉语。",
+            "pinyin": "Wǒ huì shuō Hànyǔ.",
+            "pron": "উও হুই শুও হানইউ",
+            "bn": "আমি চাইনিজ বলতে পারি।",
+            "en": "I can speak Chinese."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_ma_question",
+        "pattern": "Statement + 吗？",
+        "title": "হ্যাঁ/না প্রশ্ন (Yes-No Question: 吗)",
+        "category": "Question",
+        "explanationBn": "যেকোনো সাধারণ বাক্যের শেষে শুধু 吗 (ma) বসিয়ে দিলেই সেটি হ্যাঁ/না প্রশ্ন হয়ে যায়।",
+        "examples": [
+          {
+            "hanzi": "你好吗？",
+            "pinyin": "Nǐ hǎo ma?",
+            "pron": "নি হাও মা?",
+            "bn": "তুমি কেমন আছ?",
+            "en": "How are you?"
+          },
+          {
+            "hanzi": "你去北京吗？",
+            "pinyin": "Nǐ qù Běijīng ma?",
+            "pron": "নি ছু বেইজিং মা?",
+            "bn": "তুমি কি বেইজিং যাচ্ছ?",
+            "en": "Are you going to Beijing?"
+          }
+        ]
+      },
+      {
+        "id": "hsk1_ne_ba_particles",
+        "pattern": "呢 (ne)  /  吧 (ba)",
+        "title": "পাল্টা প্রশ্ন ও অনুরোধ (Particles)",
+        "category": "Particle",
+        "explanationBn": "'এবং তুমি?' বা 'কোথায়?' বোঝাতে 呢 (ne) এবং নরম অনুরোধ, পরামর্শ বা আদেশ বোঝাতে বাক্যের শেষে 吧 (ba) বসে।",
+        "examples": [
+          {
+            "hanzi": "我很好，你呢？",
+            "pinyin": "Wǒ hěn hǎo, nǐ ne?",
+            "pron": "উও হেন হাও, নি নে?",
+            "bn": "আমি ভালো আছি, আর তুমি?",
+            "en": "I am very well, and you?"
+          },
+          {
+            "hanzi": "我的书呢？",
+            "pinyin": "Wǒ de shū ne?",
+            "pron": "উও দে শু নে?",
+            "bn": "আমার বইটি কোথায়?",
+            "en": "Where is my book?"
+          },
+          {
+            "hanzi": "请坐吧！",
+            "pinyin": "Qǐng zuò ba!",
+            "pron": "ছিং জুও বা!",
+            "bn": "দয়া করে বসুন!",
+            "en": "Please sit down!"
+          }
+        ]
+      },
+      {
+        "id": "hsk1_tai_le",
+        "pattern": "太 + Adjective + 了",
+        "title": "অতিশয় বা খুব বেশি (太...了)",
+        "category": "Expression",
+        "explanationBn": "কোনো কিছুর মাত্রা খুব বেশি বোঝাতে Adjective-এর আগে 太 (tài) এবং পরে 了 (le) বসে।",
+        "examples": [
+          {
+            "hanzi": "太好了！",
+            "pinyin": "Tài hǎo le!",
+            "pron": "থাই হাও লে!",
+            "bn": "খুবই ভালো!",
+            "en": "Great! / Too good!"
+          },
+          {
+            "hanzi": "今天太冷了。",
+            "pinyin": "Jīntiān tài lěng le.",
+            "pron": "জিনথিয়ান থাই লেং লে",
+            "bn": "আজ খুব বেশি ঠান্ডা।",
+            "en": "Today is too cold."
+          }
+        ]
+      },
+      {
+        "id": "hsk1_shi_de",
+        "pattern": "S + 是 + [সময়/স্থান/পদ্ধতি] + Verb + 的",
+        "title": "জোর দিয়ে অতীত বোঝানো (是...的)",
+        "category": "Structure",
+        "explanationBn": "অতীতের একটি কাজ কখন, কোথায় বা কীভাবে হয়েছিল তার ওপর বিশেষ জোর দিতে 是...的 ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我是昨天来的。",
+            "pinyin": "Wǒ shì zuótiān lái de.",
+            "pron": "উও শি জুওথিয়ান লাই দে",
+            "bn": "আমি গতকালই এসেছি।",
+            "en": "It was yesterday that I came."
+          },
+          {
+            "hanzi": "我们坐飞机去的。",
+            "pinyin": "Wǒmen zuò fēijī qù de.",
+            "pron": "উওমেন জুও ফেইজি ছু দে",
+            "bn": "আমরা প্লেনে করে গিয়েছিলাম।",
+            "en": "We went by airplane."
+          }
+        ]
+      }
+    ],
+    "hsk2": [
+      {
+        "id": "hsk2_a_not_a",
+        "pattern": "Verb + 不 + Verb (是不是 / 去不去 / 来不来)",
+        "title": "হ্যাঁ-না প্রশ্ন প্যাটার্ন (A-not-A Question)",
+        "category": "Question",
+        "explanationBn": "ইংরেজির '...or not?' বা বাংলার 'কিনা' বোঝাতে ভার্বের মাঝে 不 (bu) বসিয়ে প্রশ্ন করা হয়। এখানে শেষে 吗 বসে না।",
+        "examples": [
+          {
+            "hanzi": "你是不是老师？",
+            "pinyin": "Nǐ shì bu shì lǎoshī?",
+            "pron": "নি শি বু শি লাওশি?",
+            "bn": "তুমি কি শিক্ষক (নাকি না)?",
+            "en": "Are you a teacher or not?"
+          },
+          {
+            "hanzi": "明天你去不去？",
+            "pinyin": "Míngtiān nǐ qù bu qù?",
+            "pron": "মিংথিয়ান নি ছু বু ছু?",
+            "bn": "আগামীকাল তুমি যাবে কিনা?",
+            "en": "Are you going tomorrow or not?"
+          },
+          {
+            "hanzi": "他今天来不来？",
+            "pinyin": "Tā jīntiān lái bu lái?",
+            "pron": "থা জিনথিয়ান লাই বু লাই?",
+            "bn": "সে আজ আসবে কিনা?",
+            "en": "Is he coming today or not?"
+          }
+        ]
+      },
+      {
+        "id": "hsk2_experience_guo",
+        "pattern": "S + Verb + 过 + O  /  S + 没 + Verb + 过 + O",
+        "title": "অভিজ্ঞতা বোঝানো (Experiential Tense)",
+        "category": "Tense",
+        "explanationBn": "জীবনে কখনো কোনো কাজ করার অভিজ্ঞতা আছে বোঝাতে ভার্বের পরে 过 (guò) বসে।",
+        "examples": [
+          {
+            "hanzi": "我去过北京。",
+            "pinyin": "Wǒ qù guo Běijīng.",
+            "pron": "উও ছু গুও বেইজিং",
+            "bn": "আমি বেইজিং গিয়েছি (অভিজ্ঞতা আছে)।",
+            "en": "I have been to Beijing."
+          },
+          {
+            "hanzi": "我没吃过这个菜。",
+            "pinyin": "Wǒ méi chī guo zhège cài.",
+            "pron": "উও মেই ছি গুও ঝেগে ছাই",
+            "bn": "আমি কখনো এই খাবার খাইনি।",
+            "en": "I have never eaten this dish."
+          },
+          {
+            "hanzi": "你看过这个电影吗？",
+            "pinyin": "Nǐ kàn guo zhège diànyǐng ma?",
+            "pron": "নি খান গুও ঝেগে দিয়ানইং মা?",
+            "bn": "তুমি কি কখনো এই সিনেমা দেখেছ?",
+            "en": "Have you ever watched this movie?"
+          }
+        ]
+      },
+      {
+        "id": "hsk2_continuous_zhe",
+        "pattern": "Verb 1 + 着 + Verb 2",
+        "title": "চলমান অবস্থা (Continuous State: 着)",
+        "category": "Tense",
+        "explanationBn": "কোনো কাজ চলমান অবস্থায় থাকা বোঝাতে ভার্বের পরে 着 (zhe) বসে। যেমন: বসে পড়া, দরজা খোলা থাকা।",
+        "examples": [
+          {
+            "hanzi": "他坐着看书。",
+            "pinyin": "Tā zuò zhe kànshū.",
+            "pron": "থা জুও ঝে খানশু",
+            "bn": "সে বসে বই পড়ছে।",
+            "en": "He is sitting while reading."
+          },
+          {
+            "hanzi": "门开着。",
+            "pinyin": "Mén kāi zhe.",
+            "pron": "মেন খাই ঝে",
+            "bn": "দরজাটি খোলা আছে।",
+            "en": "The door is open."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_immediate_future",
+        "pattern": "要 / 快要 / 就要 + Verb + 了",
+        "title": "তাৎক্ষণিক ভবিষ্যৎ (About to Happen)",
+        "category": "Tense",
+        "explanationBn": "কোনো কাজ এইমাত্র ঘটতে যাচ্ছে বোঝাতে 快要...了 বা 就要...了 ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "快要下雨了。",
+            "pinyin": "Kuài yào xiàyǔ le.",
+            "pron": "খুয়াই ইয়াও শিয়াইউ লে",
+            "bn": "বৃষ্টি হতে চলেছে।",
+            "en": "It is about to rain."
+          },
+          {
+            "hanzi": "我们就要到了。",
+            "pinyin": "Wǒmen jiù yào dào le.",
+            "pron": "উওমেন জিউ ইয়াও দাও লে",
+            "bn": "আমরা প্রায় পৌঁছে যাচ্ছি।",
+            "en": "We are about to arrive."
+          },
+          {
+            "hanzi": "火车要开了。",
+            "pinyin": "Huǒchē yào kāi le.",
+            "pron": "হুওছে ইয়াও খাই লে",
+            "bn": "ট্রেন ছেড়ে দিতে যাচ্ছে।",
+            "en": "The train is about to depart."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_zhengzai_ne",
+        "pattern": "S + 正在 + Verb (+ O) (+ 呢)",
+        "title": "ঠিক এই মুহূর্তে চলছে (In the Middle Of)",
+        "category": "Tense",
+        "explanationBn": "在-এর চেয়েও জোর দিয়ে 'ঠিক এখনই চলছে' বোঝাতে 正在 (zhèngzài) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我正在吃饭呢。",
+            "pinyin": "Wǒ zhèngzài chīfàn ne.",
+            "pron": "উও ঝেংজাই ছিফান নে",
+            "bn": "আমি ঠিক এখন ভাত খাচ্ছি।",
+            "en": "I am right in the middle of eating."
+          },
+          {
+            "hanzi": "妈妈正在做饭。",
+            "pinyin": "Māma zhèngzài zuòfàn.",
+            "pron": "মামা ঝেংজাই জুওফান",
+            "bn": "মা এখন রান্না করছেন।",
+            "en": "Mom is cooking right now."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_bi_comparison",
+        "pattern": "A + 比 + B + Adjective",
+        "title": "তুলনা করা (Comparison: 比)",
+        "category": "Structure",
+        "explanationBn": "দুটি জিনিসের মধ্যে তুলনা করতে 比 (bǐ) বসে। 'কম' বোঝাতে 没有 ব্যবহার করা হয়।",
+        "examples": [
+          {
+            "hanzi": "今天比昨天冷。",
+            "pinyin": "Jīntiān bǐ zuótiān lěng.",
+            "pron": "জিনথিয়ান বি জুওথিয়ান লেং",
+            "bn": "আজ গতকালের চেয়ে বেশি ঠান্ডা।",
+            "en": "Today is colder than yesterday."
+          },
+          {
+            "hanzi": "他比我高。",
+            "pinyin": "Tā bǐ wǒ gāo.",
+            "pron": "থা বি উও গাও",
+            "bn": "সে আমার চেয়ে লম্বা।",
+            "en": "He is taller than me."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_degree_de",
+        "pattern": "S + Verb + 得 + Adjective",
+        "title": "কাজের মান বা ধরন (Degree Complement: 得)",
+        "category": "Structure",
+        "explanationBn": "কোনো কাজ কতটা ভালো বা খারাপভাবে করা হয়েছে তা বোঝাতে ভার্বের পর 得 (de) বসে।",
+        "examples": [
+          {
+            "hanzi": "他说得很好。",
+            "pinyin": "Tā shuō de hěn hǎo.",
+            "pron": "থা শুও দে হেন হাও",
+            "bn": "সে খুব ভালো বলে।",
+            "en": "He speaks very well."
+          },
+          {
+            "hanzi": "你来得很早。",
+            "pinyin": "Nǐ lái de hěn zǎo.",
+            "pron": "নি লাই দে হেন জাও",
+            "bn": "তুমি অনেক তাড়াতাড়ি এসেছ।",
+            "en": "You arrived very early."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_yinwei_suoyi",
+        "pattern": "因为...所以...",
+        "title": "কারণ ও ফলাফল (Because...so...)",
+        "category": "Conjunction",
+        "explanationBn": "'কারণ...তাই' বোঝাতে দুটি বাক্যের শুরুতে 因为 এবং 所以 বসে।",
+        "examples": [
+          {
+            "hanzi": "因为下雨，所以我没去。",
+            "pinyin": "Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù.",
+            "pron": "ইনওয়েই শিয়াইউ, সুওই উও মেই ছু",
+            "bn": "বৃষ্টির কারণে আমি যাইনি।",
+            "en": "Because it rained, I did not go."
+          },
+          {
+            "hanzi": "因为很忙，所以我不去了。",
+            "pinyin": "Yīnwèi hěn máng, suǒyǐ wǒ bú qù le.",
+            "pron": "ইনওয়েই হেন মাং, সুওই উও বু ছু লে",
+            "bn": "খুব ব্যস্ত বলে আমি আর যাচ্ছি না।",
+            "en": "Because I am very busy, I won't go."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_suiran_danshi",
+        "pattern": "虽然...但是...",
+        "title": "বৈপরীত্য বোঝানো (Although...but...)",
+        "category": "Conjunction",
+        "explanationBn": "চাইনিজে যদিও (虽然) এবং কিন্তু (但是) একই বাক্যে একসাথে বসে।",
+        "examples": [
+          {
+            "hanzi": "虽然有点儿贵，但是很好。",
+            "pinyin": "Suīrán yǒudiǎnr guì, dànshì hěn hǎo.",
+            "pron": "সুইরান ইওউদিয়ানর গুই, দানশি হেন হাও",
+            "bn": "যদিও একটু দামি, কিন্তু অনেক ভালো।",
+            "en": "Although it is a bit expensive, it is very good."
+          },
+          {
+            "hanzi": "虽然很累，但是很高兴。",
+            "pinyin": "Suīrán hěn lèi, dànshì hěn gāoxìng.",
+            "pron": "সুইরান হেন লেই, দানশি হেন গাওশিং",
+            "bn": "যদিও খুব ক্লান্ত, তবুও খুব খুশি।",
+            "en": "Although very tired, I am very happy."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_cong_dao",
+        "pattern": "从 + A + 到 + B",
+        "title": "থেকে...পর্যন্ত (From...to...)",
+        "category": "Structure",
+        "explanationBn": "সময় বা স্থানের শুরু থেকে শেষ বোঝাতে 从 (cóng)...到 (dào) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "从家到公司要半小时。",
+            "pinyin": "Cóng jiā dào gōngsī yào bàn xiǎoshí.",
+            "pron": "ছোং জিয়া দাও গোংসি ইয়াও বান শিয়াওশি",
+            "bn": "বাসা থেকে অফিসে যেতে আধা ঘণ্টা লাগে।",
+            "en": "It takes half an hour from home to the office."
+          },
+          {
+            "hanzi": "我从早到晚学习。",
+            "pinyin": "Wǒ cóng zǎo dào wǎn xuéxí.",
+            "pron": "উও ছোং জাও দাও ওয়ান শুয়েশি",
+            "bn": "আমি সকাল থেকে রাত পর্যন্ত পড়াশোনা করি।",
+            "en": "I study from morning to night."
+          }
+        ]
+      },
+      {
+        "id": "hsk2_bie_imperative",
+        "pattern": "别 + Verb (+ 了)",
+        "title": "নিষেধ করা (Don't do it: 别)",
+        "category": "Expression",
+        "explanationBn": "কাউকে কোনো কাজ করতে নিষেধ করতে ভার্বের আগে 别 (bié) বসে।",
+        "examples": [
+          {
+            "hanzi": "别说话！",
+            "pinyin": "Bié shuōhuà!",
+            "pron": "বিয়ে শুওহুয়া!",
+            "bn": "কথা বলো না!",
+            "en": "Don't talk!"
+          },
+          {
+            "hanzi": "别太累了。",
+            "pinyin": "Bié tài lèi le.",
+            "pron": "বিয়ে থাই লেই লে",
+            "bn": "বেশি ক্লান্ত হয়ো না।",
+            "en": "Don't get too tired."
+          }
+        ]
+      }
+    ],
+      "hsk3": [
+      {
+        "id": "hsk3_ba_sentence",
+        "pattern": "S + 把 + O + Verb + Result/Place",
+        "title": "把 (bǎ) বাক্য গঠন (Disposal Structure)",
+        "category": "Structure",
+        "explanationBn": "কোনো নির্দিষ্ট বস্তুর ওপর কাজ করে তার অবস্থান বা অবস্থা পরিবর্তন করা বোঝাতে 把 (bǎ) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我把书放在桌子上了。",
+            "pinyin": "Wǒ bǎ shū fàng zài zhuōzi shàng le.",
+            "pron": "উও বা শু ফাং জাই ঝুওজি শাং লে",
+            "bn": "আমি বইটি টেবিলের ওপর রেখেছি।",
+            "en": "I put the book on the table."
+          },
+          {
+            "hanzi": "请把门关上。",
+            "pinyin": "Qǐng bǎ mén guān shàng.",
+            "pron": "ছিং বা মেন গুয়ান শাং",
+            "bn": "দয়া করে দরজাটা বন্ধ করে দাও।",
+            "en": "Please close the door."
+          },
+          {
+            "hanzi": "他把苹果吃完了。",
+            "pinyin": "Tā bǎ píngguǒ chī wán le.",
+            "pron": "থা বা ফিংগুও ছি ওয়ান লে",
+            "bn": "সে আপেলটি খেয়ে শেষ করেছে।",
+            "en": "He finished eating the apple."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_bei_passive",
+        "pattern": "O + 被 (+ S) + Verb + ...",
+        "title": "被 (bèi) কর্মবাচ্য (Passive Voice)",
+        "category": "Tense",
+        "explanationBn": "কোনো কাজ অন্যের দ্বারা ঘটেছে বোঝাতে (সাধারণত অপ্রত্যাশিত বা নেগেটিভ অর্থে) 被 (bèi) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我的手机被偷了。",
+            "pinyin": "Wǒ de shǒujī bèi tōu le.",
+            "pron": "উও দে শৌজি বেই থৌ লে",
+            "bn": "আমার মোবাইল ফোন চুরি হয়ে গেছে।",
+            "en": "My phone was stolen."
+          },
+          {
+            "hanzi": "蛋糕被弟弟吃了。",
+            "pinyin": "Dàngāo bèi dìdi chī le.",
+            "pron": "দানগাও বেই দিদি ছি লে",
+            "bn": "কেকটি ছোট ভাইয়ের দ্বারা খাওয়া হয়ে গেছে।",
+            "en": "The cake was eaten by my younger brother."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_potential_de_bu",
+        "pattern": "Verb + 得 / 不 + Result",
+        "title": "সক্ষমতা বা অক্ষমতা (Potential Complement)",
+        "category": "Structure",
+        "explanationBn": "কোনো কাজ সম্পন্ন করতে পারা যাবে কিনা তা বোঝাতে মাঝখানে 得 (পারব) বা 不 (পারব না) বসে।",
+        "examples": [
+          {
+            "hanzi": "我看得懂中文。",
+            "pinyin": "Wǒ kàn de dǒng Zhōngwén.",
+            "pron": "উও খান দে দোং ঝোংওয়েন",
+            "bn": "আমি চাইনিজ পড়ে বুঝতে পারি।",
+            "en": "I can understand Chinese by reading."
+          },
+          {
+            "hanzi": "我听不懂。",
+            "pinyin": "Wǒ tīng bu dǒng.",
+            "pron": "উও থিং বু দোং",
+            "bn": "আমি শুনে বুঝতে পারছি না।",
+            "en": "I cannot understand by listening."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_yibian_yibian",
+        "pattern": "一边 + V1 + 一边 + V2",
+        "title": "একসাথে দুটি কাজ (Simultaneous Actions)",
+        "category": "Conjunction",
+        "explanationBn": "একই সময়ে দুটি কাজ একসাথে করা বোঝাতে 一边...一边 (yìbiān...yìbiān) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我一边听音乐一边学习。",
+            "pinyin": "Wǒ yìbiān tīng yīnyuè yìbiān xuéxí.",
+            "pron": "উও ইবিয়ান থিং ইনইউয়ে ইবিয়ান শুয়েশি",
+            "bn": "আমি গান শুনতে শুনতে পড়াশোনা করি।",
+            "en": "I study while listening to music."
+          },
+          {
+            "hanzi": "他一边吃饭一边看手机。",
+            "pinyin": "Tā yìbiān chīfàn yìbiān kàn shǒujī.",
+            "pron": "থা ইবিয়ান ছিফান ইবিয়ান খান শৌজি",
+            "bn": "সে ভাত খেতে খেতে মোবাইল দেখছে।",
+            "en": "He watches his phone while eating."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_yue_yue",
+        "pattern": "越 + V/Adj + 越 + Adj/V",
+        "title": "যত...তত (The More...the More...)",
+        "category": "Expression",
+        "explanationBn": "কোনো কিছুর সাথে সাথে আরেকটি বিষয় বাড়তে থাকা বোঝাতে 越...越 (yuè...yuè) বসে।",
+        "examples": [
+          {
+            "hanzi": "雨越下越大。",
+            "pinyin": "Yǔ yuè xià yuè dà.",
+            "pron": "ইউ ইউয়ে শিয়া ইউয়ে দা",
+            "bn": "বৃষ্টি যত পড়ছে তত বাড়ছে।",
+            "en": "The rain is getting heavier and heavier."
+          },
+          {
+            "hanzi": "你的汉语越说越好。",
+            "pinyin": "Nǐ de Hànyǔ yuè shuō yuè hǎo.",
+            "pron": "নি দে হানইউ ইউয়ে শুও ইউয়ে হাও",
+            "bn": "তোমার চাইনিজ যত বলছ তত ভালো হচ্ছে।",
+            "en": "The more you speak Chinese, the better it gets."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_zhiyao_jiu",
+        "pattern": "只要...就...",
+        "title": "যদি শুধু...তাহলে (As Long As...)",
+        "category": "Conjunction",
+        "explanationBn": "একটি সহজ শর্ত পূরণ হলেই ফলাফল নিশ্চিত হবে বোঝাতে 只要...就 (zhǐyào...jiù) বসে।",
+        "examples": [
+          {
+            "hanzi": "只要努力，就会成功。",
+            "pinyin": "Zhǐyào nǔlì, jiù huì chénggōng.",
+            "pron": "ঝিইয়াও নুলি, জিউ হুই ছেংগোং",
+            "bn": "যতক্ষণ পরিশ্রম করবে, ততক্ষণ সফল হবে।",
+            "en": "As long as you work hard, you will succeed."
+          },
+          {
+            "hanzi": "只要有时间，我就去。",
+            "pinyin": "Zhǐyào yǒu shíjiān, wǒ jiù qù.",
+            "pron": "ঝিইয়াও ইওউ শিজিয়ান, উও জিউ ছু",
+            "bn": "সময় থাকলেই আমি যাব।",
+            "en": "As long as I have time, I will go."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_zhiyou_cai",
+        "pattern": "只有...才...",
+        "title": "একমাত্র...তবেই (Only If...)",
+        "category": "Conjunction",
+        "explanationBn": "কোনো কাজের একমাত্র শর্ত বোঝাতে 只有...才 (zhǐyǒu...cái) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "只有多练习，才能说好。",
+            "pinyin": "Zhǐyǒu duō liànxí, cái néng shuō hǎo.",
+            "pron": "ঝিইওউ দুও লিয়ানশি, ছাই নেং শুও হাও",
+            "bn": "একমাত্র বেশি অনুশীলন করলেই ভালো বলতে পারবে।",
+            "en": "Only by practicing more can you speak well."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_chuleshi_yiwai",
+        "pattern": "除了...以外，还 / 都...",
+        "title": "এ ছাড়াও / বাদে (Besides / Except)",
+        "category": "Structure",
+        "explanationBn": "কোনো কিছু বাদে বা তার পাশাপাশি আরও কিছু বোঝাতে 除了...以外 (chúle...yǐwài) বসে।",
+        "examples": [
+          {
+            "hanzi": "除了英语以外，我还会汉语。",
+            "pinyin": "Chúle Yīngyǔ yǐwài, wǒ hái huì Hànyǔ.",
+            "pron": "ছুলে ইংইউ ইউয়াই, উও হাই হুই হানইউ",
+            "bn": "ইংরেজি ছাড়াও আমি চাইনিজ জানি।",
+            "en": "Besides English, I also know Chinese."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_xian_zai",
+        "pattern": "先 + V1，再 + V2",
+        "title": "আগে...তারপর (First...then...)",
+        "category": "Structure",
+        "explanationBn": "ভবিষ্যতে বা সাধারণভাবে পরপর দুটি কাজ করার ক্রম বোঝাতে 先...再 (xiān...zài) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "我们先吃饭，再去看电影。",
+            "pinyin": "Wǒmen xiān chīfàn, zài qù kàn diànyǐng.",
+            "pron": "উওমেন শিয়ান ছিফান, জাই ছু খান দিয়ানইং",
+            "bn": "আমরা আগে ভাত খাব, তারপর সিনেমা দেখতে যাব।",
+            "en": "Let's eat first, then go watch a movie."
+          }
+        ]
+      },
+      {
+        "id": "hsk3_ruguo_jiu",
+        "pattern": "如果...就...",
+        "title": "যদি...তাহলে (If...then...)",
+        "category": "Conjunction",
+        "explanationBn": "ইংরেজির 'If...then...' শর্তমূলক বাক্য তৈরি করতে 如果...就 (rúguǒ...jiù) বসে।",
+        "examples": [
+          {
+            "hanzi": "如果明天下雨，我就不去了。",
+            "pinyin": "Rúguǒ míngtiān xiàyǔ, wǒ jiù bú qù le.",
+            "pron": "রুগুও মিংথিয়ান শিয়াইউ, উও জিউ বু ছু লে",
+            "bn": "আগামীকাল বৃষ্টি হলে আমি আর যাব না।",
+            "en": "If it rains tomorrow, I won't go."
+          }
+        ]
+      }
+    ],
+    "hsk4a": [
+      {
+        "id": "hsk4a_jishi_ye",
+        "pattern": "即使...也...",
+        "title": "এমনকি যদি...তবুও (Even if)",
+        "category": "Conjunction",
+        "explanationBn": "কাল্পনিক বা কঠিন কোনো শর্তের পরেও একই ফলাফল বোঝাতে 即使...也 (jíshǐ...yě) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "即使下雨，我也要去。",
+            "pinyin": "Jíshǐ xiàyǔ, wǒ yě yào qù.",
+            "pron": "জিশি শিয়াইউ, উও ইয়ে ইয়াও ছু",
+            "bn": "এমনকি বৃষ্টি হলেও আমি যাব।",
+            "en": "Even if it rains, I will still go."
+          },
+          {
+            "hanzi": "即使很难，我们也不能放弃。",
+            "pinyin": "Jíshǐ hěn nán, wǒmen yě bù néng fàngqì.",
+            "pron": "জিশি হেন নান, উওমেন ইয়ে বু নেং ফাংছি",
+            "bn": "এমনকি খুব কঠিন হলেও আমরা হাল ছাড়তে পারি না।",
+            "en": "Even if it is very hard, we cannot give up."
+          }
+        ]
+      },
+      {
+        "id": "hsk4a_wulun_dou",
+        "pattern": "无论...都...",
+        "title": "যাই হোক না কেন (No matter what)",
+        "category": "Conjunction",
+        "explanationBn": "পরিস্থিতি যাই হোক না কেন ফলাফল বদলাবে না বোঝাতে 无论...都 (wúlùn...dōu) বসে।",
+        "examples": [
+          {
+            "hanzi": "无论多忙，都要休息。",
+            "pinyin": "Wúlùn duō máng, dōu yào xiūxi.",
+            "pron": "উলুন দুও মাং, দৌ ইয়াও শিউশি",
+            "bn": "যত ব্যস্তই হও না কেন, বিশ্রাম নিতে হবে।",
+            "en": "No matter how busy you are, you must rest."
+          },
+          {
+            "hanzi": "无论去哪儿，我都跟你一起。",
+            "pinyin": "Wúlùn qù nǎr, wǒ dōu gēn nǐ yìqǐ.",
+            "pron": "উলুন ছু নার, উও দৌ গেন নি ইছি",
+            "bn": "তুমি যেখানেই যাও না কেন, আমি তোমার সাথে থাকব।",
+            "en": "No matter where you go, I will go with you."
+          }
+        ]
+      },
+      {
+        "id": "hsk4a_lian_dou",
+        "pattern": "连...也 / 都...",
+        "title": "এমনকি...ও (Emphasis)",
+        "category": "Emphasis",
+        "explanationBn": "অপ্রত্যাশিত কিছুর ওপর জোর দিতে 连...也 বা 连...都 (lián...dōu) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "他连自己的名字都忘了。",
+            "pinyin": "Tā lián zìjǐ de míngzi dōu wàng le.",
+            "pron": "থা লিয়ান জিজি দে মিংজি দৌ ওয়াং লে",
+            "bn": "সে এমনকি নিজের নামও ভুলে গেছে।",
+            "en": "He even forgot his own name."
+          },
+          {
+            "hanzi": "我连饭都没吃。",
+            "pinyin": "Wǒ lián fàn dōu méi chī.",
+            "pron": "উও লিয়ান ফান দৌ মেই ছি",
+            "bn": "আমি এমনকি ভাতও খাইনি।",
+            "en": "I haven't even eaten."
+          }
+        ]
+      },
+      {
+        "id": "hsk4a_jinguan_danshi",
+        "pattern": "尽管...但是 / 还是...",
+        "title": "যদিও...তবুও (Although / Despite)",
+        "category": "Conjunction",
+        "explanationBn": "একটি সত্য মেনে নিয়েও তার বিপরীত কিছু বোঝাতে 尽管...但是 (jǐnguǎn...dànshì) বসে।",
+        "examples": [
+          {
+            "hanzi": "尽管很累，他还是继续工作。",
+            "pinyin": "Jǐnguǎn hěn lèi, tā háishì jìxù gōngzuò.",
+            "pron": "জিনগুয়ান হেন লেই, থা হাইশি জিশু গোংজুও",
+            "bn": "যদিও খুব ক্লান্ত, তবুও সে কাজ চালিয়ে যাচ্ছে।",
+            "en": "Although very tired, he still continues working."
+          }
+        ]
+      },
+      {
+        "id": "hsk4a_you_you",
+        "pattern": "又 + Adj1 + 又 + Adj2",
+        "title": "একের অধিক গুণ (Both...and...)",
+        "category": "Expression",
+        "explanationBn": "কোনো কিছুর দুটি গুণ বা দোষ একসাথে বোঝাতে 又...又 (yòu...yòu) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "这个西瓜又大又甜。",
+            "pinyin": "Zhège xīguā yòu dà yòu tián.",
+            "pron": "ঝেগে শিগুয়া ইওউ দা ইওউ থিয়ান",
+            "bn": "এই তরমুজটি বড়ও এবং মিষ্টিও।",
+            "en": "This watermelon is both big and sweet."
+          }
+        ]
+      }
+    ],
+    "hsk4b": [
+      {
+        "id": "hsk4b_jiran_jiu",
+        "pattern": "既然...就...",
+        "title": "যেহেতু...তাহলে (Since...then)",
+        "category": "Conjunction",
+        "explanationBn": "ইতিমধ্যে জানা একটি তথ্যের ওপর ভিত্তি করে সিদ্ধান্ত নিতে 既然...就 (jìrán...jiù) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "既然来了，就多坐一会儿吧。",
+            "pinyin": "Jìrán lái le, jiù duō zuò yíhuìr ba.",
+            "pron": "জিরান লাই লে, জিউ দুও জুও ইহুইর বা",
+            "bn": "যেহেতু এসেই পড়েছ, তাহলে আরেকটু বসো।",
+            "en": "Since you are already here, stay a little longer."
+          },
+          {
+            "hanzi": "既然决定了，就别后悔。",
+            "pinyin": "Jìrán juédìng le, jiù bié hòuhuǐ.",
+            "pron": "জিরান জুয়েদিং লে, জিউ বিয়ে হৌহুই",
+            "bn": "যেহেতু সিদ্ধান্ত নিয়েই নিয়েছ, তাহলে আফসোস করো না।",
+            "en": "Since you've decided, don't regret it."
+          }
+        ]
+      },
+      {
+        "id": "hsk4b_bujin_erqie",
+        "pattern": "不仅...而且...",
+        "title": "শুধু তাই নয়...বরং (Not only...but also)",
+        "category": "Conjunction",
+        "explanationBn": "একটি গুণের পাশাপাশি আরও একটি গুণ বা তথ্য যোগ করতে 不仅...而且 (bùjǐn...érqiě) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "这个手机不仅便宜，而且好用。",
+            "pinyin": "Zhège shǒujī bùjǐn piányi, érqiě hǎoyòng.",
+            "pron": "ঝেগে শৌজি বুজিন ফিয়ানই, এরছিয়ে হাওইয়োং",
+            "bn": "এই মোবাইলটি শুধু সস্তাই নয়, বরং ব্যবহারেও ভালো।",
+            "en": "This phone is not only cheap, but also easy to use."
+          }
+        ]
+      },
+      {
+        "id": "hsk4b_cong_laikan",
+        "pattern": "从...来看",
+        "title": "দৃষ্টিভঙ্গি থেকে দেখলে (Judging from...)",
+        "category": "Structure",
+        "explanationBn": "কোনো নির্দিষ্ট দিক বা তথ্যের ওপর ভিত্তি করে মতামত দিতে 从...来看 (cóng...lái kàn) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "从目前的情况来看，效果很好。",
+            "pinyin": "Cóng mùqián de qíngkuàng lái kàn, xiàoguǒ hěn hǎo.",
+            "pron": "ছোং মুছিয়ান দে ছিংখুয়াং লাই খান, শিয়াওগুও হেন হাও",
+            "bn": "বর্তমান পরিস্থিতি থেকে দেখলে ফলাফল বেশ ভালো।",
+            "en": "Judging from the current situation, the result is very good."
+          }
+        ]
+      },
+      {
+        "id": "hsk4b_dao_weizhi",
+        "pattern": "到...为止",
+        "title": "এ পর্যন্ত (Up until / As of)",
+        "category": "Structure",
+        "explanationBn": "কোনো সময় বা সীমার শেষ পর্যন্ত বোঝাতে 到...为止 (dào...wéizhǐ) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "到现在为止，我还没收到消息。",
+            "pinyin": "Dào xiànzài wéizhǐ, wǒ hái méi shōudào xiāoxi.",
+            "pron": "দাও শিয়ানজাই ওয়েইঝি, উও হাই মেই শৌদাও শিয়াওশি",
+            "bn": "এখন পর্যন্ত আমি কোনো খবর পাইনি।",
+            "en": "Up until now, I haven't received any news."
+          }
+        ]
+      },
+      {
+        "id": "hsk4b_suizhe",
+        "pattern": "随着 + Noun/Event",
+        "title": "সাথে সাথে (Along with / As)",
+        "category": "Conjunction",
+        "explanationBn": "একটি পরিবর্তনের সাথে সাথে অন্য আরেকটি পরিবর্তন ঘটছে বোঝাতে 随着 (suízhe) ব্যবহৃত হয়।",
+        "examples": [
+          {
+            "hanzi": "随着时间的变化，一切都会变。",
+            "pinyin": "Suízhe shíjiān de biànhuà, yíqiè dōu huì biàn.",
+            "pron": "সুইঝে শিজিয়ান দে বিয়ানহুয়া, ইছিয়ে দৌ হুই বিয়ান",
+            "bn": "সময়ের পরিবর্তনের সাথে সাথে সবকিছুই বদলে যাবে।",
+            "en": "As time changes, everything will change."
+          }
+        ]
+      }
+    ]
+  }
+}
