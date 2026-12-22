@@ -73,3 +73,4 @@ flutter:
     - assets/vocab/pinyin_tones.json
     - assets/vocab/word_wheels.json
     - assets/vocab/hanzi_strokes.json
+    - assets/vocab/tense_patterns.json
