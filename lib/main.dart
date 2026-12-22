@@ -4165,7 +4165,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           return _build3dHskLevelCard(level, isDark);
                         },
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 13),
+                      _build3dPinyinCard(isDark),
+                      const SizedBox(height: 20),
                       const Text(
                         'Personal Study Space',
                         style: TextStyle(
@@ -4356,6 +4358,180 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _build3dPinyinCard(bool isDark) {
+    final repo = VocabRepository.instance;
+
+    void openPinyin() {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PinyinChartScreen(
+            chartData: repo.pinyinChart,
+            tonesData: repo.pinyinTonesMastery,
+            appState: widget.appState,
+          ),
+        ),
+      );
+    }
+
+    if (isDark) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: openPinyin,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: kNightCard,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: kImperialRed.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  '拼音',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFEF5350),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Pinyin, Tones & Pitch Mastery',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFEF5350),
+                      ),
+                    ),
+                    SizedBox(height: 1),
+                    Text(
+                      'Initials, Finals, Combinations & Minimal Pairs',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: Colors.white60),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white60),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: openPinyin,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFC62828),
+              Color(0xFF9B111E),
+              Color(0xFF7A0C14),
+            ],
+          ),
+          border: Border.all(
+            color: kImperialGold.withValues(alpha: 0.78),
+            width: 1.4,
+          ),
+          boxShadow: [
+            const BoxShadow(
+              color: Color(0xFF5A060B),
+              offset: Offset(0, 3),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: kImperialRed.withValues(alpha: 0.26),
+              offset: const Offset(0, 6),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF6E27A), Color(0xFFD4AF37)],
+                ),
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    offset: const Offset(0, 1.5),
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+              child: const Text(
+                '拼音',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF5D090E),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Pinyin, Tones & Pitch Mastery',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 1),
+                  Text(
+                    'Initials, Finals, Combinations & Minimal Pairs',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFFFECB3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: kImperialGold.withValues(alpha: 0.95),
             ),
           ],
         ),
