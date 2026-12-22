@@ -2475,6 +2475,7 @@ class GlobalAudioService extends ChangeNotifier {
     await player.setLoopMode(LoopMode.off);
     notifyListeners();
   }
+}
 
 // ============================================================================
 // 5. APP STATE, PREFERENCES & GLOBAL PARALLEL BACKGROUND DOWNLOAD MANAGER
