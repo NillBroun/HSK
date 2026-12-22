@@ -2246,6 +2246,13 @@ class GlobalAudioService extends ChangeNotifier {
 
     player.positionStream.listen((p) {
       position = p;
+      // Repeat One চালু থাকলে ট্র্যাক শেষ হওয়ার মুহূর্তে একই ট্র্যাকে ফিরিয়ে নেয়
+      // কিন্তু LoopMode.off থাকায় নোটিফিকেশন বারের Next/Previous সবসময় কাজ করবে!
+      if (singleTrackLoop &&
+          duration > Duration.zero &&
+          p >= duration - const Duration(milliseconds: 250)) {
+        _repeatCurrentTrack();
+      }
       notifyListeners();
     });
 
@@ -2277,6 +2284,23 @@ class GlobalAudioService extends ChangeNotifier {
         _handlePlaylistCompleted();
       }
     });
+  }
+
+  bool _isRepeating = false;
+  Future<void> _repeatCurrentTrack() async {
+    if (_isRepeating) return;
+    _isRepeating = true;
+    try {
+      if (shadowingGapSeconds > 0) {
+        await player.pause();
+        await Future.delayed(Duration(seconds: shadowingGapSeconds));
+      }
+      await player.seek(Duration.zero, index: trackIndex);
+      await player.play();
+    } finally {
+      await Future.delayed(const Duration(milliseconds: 400));
+      _isRepeating = false;
+    }
   }
 
   Future<void> loadLessonAndPlay({
@@ -2328,9 +2352,8 @@ class GlobalAudioService extends ChangeNotifier {
         playlist,
         initialIndex: trackIndex.clamp(0, tracks.length - 1),
       );
-      await player.setLoopMode(
-        singleTrackLoop ? LoopMode.one : LoopMode.off,
-      );
+      // LoopMode সবসময় off রাখলে নোটিফিকেশন বারের Next/Previous কখনোই আটকায় না
+      await player.setLoopMode(LoopMode.off);
       await player.setSpeed(speed);
       if (autoPlay) {
         await player.play();
@@ -2351,6 +2374,11 @@ class GlobalAudioService extends ChangeNotifier {
 
   Future<void> _handlePlaylistCompleted() async {
     if (_waitingGap) return;
+    if (singleTrackLoop) {
+      await _repeatCurrentTrack();
+      return;
+    }
+
     if (shadowingGapSeconds > 0) {
       _waitingGap = true;
       await Future.delayed(Duration(seconds: shadowingGapSeconds));
@@ -2395,7 +2423,6 @@ class GlobalAudioService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Repeat One (LoopMode.one) চালু থাকলেও হাতে ক্লিক করলে পরবর্তী ট্র্যাকে যাবে
   Future<void> nextTrack() async {
     final list = currentTracks;
     if (list.isEmpty) return;
@@ -2414,12 +2441,10 @@ class GlobalAudioService extends ChangeNotifier {
         autoPlay: true,
       );
     } else {
-      // শেষ ট্র্যাক হলে প্রথম ট্র্যাকে ঘুরে যাবে
       await playTrackAt(0);
     }
   }
 
-  // Repeat One (LoopMode.one) চালু থাকলেও হাতে ক্লিক করলে আগের ট্র্যাকে যাবে
   Future<void> previousTrack() async {
     final list = currentTracks;
     if (list.isEmpty) return;
@@ -2446,10 +2471,10 @@ class GlobalAudioService extends ChangeNotifier {
 
   Future<void> toggleSingleTrackLoop() async {
     singleTrackLoop = !singleTrackLoop;
-    await player.setLoopMode(singleTrackLoop ? LoopMode.one : LoopMode.off);
+    // LoopMode.off রেখেই সফট-লুপ করা হচ্ছে, যাতে নোটিফিকেশন Next/Previous সচল থাকে
+    await player.setLoopMode(LoopMode.off);
     notifyListeners();
   }
-}
 
 // ============================================================================
 // 5. APP STATE, PREFERENCES & GLOBAL PARALLEL BACKGROUND DOWNLOAD MANAGER
