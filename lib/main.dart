@@ -9954,7 +9954,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 
   List<VocabWord> _extractVerbs(VocabGroup group) {
     return group.words.where((w) {
-      final pos = w.posType.toLowerCase();
+      final pos = w.posType.name.toLowerCase();
       return pos == 'verb' || pos == 'v' || pos.contains('verb');
     }).toList();
   }
