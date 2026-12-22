@@ -1101,7 +1101,7 @@ class PinyinChartData {
   }
 }
 
-// --- NEW PINYIN TONES & PITCH MASTERY MODELS ---
+// --- PINYIN TONES & PITCH MASTERY MODELS ---
 
 class ToneExampleItem {
   final String hanzi;
@@ -1693,6 +1693,65 @@ class WordWheelCategory {
   }
 }
 
+// --- NEW: TENSE & GRAMMAR PATTERNS MODELS (HSK 1–4B) ---
+
+class TenseExample {
+  final String hanzi;
+  final String pinyin;
+  final String pron;
+  final String bn;
+  final String en;
+
+  const TenseExample({
+    required this.hanzi,
+    required this.pinyin,
+    required this.pron,
+    required this.bn,
+    required this.en,
+  });
+
+  factory TenseExample.fromJson(Map<String, dynamic> json) {
+    return TenseExample(
+      hanzi: (json['hanzi'] ?? '').toString(),
+      pinyin: (json['pinyin'] ?? '').toString(),
+      pron: (json['pron'] ?? '').toString(),
+      bn: (json['bn'] ?? '').toString(),
+      en: (json['en'] ?? '').toString(),
+    );
+  }
+}
+
+class TensePatternItem {
+  final String id;
+  final String pattern;
+  final String title;
+  final String category;
+  final String explanationBn;
+  final List<TenseExample> examples;
+
+  const TensePatternItem({
+    required this.id,
+    required this.pattern,
+    required this.title,
+    required this.category,
+    required this.explanationBn,
+    required this.examples,
+  });
+
+  factory TensePatternItem.fromJson(Map<String, dynamic> json) {
+    return TensePatternItem(
+      id: (json['id'] ?? '').toString(),
+      pattern: (json['pattern'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      category: (json['category'] ?? 'Structure').toString(),
+      explanationBn: (json['explanationBn'] ?? '').toString(),
+      examples: (json['examples'] as List<dynamic>? ?? [])
+          .map((e) => TenseExample.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
 // ============================================================================
 // 2. PINYIN NORMALIZER & UNIFIED REPOSITORY
 // ============================================================================
@@ -1723,15 +1782,16 @@ class VocabRepository {
   final List<HanziCourseChapter> hanziChapters = [];
   final List<HanziCourseChapter> hanziHsk3Chapters = [];
   final List<HanziCourseChapter> hanziHsk4Chapters = [];
-  final List<HanziCourseChapter> hanziHsk5Chapters = []; // <-- নতুন: HSK 5 Hanzi
-  final List<HanziCourseChapter> hanziHsk6Chapters = []; // <-- নতুন: HSK 6 Hanzi
+  final List<HanziCourseChapter> hanziHsk5Chapters = [];
+  final List<HanziCourseChapter> hanziHsk6Chapters = [];
   final List<DialogueChapter> hsk1DialogueChapters = [];
   final List<DialogueChapter> hsk2DialogueChapters = [];
   final List<DialogueChapter> hsk3DialogueChapters = [];
   final List<DialogueChapter> hsk4aDialogueChapters = [];
   final List<DialogueChapter> hsk4bDialogueChapters = [];
   final List<WordWheelCategory> wordWheelCategories = [];
-  final Map<String, dynamic> hanziStrokes = {}; // <-- ২,২২৩টি অক্ষরের অফলাইন স্ট্রোক ডেটা
+  final Map<String, dynamic> hanziStrokes = {};
+  final Map<String, List<TensePatternItem>> tensePatternsByLevel = {};
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
@@ -1783,6 +1843,7 @@ class VocabRepository {
     hsk4bDialogueChapters.clear();
     wordWheelCategories.clear();
     hanziStrokes.clear();
+    tensePatternsByLevel.clear();
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1882,7 +1943,6 @@ class VocabRepository {
       );
     } catch (_) {}
 
-    // অফলাইন হানজি স্ট্রোক ডেটা লোড করা
     try {
       final strokesRaw =
           await rootBundle.loadString('assets/vocab/hanzi_strokes.json');
@@ -1890,10 +1950,24 @@ class VocabRepository {
       hanziStrokes.addAll(decodedStrokes);
     } catch (_) {}
 
+    try {
+      final tenseRaw =
+          await rootBundle.loadString('assets/vocab/tense_patterns.json');
+      final decodedTense = jsonDecode(tenseRaw) as Map<String, dynamic>;
+      final levelsMap = decodedTense['levels'] as Map<String, dynamic>? ?? {};
+      levelsMap.forEach((key, value) {
+        if (value is List) {
+          tensePatternsByLevel[key.toLowerCase()] = value
+              .map((e) =>
+                  TensePatternItem.fromJson(e as Map<String, dynamic>))
+              .toList();
+        }
+      });
+    } catch (_) {}
+
     _loaded = true;
   }
 
-  /// একটি একক চাইনিজ অক্ষরের স্ট্রোক ও মিডিয়ান ডেটা বের করা
   Map<String, dynamic>? getStrokeData(String char) {
     final key = char.trim();
     if (key.isEmpty) return null;
@@ -1905,7 +1979,6 @@ class VocabRepository {
   List<VocabGroup> bySection(String section) =>
       groups.where((g) => g.section == section).toList();
 
-  /// Returns all unique "tag" categories from departments & daily_nature
   List<String> getAllCustomDiaryTags() {
     final seen = <String>{};
     final result = <String>[];
@@ -1922,7 +1995,6 @@ class VocabRepository {
     return result;
   }
 
-  /// Filters groups of a section based on user's selected Diary Tags
   List<VocabGroup> filteredSectionGroups(
       String section, Set<String>? activeDiaryTags) {
     final rawGroups = bySection(section);
@@ -1984,8 +2056,7 @@ class VocabRepository {
 
     return source.where((w) {
       if (activeDiaryTags != null &&
-          (w.groupId.isNotEmpty &&
-              byId(w.groupId)?.section != 'hsk')) {
+          (w.groupId.isNotEmpty && byId(w.groupId)?.section != 'hsk')) {
         if (!activeDiaryTags.contains(w.tag.trim())) return false;
       }
 
@@ -9890,7 +9961,7 @@ class FavoritesScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 12. COURSE DETAIL SCREEN (3D CARDS + LEVEL STUDY TOOLS + VERBS)
+// 12. COURSE DETAIL SCREEN (3D CARDS + STUDY TOOLS + VERBS + TENSE PATTERNS)
 // ============================================================================
 
 class CourseDetailScreen extends StatefulWidget {
@@ -9970,7 +10041,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     final normTitle = _normalizeKey(title);
     final hskGroups = VocabRepository.instance.bySection('hsk');
 
-    // ১. সরাসরি বা নরমালাইজড ম্যাচ (hsk4a == hsk4_a, hsk5b == hsk5_b ইত্যাদি)
     for (final g in hskGroups) {
       final normGid = _normalizeKey(g.id);
       final normGtitle = _normalizeKey(g.title);
@@ -9982,7 +10052,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       }
     }
 
-    // ২. পার্ট A / B অনুযায়ী ফলব্যাক ম্যাচ
     for (final key in ['4a', '4b', '5a', '5b', '6a', '6b']) {
       if (normId.contains(key) || normTitle.contains(key)) {
         final formatted = 'hsk${key[0]}_${key[1]}';
@@ -9992,7 +10061,6 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
       }
     }
 
-    // ৩. HSK 1, 2, 3 ফলব্যাক ম্যাচ
     for (final level in ['1', '2', '3']) {
       if (normId == 'hsk$level' ||
           normTitle == 'hsk$level' ||
@@ -10028,7 +10096,17 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     return [];
   }
 
-  // HSK 1 থেকে HSK 6B — সবগুলো লেভেলেই Hanzi Writing দেখাবে
+  List<TensePatternItem> _findMatchingTensePatterns() {
+    final normId = _normalizeKey(widget.course.id);
+    final map = VocabRepository.instance.tensePatternsByLevel;
+    if (normId == 'hsk1') return map['hsk1'] ?? [];
+    if (normId == 'hsk2') return map['hsk2'] ?? [];
+    if (normId == 'hsk3') return map['hsk3'] ?? [];
+    if (normId == 'hsk4a') return map['hsk4a'] ?? [];
+    if (normId == 'hsk4b') return map['hsk4b'] ?? [];
+    return [];
+  }
+
   bool _supportsHanziWriting() {
     final normId = _normalizeKey(widget.course.id);
     final normTitle = _normalizeKey(widget.course.title);
@@ -10194,6 +10272,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         final verbList =
             vocabGroup != null ? _extractVerbs(vocabGroup) : <VocabWord>[];
         final dialogues = _findMatchingDialogues();
+        final tensePatterns = _findMatchingTensePatterns();
         final showHanzi = _supportsHanziWriting();
 
         return Scaffold(
@@ -10347,7 +10426,10 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     : null,
               ),
 
-              if (vocabGroup != null || dialogues.isNotEmpty || showHanzi) ...[
+              if (vocabGroup != null ||
+                  dialogues.isNotEmpty ||
+                  tensePatterns.isNotEmpty ||
+                  showHanzi) ...[
                 const SizedBox(height: 22),
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 10),
@@ -10391,7 +10473,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                   icon: Icons.directions_run_rounded,
                   title: '${widget.course.title} Verbs (ভার্বসমূহ)',
                   subtitle: verbList.isNotEmpty
-                      ? '${verbList.length} Verbs • শুধু ক্রিয়া তালিকা ও TTS'
+                      ? '${verbList.length} Verbs • শুধু ক্রিয়া তালিকা ও TTS'
                       : 'View level verbs • Pinyin, বাংলা ও TTS',
                   onTap: () {
                     Navigator.push(
@@ -10424,6 +10506,30 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                         builder: (_) => DialogueCourseScreen(
                           levelTitle: '${widget.course.title} Dialogues',
                           chapters: dialogues,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 5B. Tense & Grammar Patterns 3D Card (HSK 1–4B)
+              if (tensePatterns.isNotEmpty) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.rule_rounded,
+                  title: '${widget.course.title} Tense & Patterns',
+                  subtitle:
+                      '${tensePatterns.length} Patterns • ফর্মুলা, বাংলা ব্যাখ্যা ও TTS',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TensePatternsScreen(
+                          title: '${widget.course.title} Tense & Patterns',
+                          patterns: tensePatterns,
                           appState: widget.appState,
                         ),
                       ),
@@ -10825,6 +10931,213 @@ class CourseAudioFolderScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+// ============================================================================
+// 12C. TENSE & GRAMMAR PATTERNS SCREEN (HSK 1–4B)
+// ============================================================================
+
+class TensePatternsScreen extends StatelessWidget {
+  final String title;
+  final List<TensePatternItem> patterns;
+  final AppState appState;
+
+  const TensePatternsScreen({
+    super.key,
+    required this.title,
+    required this.patterns,
+    required this.appState,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = appState.isDarkMode;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(title),
+        actions: const [GlobalAudioToggleIcon()],
+      ),
+      body: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+        itemCount: patterns.length,
+        itemBuilder: (context, idx) {
+          final item = patterns[idx];
+          return Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white12
+                    : kImperialRed.withValues(alpha: 0.30),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: kImperialRed,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                      child: Text(
+                        '${idx + 1}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color:
+                              isDark ? const Color(0xFFEF5350) : kImperialRed,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: kImperialGold.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        item.category,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.black26 : const Color(0xFFFDF8EE),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: kImperialGold.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  child: Text(
+                    'ফর্মুলা: ${item.pattern}',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? Colors.amber.shade200
+                          : const Color(0xFF5D090E),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.explanationBn,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.45,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ...item.examples.map(
+                  (ex) => Container(
+                    margin: const EdgeInsets.only(bottom: 7),
+                    child: Material(
+                      color: isDark
+                          ? const Color(0xFF242424)
+                          : const Color(0xFFFAF7F2),
+                      borderRadius: BorderRadius.circular(11),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(11),
+                        onTap: () => TtsService.instance.speak(ex.hanzi),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      ex.hanzi,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${ex.pinyin} (${ex.pron})',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? const Color(0xFFEF5350)
+                                            : kImperialRed,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      ex.en.isNotEmpty
+                                          ? '${ex.bn} — ${ex.en}'
+                                          : ex.bn,
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? Colors.white70
+                                            : Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(
+                                Icons.volume_up_rounded,
+                                size: 20,
+                                color: kImperialRed,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }
