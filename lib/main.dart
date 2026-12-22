@@ -3448,6 +3448,64 @@ class GlobalMiniAudioShell extends StatelessWidget {
     return '$m:$s';
   }
 
+  String _shortLevelLabel(String courseTitle, String courseId) {
+    for (final n in ['1', '2', '3', '4', '5', '6']) {
+      if (courseTitle.contains('HSK $n') || courseId.contains(n)) {
+        return 'HSK $n';
+      }
+    }
+    return courseTitle.isNotEmpty ? courseTitle : 'HSK';
+  }
+
+  Future<void> _switchBookLevel(
+      BuildContext context, String selectedLevel) async {
+    final base = await getApplicationDocumentsDirectory();
+    final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
+    HskCourseItem? targetCourse;
+
+    for (final c in kAllCourses) {
+      if (c.id.contains(levelNum) || c.title.contains(selectedLevel)) {
+        targetCourse = c;
+        break;
+      }
+    }
+
+    if (targetCourse == null) return;
+
+    final targetDir = Directory('${base.path}/hsk_offline/${targetCourse.id}');
+    final targetPdf = File('${targetDir.path}/${targetCourse.primaryPdfName}');
+    if (!targetPdf.existsSync()) {
+      final ctx = kRootNavigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          SnackBar(
+            content: Text(
+                '${targetCourse.title} PDF ডাউনলোড করা নেই। আগে ডাউনলোড করে নিন।'),
+          ),
+        );
+      }
+      return;
+    }
+
+    final tracks = await scanCourseAudioTracks(targetCourse.id);
+    final names = tracks.keys.toList()..sort();
+    final nav = kRootNavigatorKey.currentState;
+    if (nav == null) return;
+
+    nav.push(
+      MaterialPageRoute(
+        builder: (_) => FastPdfReaderScreen(
+          courseId: targetCourse!.id,
+          title: targetCourse.title,
+          filePath: targetPdf.path,
+          lessonNames: names,
+          lessonTracks: tracks,
+          appState: appState,
+        ),
+      ),
+    );
+  }
+
   void _openFullPlayer() {
     final audio = GlobalAudioService.instance;
     final nav = kRootNavigatorKey.currentState;
@@ -3480,81 +3538,227 @@ class GlobalMiniAudioShell extends StatelessWidget {
         final progress =
             totalMs > 0 ? (posMs / totalMs).clamp(0.0, 1.0) : 0.0;
 
+        final lessonNames = audio.allLessonNames;
+        final safeLessonIdx = lessonNames.isEmpty
+            ? 0
+            : audio.lessonIndex.clamp(0, lessonNames.length - 1);
+        final activeTracks = audio.currentTracks;
+        final safeTrackIdx = activeTracks.isEmpty
+            ? 0
+            : audio.trackIndex.clamp(0, activeTracks.length - 1);
+
         return Column(
           children: [
             Expanded(child: child),
             if (showBar)
               Material(
                 elevation: 14,
-                color: isDark ? kNightCard : Colors.white,
+                color: isDark ? kNightCard : const Color(0xFFFFF5F5),
                 child: SafeArea(
                   top: false,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
                     decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(18)),
                       border: Border(
                         top: BorderSide(
-                          color: kImperialRed.withValues(alpha: 0.35),
-                          width: 1.4,
+                          color: kImperialRed.withValues(alpha: 0.30),
+                          width: 1.2,
                         ),
                       ),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        // 3-PART HEADER: LESSON | HSK LEVEL | COMPACT TRACK
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: _openFullPlayer,
-                              child: const Icon(
-                                Icons.headphones_rounded,
-                                color: kImperialRed,
-                                size: 18,
+                            // ১. বাম পাশে: LESSON ড্রপডাউন
+                            Flexible(
+                              flex: 3,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  InkWell(
+                                    onTap: _openFullPlayer,
+                                    child: const Icon(Icons.menu_book_rounded,
+                                        size: 15, color: kImperialRed),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  if (lessonNames.isNotEmpty)
+                                    Flexible(
+                                      child: DropdownButton<int>(
+                                        value: safeLessonIdx,
+                                        isDense: true,
+                                        isExpanded: true,
+                                        underline: const SizedBox(),
+                                        iconEnabledColor: isDark
+                                            ? Colors.white
+                                            : kImperialRed,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? Colors.white
+                                              : kImperialRed,
+                                        ),
+                                        items: List.generate(
+                                          lessonNames.length,
+                                          (i) => DropdownMenuItem(
+                                            value: i,
+                                            child: Text(
+                                              lessonNames[i],
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                        onChanged: (v) {
+                                          if (v != null) {
+                                            audio.loadLessonAndPlay(
+                                              courseId: audio.courseId,
+                                              courseTitle: audio.courseTitle,
+                                              allLessonNames: lessonNames,
+                                              allLessonTracks:
+                                                  audio.allLessonTracks,
+                                              lessonIndex: v,
+                                              autoPlay: true,
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: InkWell(
-                                onTap: _openFullPlayer,
-                                child: Text(
-                                  '${audio.courseTitle} • ${audio.currentLessonName}  •  Track ${audio.trackIndex + 1}/${audio.currentTracks.length}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark
-                                        ? const Color(0xFFEF5350)
-                                        : kImperialRed,
+                            const SizedBox(width: 6),
+
+                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার
+                            Flexible(
+                              flex: 2,
+                              child: PopupMenuButton<String>(
+                                tooltip: 'Switch HSK Book',
+                                onSelected: (val) =>
+                                    _switchBookLevel(context, val),
+                                itemBuilder: (_) => const [
+                                  PopupMenuItem(
+                                      value: 'HSK 1', child: Text('HSK 1')),
+                                  PopupMenuItem(
+                                      value: 'HSK 2', child: Text('HSK 2')),
+                                  PopupMenuItem(
+                                      value: 'HSK 3', child: Text('HSK 3')),
+                                  PopupMenuItem(
+                                      value: 'HSK 4', child: Text('HSK 4')),
+                                  PopupMenuItem(
+                                      value: 'HSK 5', child: Text('HSK 5')),
+                                  PopupMenuItem(
+                                      value: 'HSK 6', child: Text('HSK 6')),
+                                ],
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        kImperialRed.withValues(alpha: 0.10),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color:
+                                          kImperialRed.withValues(alpha: 0.35),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _shortLevelLabel(
+                                            audio.courseTitle, audio.courseId),
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: kImperialRed,
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_drop_down_rounded,
+                                        size: 16,
+                                        color: kImperialRed,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 6),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(12),
-                              onTap: audio.dismissAndStopMiniPlayer,
-                              child: Padding(
-                                padding: const EdgeInsets.all(2),
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 18,
-                                  color:
-                                      isDark ? Colors.white60 : Colors.black54,
-                                ),
+
+                            // ৩. ডান পাশে: সংক্ষিপ্ত Track 1/5 ও Close (×)
+                            Flexible(
+                              flex: 3,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  if (activeTracks.isNotEmpty)
+                                    Flexible(
+                                      child: DropdownButton<int>(
+                                        value: safeTrackIdx,
+                                        isDense: true,
+                                        underline: const SizedBox(),
+                                        iconEnabledColor: isDark
+                                            ? Colors.white
+                                            : kImperialRed,
+                                        alignment:
+                                            AlignmentDirectional.centerEnd,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: isDark
+                                              ? Colors.white
+                                              : kImperialRed,
+                                        ),
+                                        items: List.generate(
+                                          activeTracks.length,
+                                          (i) => DropdownMenuItem(
+                                            value: i,
+                                            alignment:
+                                                AlignmentDirectional.centerEnd,
+                                            child: Text(
+                                              'Track ${i + 1}/${activeTracks.length}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                        onChanged: (v) {
+                                          if (v != null) {
+                                            audio.playTrackAt(v);
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  const SizedBox(width: 4),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: audio.dismissAndStopMiniPlayer,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(2),
+                                      child: Icon(
+                                        Icons.close_rounded,
+                                        size: 17,
+                                        color: isDark
+                                            ? Colors.white60
+                                            : Colors.black54,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Row(
                           children: [
                             Text(_fmt(audio.position),
-                                style: const TextStyle(fontSize: 11)),
-                            const SizedBox(width: 10),
+                                style: const TextStyle(fontSize: 10.5)),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: LayoutBuilder(
                                 builder: (context, constraints) {
@@ -3575,12 +3779,12 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                     onHorizontalDragUpdate: (d) =>
                                         seekAt(d.localPosition.dx),
                                     child: SizedBox(
-                                      height: 20,
+                                      height: 18,
                                       child: Stack(
                                         alignment: Alignment.centerLeft,
                                         children: [
                                           Container(
-                                            height: 3.5,
+                                            height: 3,
                                             width: barWidth,
                                             decoration: BoxDecoration(
                                               color: kImperialRed.withValues(
@@ -3590,7 +3794,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                             ),
                                           ),
                                           Container(
-                                            height: 3.5,
+                                            height: 3,
                                             width: barWidth * progress,
                                             decoration: BoxDecoration(
                                               color: kImperialRed,
@@ -3599,14 +3803,14 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                             ),
                                           ),
                                           Positioned(
-                                            left: (barWidth * progress - 6)
+                                            left: (barWidth * progress - 5.5)
                                                 .clamp(
                                                     0.0,
-                                                    (barWidth - 12)
+                                                    (barWidth - 11)
                                                         .clamp(0.0, barWidth)),
                                             child: Container(
-                                              width: 12,
-                                              height: 12,
+                                              width: 11,
+                                              height: 11,
                                               decoration: const BoxDecoration(
                                                 color: kImperialRed,
                                                 shape: BoxShape.circle,
@@ -3620,18 +3824,17 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                 },
                               ),
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 8),
                             Text(_fmt(audio.duration),
-                                style: const TextStyle(fontSize: 11)),
+                                style: const TextStyle(fontSize: 10.5)),
                           ],
                         ),
-                        const SizedBox(height: 2),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(
-                                minimumSize: const Size(42, 30),
+                                minimumSize: const Size(42, 28),
                                 padding: EdgeInsets.zero,
                               ),
                               onPressed: audio.cycleSpeed,
@@ -3645,55 +3848,57 @@ class GlobalMiniAudioShell extends StatelessWidget {
                               ),
                             ),
                             IconButton(
-                              tooltip: '-3s Rewind',
+                              tooltip: '-5s Rewind',
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.fast_rewind_rounded,
-                                  size: 22),
-                              onPressed: () => audio.rewindSeconds(3),
+                              icon: const Icon(Icons.replay_5_rounded, size: 22),
+                              onPressed: () => audio.rewindSeconds(5),
                             ),
                             IconButton(
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.skip_previous_rounded,
-                                  size: 26),
+                                  size: 25),
                               onPressed: audio.previousTrack,
                             ),
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                backgroundColor: kImperialRed,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                            InkWell(
+                              borderRadius: BorderRadius.circular(24),
+                              onTap: audio.togglePlayPause,
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  color: kImperialRed,
+                                  shape: BoxShape.circle,
                                 ),
-                                minimumSize: const Size(46, 38),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 8),
-                              ),
-                              onPressed: audio.togglePlayPause,
-                              child: Icon(
-                                audio.isPlaying
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                size: 24,
+                                child: Icon(
+                                  audio.isPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
                               ),
                             ),
                             IconButton(
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.skip_next_rounded,
-                                  size: 26),
+                              icon:
+                                  const Icon(Icons.skip_next_rounded, size: 25),
                               onPressed: audio.nextTrack,
                             ),
                             IconButton(
                               tooltip: audio.singleTrackLoop
-                                  ? 'Repeat Single Track (Active)'
-                                  : 'Lesson Loop (Tap for Single Repeat)',
+                                  ? 'Repeat One (Active)'
+                                  : 'Lesson Loop',
                               visualDensity: VisualDensity.compact,
                               icon: Icon(
                                 audio.singleTrackLoop
                                     ? Icons.repeat_one_rounded
                                     : Icons.repeat_rounded,
-                                size: 22,
+                                size: 21,
                                 color: audio.singleTrackLoop
                                     ? kImperialRed
-                                    : Colors.grey,
+                                    : (isDark
+                                        ? Colors.white70
+                                        : Colors.black87),
                               ),
                               onPressed: audio.toggleSingleTrackLoop,
                             ),
@@ -11143,7 +11348,7 @@ class TensePatternsScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP + LEVEL SWITCHER + AUDIO)
+// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP + UNIFIED GLOBAL AUDIO)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -11177,25 +11382,16 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   int _initialPage = 1;
   bool _ready = false;
 
-  bool _showAudioBar = true;
-  int _lessonIdx = 0;
   bool _isDraggingThumb = false;
   double _dragFraction = 0.0;
 
   bool get _hasAudio => widget.lessonNames.isNotEmpty;
 
-  List<File> get _tracks => _hasAudio
-      ? (widget.lessonTracks[widget.lessonNames[_lessonIdx]] ?? [])
-      : [];
-
   @override
   void initState() {
     super.initState();
-    if (_hasAudio) {
-      Future.microtask(() => _audio.setHideGlobalMiniPlayer(true));
-    }
     _initPdf();
-    _initMiniAudio();
+    _initUnifiedAudio();
   }
 
   Future<void> _initPdf() async {
@@ -11209,7 +11405,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     });
   }
 
-  void _initMiniAudio() {
+  void _initUnifiedAudio() {
     if (!_hasAudio) return;
     if (_audio.courseId != widget.courseId || !_audio.hasLoadedLesson) {
       _audio.loadLessonAndPlay(
@@ -11217,11 +11413,9 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
         courseTitle: widget.title,
         allLessonNames: widget.lessonNames,
         allLessonTracks: widget.lessonTracks,
-        lessonIndex: _lessonIdx,
+        lessonIndex: 0,
         autoPlay: false,
       );
-    } else {
-      _lessonIdx = _audio.lessonIndex.clamp(0, widget.lessonNames.length - 1);
     }
   }
 
@@ -11270,68 +11464,6 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     if (_totalPages > 0 && _currentPage < _totalPages) {
       _jumpToTargetPage(_currentPage + 1);
     }
-  }
-
-  Future<void> _switchBookLevel(String selectedLevel) async {
-    final base = await getApplicationDocumentsDirectory();
-    final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
-    HskCourseItem? targetCourse;
-
-    for (final c in kAllCourses) {
-      if (c.id.contains(levelNum) || c.title.contains(selectedLevel)) {
-        targetCourse = c;
-        break;
-      }
-    }
-
-    if (targetCourse == null) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$selectedLevel course found হয়নি।')),
-      );
-      return;
-    }
-
-    final targetDir = Directory('${base.path}/hsk_offline/${targetCourse.id}');
-    final targetPdf = File('${targetDir.path}/${targetCourse.primaryPdfName}');
-    if (!targetPdf.existsSync()) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              '${targetCourse.title} PDF ডাউনলোড করা নেই। আগে ডাউনলোড করে নিন।'),
-        ),
-      );
-      return;
-    }
-
-    final tracks = await scanCourseAudioTracks(targetCourse.id);
-    final names = tracks.keys.toList()..sort();
-    if (!mounted) return;
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => FastPdfReaderScreen(
-          courseId: targetCourse!.id,
-          title: targetCourse.title,
-          filePath: targetPdf.path,
-          lessonNames: names,
-          lessonTracks: tracks,
-          appState: widget.appState,
-        ),
-      ),
-    );
-  }
-
-  String _shortLevelLabel() {
-    final t = widget.title;
-    for (final n in ['1', '2', '3', '4', '5', '6']) {
-      if (t.contains('HSK $n') || widget.courseId.contains(n)) {
-        return 'HSK $n';
-      }
-    }
-    return t;
   }
 
   void _showJumpDialog() {
@@ -11411,593 +11543,253 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   }
 
   @override
-  void dispose() {
-    if (_hasAudio) {
-      _audio.setHideGlobalMiniPlayer(false);
-    }
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
-    return AnimatedBuilder(
-      animation: _audio,
-      builder: (context, _) {
-        final activeTracks = _tracks;
-        final safeTrackIdx = activeTracks.isEmpty
-            ? 0
-            : _audio.trackIndex.clamp(0, activeTracks.length - 1);
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              widget.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            actions: [
-              if (_hasAudio)
-                IconButton(
-                  tooltip: _showAudioBar ? 'Hide Audio Bar' : 'Show Audio Bar',
-                  icon: Icon(
-                    _showAudioBar
-                        ? Icons.headset_rounded
-                        : Icons.headset_off_rounded,
-                  ),
-                  onPressed: () {
-                    setState(() => _showAudioBar = !_showAudioBar);
-                  },
-                )
-              else
-                const GlobalAudioToggleIcon(),
-            ],
-          ),
-          body: !_ready
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: const [
+          GlobalAudioToggleIcon(),
+        ],
+      ),
+      body: !_ready
+          ? const Center(child: CircularProgressIndicator())
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                const double thumbHeight = 62.0;
+                const double thumbWidth = 34.0;
+                const double verticalMargin = 10.0;
+                final double usableTrack = (constraints.maxHeight -
+                        thumbHeight -
+                        verticalMargin * 2)
+                    .clamp(1.0, double.infinity);
+
+                final double pageFraction = _totalPages > 1
+                    ? ((_currentPage - 1) / (_totalPages - 1)).clamp(0.0, 1.0)
+                    : 0.0;
+
+                final double activeFraction =
+                    _isDraggingThumb ? _dragFraction : pageFraction;
+
+                final double thumbTop =
+                    verticalMargin + activeFraction * usableTrack;
+
+                return Stack(
                   children: [
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          const double thumbHeight = 62.0;
-                          const double thumbWidth = 34.0;
-                          const double verticalMargin = 10.0;
-                          final double usableTrack = (constraints.maxHeight -
-                                  thumbHeight -
-                                  verticalMargin * 2)
-                              .clamp(1.0, double.infinity);
-
-                          final double pageFraction = _totalPages > 1
-                              ? ((_currentPage - 1) / (_totalPages - 1))
-                                  .clamp(0.0, 1.0)
-                              : 0.0;
-
-                          final double activeFraction = _isDraggingThumb
-                              ? _dragFraction
-                              : pageFraction;
-
-                          final double thumbTop =
-                              verticalMargin + activeFraction * usableTrack;
-
-                          return Stack(
-                            children: [
-                              Container(
-                                color: isDark ? kNightDark : Colors.white,
-                                child: PdfViewer.file(
-                                  widget.filePath,
-                                  controller: _pdfController,
-                                  initialPageNumber: _initialPage,
-                                  params: PdfViewerParams(
-                                    backgroundColor:
-                                        isDark ? kNightDark : Colors.white,
-                                    pageDropShadow: null,
-                                    maxScale: 5.0,
-                                    minScale: 1.0,
-                                    onViewerReady: (document, controller) {
-                                      if (!mounted) return;
-                                      final safe = _initialPage.clamp(
-                                        1,
-                                        document.pages.length,
-                                      );
-                                      setState(() {
-                                        _totalPages = document.pages.length;
-                                        _currentPage = safe;
-                                      });
-                                      if (safe > 1) {
-                                        controller.goToPage(
-                                          pageNumber: safe,
-                                          duration: Duration.zero,
-                                        );
-                                      }
-                                      _savePage(safe);
-                                    },
-                                    onPageChanged: (page) {
-                                      if (page != null &&
-                                          page != _currentPage &&
-                                          !_isDraggingThumb) {
-                                        setState(() => _currentPage = page);
-                                        _savePage(page);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-
-                              // LEFT EDGE TAP ZONE -> PREVIOUS PAGE
-                              if (_totalPages > 1)
-                                Positioned(
-                                  left: 0,
-                                  top: 0,
-                                  bottom: 0,
-                                  width: 46,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.translucent,
-                                    onTap: _goPreviousPage,
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: _currentPage > 1
-                                          ? Container(
-                                              width: 22,
-                                              height: 44,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black
-                                                    .withValues(alpha: 0.14),
-                                                borderRadius:
-                                                    const BorderRadius.only(
-                                                  topRight: Radius.circular(12),
-                                                  bottomRight:
-                                                      Radius.circular(12),
-                                                ),
-                                              ),
-                                              child: const Icon(
-                                                Icons.chevron_left_rounded,
-                                                size: 18,
-                                                color: Colors.white70,
-                                              ),
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ),
-                                ),
-
-                              // RIGHT EDGE TAP ZONE -> NEXT PAGE
-                              if (_totalPages > 1)
-                                Positioned(
-                                  right: 0,
-                                  top: 0,
-                                  bottom: 0,
-                                  width: 46,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.translucent,
-                                    onTap: _goNextPage,
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: _currentPage < _totalPages
-                                          ? Container(
-                                              width: 22,
-                                              height: 44,
-                                              decoration: BoxDecoration(
-                                                color: Colors.black
-                                                    .withValues(alpha: 0.14),
-                                                borderRadius:
-                                                    const BorderRadius.only(
-                                                  topLeft: Radius.circular(12),
-                                                  bottomLeft:
-                                                      Radius.circular(12),
-                                                ),
-                                              ),
-                                              child: const Icon(
-                                                Icons.chevron_right_rounded,
-                                                size: 18,
-                                                color: Colors.white70,
-                                              ),
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ),
-                                ),
-
-                              // RIGHT VERTICAL SCROLL SCALE THUMB
-                              if (_totalPages > 0)
-                                Positioned(
-                                  right: 0,
-                                  top: thumbTop,
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: _showJumpDialog,
-                                    onVerticalDragStart: (details) {
-                                      setState(() {
-                                        _isDraggingThumb = true;
-                                        _dragFraction = pageFraction;
-                                      });
-                                    },
-                                    onVerticalDragUpdate: (details) {
-                                      if (_totalPages <= 1) return;
-                                      final nextFrac = (_dragFraction +
-                                              details.delta.dy / usableTrack)
-                                          .clamp(0.0, 1.0);
-                                      final target = 1 +
-                                          (nextFrac * (_totalPages - 1))
-                                              .round();
-                                      setState(() {
-                                        _dragFraction = nextFrac;
-                                        _currentPage = target;
-                                      });
-                                      if (_pdfController.isReady) {
-                                        _pdfController.goToPage(
-                                          pageNumber: target,
-                                          anchor: PdfPageAnchor.top,
-                                          duration: Duration.zero,
-                                        );
-                                      }
-                                    },
-                                    onVerticalDragEnd: (_) {
-                                      setState(() {
-                                        _isDraggingThumb = false;
-                                      });
-                                      _savePage(_currentPage);
-                                    },
-                                    onVerticalDragCancel: () {
-                                      setState(() {
-                                        _isDraggingThumb = false;
-                                      });
-                                    },
-                                    child: Container(
-                                      width: thumbWidth,
-                                      height: thumbHeight,
-                                      decoration: BoxDecoration(
-                                        color: kImperialRed,
-                                        borderRadius: const BorderRadius.only(
-                                          topLeft: Radius.circular(14),
-                                          bottomLeft: Radius.circular(14),
-                                        ),
-                                        border: Border.all(
-                                          color: kImperialGold,
-                                          width: 1.2,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.28),
-                                            blurRadius: 5,
-                                            offset: const Offset(-1, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          const Icon(
-                                            Icons.search_rounded,
-                                            size: 12,
-                                            color: Color(0xFFFFECB3),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '$_currentPage',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              height: 1.1,
-                                            ),
-                                          ),
-                                          const Icon(
-                                            Icons.unfold_more_rounded,
-                                            size: 13,
-                                            color: Color(0xFFFFECB3),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          );
-                        },
+                    Container(
+                      color: isDark ? kNightDark : Colors.white,
+                      child: PdfViewer.file(
+                        widget.filePath,
+                        controller: _pdfController,
+                        initialPageNumber: _initialPage,
+                        params: PdfViewerParams(
+                          backgroundColor: isDark ? kNightDark : Colors.white,
+                          pageDropShadow: null,
+                          maxScale: 5.0,
+                          minScale: 1.0,
+                          onViewerReady: (document, controller) {
+                            if (!mounted) return;
+                            final safe = _initialPage.clamp(
+                              1,
+                              document.pages.length,
+                            );
+                            setState(() {
+                              _totalPages = document.pages.length;
+                              _currentPage = safe;
+                            });
+                            if (safe > 1) {
+                              controller.goToPage(
+                                pageNumber: safe,
+                                duration: Duration.zero,
+                              );
+                            }
+                            _savePage(safe);
+                          },
+                          onPageChanged: (page) {
+                            if (page != null &&
+                                page != _currentPage &&
+                                !_isDraggingThumb) {
+                              setState(() => _currentPage = page);
+                              _savePage(page);
+                            }
+                          },
+                        ),
                       ),
                     ),
-                    if (_hasAudio && _showAudioBar)
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-                        decoration: BoxDecoration(
-                          color: isDark ? kNightCard : const Color(0xFFFFF5F5),
-                          border: Border(
-                            top: BorderSide(
-                              color: kImperialRed.withValues(alpha: 0.25),
+
+                    // LEFT EDGE TAP ZONE -> PREVIOUS PAGE
+                    if (_totalPages > 1)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 46,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: _goPreviousPage,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: _currentPage > 1
+                                ? Container(
+                                    width: 22,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.14),
+                                      borderRadius: const BorderRadius.only(
+                                        topRight: Radius.circular(12),
+                                        bottomRight: Radius.circular(12),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.chevron_left_rounded,
+                                      size: 18,
+                                      color: Colors.white70,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+
+                    // RIGHT EDGE TAP ZONE -> NEXT PAGE
+                    if (_totalPages > 1)
+                      Positioned(
+                        right: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 46,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: _goNextPage,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: _currentPage < _totalPages
+                                ? Container(
+                                    width: 22,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.14),
+                                      borderRadius: const BorderRadius.only(
+                                        topLeft: Radius.circular(12),
+                                        bottomLeft: Radius.circular(12),
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 18,
+                                      color: Colors.white70,
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+
+                    // RIGHT VERTICAL SCROLL SCALE THUMB
+                    if (_totalPages > 0)
+                      Positioned(
+                        right: 0,
+                        top: thumbTop,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _showJumpDialog,
+                          onVerticalDragStart: (details) {
+                            setState(() {
+                              _isDraggingThumb = true;
+                              _dragFraction = pageFraction;
+                            });
+                          },
+                          onVerticalDragUpdate: (details) {
+                            if (_totalPages <= 1) return;
+                            final nextFrac = (_dragFraction +
+                                    details.delta.dy / usableTrack)
+                                .clamp(0.0, 1.0);
+                            final target =
+                                1 + (nextFrac * (_totalPages - 1)).round();
+                            setState(() {
+                              _dragFraction = nextFrac;
+                              _currentPage = target;
+                            });
+                            if (_pdfController.isReady) {
+                              _pdfController.goToPage(
+                                pageNumber: target,
+                                anchor: PdfPageAnchor.top,
+                                duration: Duration.zero,
+                              );
+                            }
+                          },
+                          onVerticalDragEnd: (_) {
+                            setState(() {
+                              _isDraggingThumb = false;
+                            });
+                            _savePage(_currentPage);
+                          },
+                          onVerticalDragCancel: () {
+                            setState(() {
+                              _isDraggingThumb = false;
+                            });
+                          },
+                          child: Container(
+                            width: thumbWidth,
+                            height: thumbHeight,
+                            decoration: BoxDecoration(
+                              color: kImperialRed,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(14),
+                                bottomLeft: Radius.circular(14),
+                              ),
+                              border: Border.all(
+                                color: kImperialGold,
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.28),
+                                  blurRadius: 5,
+                                  offset: const Offset(-1, 2),
+                                ),
+                              ],
+                            ),
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.search_rounded,
+                                  size: 12,
+                                  color: Color(0xFFFFECB3),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$_currentPage',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    height: 1.1,
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.unfold_more_rounded,
+                                  size: 13,
+                                  color: Color(0xFFFFECB3),
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // 3-PART HEADER: LESSON | HSK LEVEL SWITCHER | COMPACT TRACK
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // ১. বাম পাশে: LESSON
-                                Flexible(
-                                  flex: 3,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.menu_book_rounded,
-                                          size: 15, color: kImperialRed),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: DropdownButton<int>(
-                                          value: _lessonIdx,
-                                          isDense: true,
-                                          isExpanded: true,
-                                          underline: const SizedBox(),
-                                          iconEnabledColor: isDark
-                                              ? Colors.white
-                                              : kImperialRed,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: isDark
-                                                ? Colors.white
-                                                : kImperialRed,
-                                          ),
-                                          items: List.generate(
-                                            widget.lessonNames.length,
-                                            (i) => DropdownMenuItem(
-                                              value: i,
-                                              child: Text(
-                                                widget.lessonNames[i],
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                          ),
-                                          onChanged: (v) {
-                                            if (v != null) {
-                                              setState(() => _lessonIdx = v);
-                                              _audio.loadLessonAndPlay(
-                                                courseId: widget.courseId,
-                                                courseTitle: widget.title,
-                                                allLessonNames:
-                                                    widget.lessonNames,
-                                                allLessonTracks:
-                                                    widget.lessonTracks,
-                                                lessonIndex: v,
-                                              );
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                const SizedBox(width: 6),
-
-                                // ২. মাঝখানে: বইয়ের লেভেল সুইচার (HSK 1–6)
-                                Flexible(
-                                  flex: 2,
-                                  child: PopupMenuButton<String>(
-                                    tooltip: 'Switch HSK Book',
-                                    onSelected: _switchBookLevel,
-                                    itemBuilder: (_) => const [
-                                      PopupMenuItem(
-                                          value: 'HSK 1', child: Text('HSK 1')),
-                                      PopupMenuItem(
-                                          value: 'HSK 2', child: Text('HSK 2')),
-                                      PopupMenuItem(
-                                          value: 'HSK 3', child: Text('HSK 3')),
-                                      PopupMenuItem(
-                                          value: 'HSK 4', child: Text('HSK 4')),
-                                      PopupMenuItem(
-                                          value: 'HSK 5', child: Text('HSK 5')),
-                                      PopupMenuItem(
-                                          value: 'HSK 6', child: Text('HSK 6')),
-                                    ],
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: kImperialRed.withValues(
-                                            alpha: 0.10),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: kImperialRed.withValues(
-                                              alpha: 0.35),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            _shortLevelLabel(),
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: kImperialRed,
-                                            ),
-                                          ),
-                                          const Icon(
-                                            Icons.arrow_drop_down_rounded,
-                                            size: 16,
-                                            color: kImperialRed,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                                const SizedBox(width: 6),
-
-                                // ৩. ডান পাশে: সংক্ষিপ্ত Track 1/5
-                                if (activeTracks.isNotEmpty)
-                                  Flexible(
-                                    flex: 2,
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: DropdownButton<int>(
-                                        value: safeTrackIdx,
-                                        isDense: true,
-                                        underline: const SizedBox(),
-                                        iconEnabledColor: isDark
-                                            ? Colors.white
-                                            : kImperialRed,
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: isDark
-                                              ? Colors.white
-                                              : kImperialRed,
-                                        ),
-                                        items: List.generate(
-                                          activeTracks.length,
-                                          (i) => DropdownMenuItem(
-                                            value: i,
-                                            alignment:
-                                                AlignmentDirectional.centerEnd,
-                                            child: Text(
-                                              'Track ${i + 1}/${activeTracks.length}',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ),
-                                        onChanged: (v) {
-                                          if (v != null) {
-                                            if (_audio.courseId !=
-                                                    widget.courseId ||
-                                                _audio.lessonIndex !=
-                                                    _lessonIdx) {
-                                              _audio.loadLessonAndPlay(
-                                                courseId: widget.courseId,
-                                                courseTitle: widget.title,
-                                                allLessonNames:
-                                                    widget.lessonNames,
-                                                allLessonTracks:
-                                                    widget.lessonTracks,
-                                                lessonIndex: _lessonIdx,
-                                                initialTrackIndex: v,
-                                                autoPlay: true,
-                                              );
-                                            } else {
-                                              _audio.playTrackAt(v);
-                                            }
-                                          }
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            SizedBox(
-                              height: 18,
-                              child: SliderTheme(
-                                data: SliderTheme.of(context).copyWith(
-                                  trackHeight: 2.5,
-                                  thumbShape: const RoundSliderThumbShape(
-                                      enabledThumbRadius: 5.5),
-                                ),
-                                child: Slider(
-                                  activeColor: kImperialRed,
-                                  value: _audio.position.inMilliseconds
-                                      .toDouble()
-                                      .clamp(
-                                          0,
-                                          _audio.duration.inMilliseconds
-                                                  .toDouble() +
-                                              1),
-                                  max: _audio.duration.inMilliseconds
-                                          .toDouble() +
-                                      1,
-                                  onChanged: (v) => _audio.player
-                                      .seek(Duration(milliseconds: v.toInt())),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    minimumSize: const Size(44, 32),
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  onPressed: _audio.cycleSpeed,
-                                  child: Text(
-                                    '${_audio.speed}x',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                      color: kImperialRed,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: '-5s Rewind',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(Icons.replay_5_rounded),
-                                  onPressed: () => _audio.rewindSeconds(5),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  icon:
-                                      const Icon(Icons.skip_previous_rounded),
-                                  onPressed: _audio.previousTrack,
-                                ),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(24),
-                                  onTap: _audio.togglePlayPause,
-                                  child: Container(
-                                    width: 42,
-                                    height: 42,
-                                    decoration: const BoxDecoration(
-                                      color: kImperialRed,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      _audio.isPlaying
-                                          ? Icons.pause_rounded
-                                          : Icons.play_arrow_rounded,
-                                      color: Colors.white,
-                                      size: 26,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(Icons.skip_next_rounded),
-                                  onPressed: _audio.nextTrack,
-                                ),
-                                IconButton(
-                                  tooltip: _audio.singleTrackLoop
-                                      ? 'Repeat One (Current Track)'
-                                      : 'Lesson Loop (All Tracks in Lesson)',
-                                  visualDensity: VisualDensity.compact,
-                                  icon: Icon(
-                                    _audio.singleTrackLoop
-                                        ? Icons.repeat_one_rounded
-                                        : Icons.repeat_rounded,
-                                    color: _audio.singleTrackLoop
-                                        ? kImperialRed
-                                        : (isDark
-                                            ? Colors.white70
-                                            : Colors.black87),
-                                  ),
-                                  onPressed: _audio.toggleSingleTrackLoop,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
                       ),
                   ],
-                ),
-        );
-      },
+                );
+              },
+            ),
     );
   }
 }
