@@ -2149,6 +2149,16 @@ class GlobalAudioService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // সার্বজনীন হেডফোন টগল: যেকোনো স্ক্রিন থেকে মিনি অডিও বার দেখানো/লুকানো
+  void toggleGlobalMiniPlayerVisibility() {
+    if (!hasLoadedLesson) return;
+    isMiniPlayerDismissed = !isMiniPlayerDismissed;
+    if (!isMiniPlayerDismissed) {
+      hideGlobalMiniPlayer = false;
+    }
+    notifyListeners();
+  }
+
   Future<void> dismissAndStopMiniPlayer() async {
     isMiniPlayerDismissed = true;
     await player.stop();
@@ -2314,10 +2324,13 @@ class GlobalAudioService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Repeat One (LoopMode.one) চালু থাকলেও হাতে ক্লিক করলে পরবর্তী ট্র্যাকে যাবে
   Future<void> nextTrack() async {
-    if (player.hasNext) {
-      await player.seekToNext();
-      await player.play();
+    final list = currentTracks;
+    if (list.isEmpty) return;
+
+    if (trackIndex < list.length - 1) {
+      await playTrackAt(trackIndex + 1);
     } else if (allLessonsContinuous && allLessonNames.length > 1) {
       final nextLesson = (lessonIndex + 1) % allLessonNames.length;
       await loadLessonAndPlay(
@@ -2326,16 +2339,24 @@ class GlobalAudioService extends ChangeNotifier {
         allLessonNames: allLessonNames,
         allLessonTracks: allLessonTracks,
         lessonIndex: nextLesson,
+        initialTrackIndex: 0,
+        autoPlay: true,
       );
+    } else {
+      // শেষ ট্র্যাক হলে প্রথম ট্র্যাকে ঘুরে যাবে
+      await playTrackAt(0);
     }
   }
 
+  // Repeat One (LoopMode.one) চালু থাকলেও হাতে ক্লিক করলে আগের ট্র্যাকে যাবে
   Future<void> previousTrack() async {
-    if (player.hasPrevious) {
-      await player.seekToPrevious();
-      await player.play();
+    final list = currentTracks;
+    if (list.isEmpty) return;
+
+    if (trackIndex > 0) {
+      await playTrackAt(trackIndex - 1);
     } else {
-      await player.seek(Duration.zero);
+      await playTrackAt(0);
     }
   }
 
@@ -3316,6 +3337,30 @@ class _HskAppState extends State<HskApp> {
   }
 }
 
+/// সার্বজনীন হেডফোন টগল বাটন (যেকোনো স্ক্রিনের AppBar-এ ব্যবহারের জন্য)
+class GlobalAudioToggleIcon extends StatelessWidget {
+  const GlobalAudioToggleIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final audio = GlobalAudioService.instance;
+    return AnimatedBuilder(
+      animation: audio,
+      builder: (context, _) {
+        if (!audio.hasLoadedLesson) return const SizedBox.shrink();
+        final isVisible = !audio.isMiniPlayerDismissed;
+        return IconButton(
+          tooltip: isVisible ? 'Hide Audio Bar' : 'Show Audio Bar',
+          icon: Icon(
+            isVisible ? Icons.headset_rounded : Icons.headset_off_rounded,
+          ),
+          onPressed: audio.toggleGlobalMiniPlayerVisibility,
+        );
+      },
+    );
+  }
+}
+
 class GlobalMiniAudioShell extends StatelessWidget {
   final AppState appState;
   final Widget child;
@@ -3404,7 +3449,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
                               child: InkWell(
                                 onTap: _openFullPlayer,
                                 child: Text(
-                                  '${audio.courseTitle} • ${audio.currentLessonName}  •  Track ${audio.trackIndex + 1}/${audio.currentTracks.length} (${audio.currentTrackCleanName})',
+                                  '${audio.courseTitle} • ${audio.currentLessonName}  •  Track ${audio.trackIndex + 1}/${audio.currentTracks.length}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -4659,7 +4704,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ============================================================================
-// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS, POS COLORS & SETTINGS TOGGLES)
+// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS, POS COLORS & GLOBAL AUDIO TOGGLE)
 // ============================================================================
 
 class DialogueCourseScreen extends StatefulWidget {
@@ -4719,7 +4764,10 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
 
         if (widget.chapters.isEmpty) {
           return Scaffold(
-            appBar: AppBar(title: Text(widget.levelTitle)),
+            appBar: AppBar(
+              title: Text(widget.levelTitle),
+              actions: const [GlobalAudioToggleIcon()],
+            ),
             body: const Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
@@ -4736,7 +4784,10 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
             _selectedChapterIdx.clamp(0, widget.chapters.length - 1)];
 
         return Scaffold(
-          appBar: AppBar(title: Text(widget.levelTitle)),
+          appBar: AppBar(
+            title: Text(widget.levelTitle),
+            actions: const [GlobalAudioToggleIcon()],
+          ),
           body: Column(
             children: [
               SizedBox(
@@ -10779,7 +10830,7 @@ class CourseAudioFolderScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP PAGE TURN + AUDIO BAR)
+// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP + LEVEL SWITCHER + AUDIO)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -10908,6 +10959,68 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     }
   }
 
+  Future<void> _switchBookLevel(String selectedLevel) async {
+    final base = await getApplicationDocumentsDirectory();
+    final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
+    HskCourseItem? targetCourse;
+
+    for (final c in kHskLevelCards) {
+      if (c.id.contains(levelNum) || c.title.contains(selectedLevel)) {
+        targetCourse = c;
+        break;
+      }
+    }
+
+    if (targetCourse == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$selectedLevel course found হয়নি।')),
+      );
+      return;
+    }
+
+    final targetDir = Directory('${base.path}/hsk_offline/${targetCourse.id}');
+    final targetPdf = File('${targetDir.path}/${targetCourse.primaryPdfName}');
+    if (!targetPdf.existsSync()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              '${targetCourse.title} PDF ডাউনলোড করা নেই। আগে ডাউনলোড করে নিন।'),
+        ),
+      );
+      return;
+    }
+
+    final tracks = await scanCourseAudioTracks(targetCourse.id);
+    final names = tracks.keys.toList()..sort();
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FastPdfReaderScreen(
+          courseId: targetCourse!.id,
+          title: targetCourse.title,
+          filePath: targetPdf.path,
+          lessonNames: names,
+          lessonTracks: tracks,
+          appState: widget.appState,
+        ),
+      ),
+    );
+  }
+
+  String _shortLevelLabel() {
+    final t = widget.title;
+    for (final n in ['1', '2', '3', '4', '5', '6']) {
+      if (t.contains('HSK $n') || widget.courseId.contains(n)) {
+        return 'HSK $n';
+      }
+    }
+    return t;
+  }
+
   void _showJumpDialog() {
     if (_totalPages <= 0) return;
     final ctrl = TextEditingController();
@@ -11022,7 +11135,9 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                   onPressed: () {
                     setState(() => _showAudioBar = !_showAudioBar);
                   },
-                ),
+                )
+              else
+                const GlobalAudioToggleIcon(),
             ],
           ),
           body: !_ready
@@ -11133,7 +11248,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                   ),
                                 ),
 
-                              // RIGHT EDGE TAP ZONE -> NEXT PAGE (EXCLUDING SCROLL THUMB)
+                              // RIGHT EDGE TAP ZONE -> NEXT PAGE
                               if (_totalPages > 1)
                                 Positioned(
                                   right: 0,
@@ -11170,7 +11285,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                   ),
                                 ),
 
-                              // RIGHT VERTICAL SCROLL SCALE THUMB (TAP TO JUMP)
+                              // RIGHT VERTICAL SCROLL SCALE THUMB
                               if (_totalPages > 0)
                                 Positioned(
                                   right: 0,
@@ -11274,7 +11389,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                     ),
                     if (_hasAudio && _showAudioBar)
                       Container(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
                         decoration: BoxDecoration(
                           color: isDark ? kNightCard : const Color(0xFFFFF5F5),
                           border: Border(
@@ -11286,52 +11401,132 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // 3-PART HEADER: LESSON | HSK LEVEL SWITCHER | COMPACT TRACK
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Icon(Icons.menu_book_rounded,
-                                    size: 15, color: kImperialRed),
-                                const SizedBox(width: 6),
-                                DropdownButton<int>(
-                                  value: _lessonIdx,
-                                  isDense: true,
-                                  underline: const SizedBox(),
-                                  iconEnabledColor:
-                                      isDark ? Colors.white : kImperialRed,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.bold,
-                                    color:
-                                        isDark ? Colors.white : kImperialRed,
+                                // ১. বাম পাশে: LESSON
+                                Flexible(
+                                  flex: 3,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.menu_book_rounded,
+                                          size: 15, color: kImperialRed),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: DropdownButton<int>(
+                                          value: _lessonIdx,
+                                          isDense: true,
+                                          isExpanded: true,
+                                          underline: const SizedBox(),
+                                          iconEnabledColor: isDark
+                                              ? Colors.white
+                                              : kImperialRed,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: isDark
+                                                ? Colors.white
+                                                : kImperialRed,
+                                          ),
+                                          items: List.generate(
+                                            widget.lessonNames.length,
+                                            (i) => DropdownMenuItem(
+                                              value: i,
+                                              child: Text(
+                                                widget.lessonNames[i],
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ),
+                                          onChanged: (v) {
+                                            if (v != null) {
+                                              setState(() => _lessonIdx = v);
+                                              _audio.loadLessonAndPlay(
+                                                courseId: widget.courseId,
+                                                courseTitle: widget.title,
+                                                allLessonNames:
+                                                    widget.lessonNames,
+                                                allLessonTracks:
+                                                    widget.lessonTracks,
+                                                lessonIndex: v,
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  items: List.generate(
-                                    widget.lessonNames.length,
-                                    (i) => DropdownMenuItem(
-                                      value: i,
-                                      child: Text(widget.lessonNames[i]),
+                                ),
+
+                                const SizedBox(width: 6),
+
+                                // ২. মাঝখানে: বইয়ের লেভেল সুইচার (HSK 1–6)
+                                Flexible(
+                                  flex: 2,
+                                  child: PopupMenuButton<String>(
+                                    tooltip: 'Switch HSK Book',
+                                    onSelected: _switchBookLevel,
+                                    itemBuilder: (_) => const [
+                                      PopupMenuItem(
+                                          value: 'HSK 1', child: Text('HSK 1')),
+                                      PopupMenuItem(
+                                          value: 'HSK 2', child: Text('HSK 2')),
+                                      PopupMenuItem(
+                                          value: 'HSK 3', child: Text('HSK 3')),
+                                      PopupMenuItem(
+                                          value: 'HSK 4', child: Text('HSK 4')),
+                                      PopupMenuItem(
+                                          value: 'HSK 5', child: Text('HSK 5')),
+                                      PopupMenuItem(
+                                          value: 'HSK 6', child: Text('HSK 6')),
+                                    ],
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 3),
+                                      decoration: BoxDecoration(
+                                        color: kImperialRed.withValues(
+                                            alpha: 0.10),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: kImperialRed.withValues(
+                                              alpha: 0.35),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            _shortLevelLabel(),
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: kImperialRed,
+                                            ),
+                                          ),
+                                          const Icon(
+                                            Icons.arrow_drop_down_rounded,
+                                            size: 16,
+                                            color: kImperialRed,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  onChanged: (v) {
-                                    if (v != null) {
-                                      setState(() => _lessonIdx = v);
-                                      _audio.loadLessonAndPlay(
-                                        courseId: widget.courseId,
-                                        courseTitle: widget.title,
-                                        allLessonNames: widget.lessonNames,
-                                        allLessonTracks: widget.lessonTracks,
-                                        lessonIndex: v,
-                                      );
-                                    }
-                                  },
                                 ),
-                                const SizedBox(width: 8),
+
+                                const SizedBox(width: 6),
+
+                                // ৩. ডান পাশে: সংক্ষিপ্ত Track 1/5
                                 if (activeTracks.isNotEmpty)
-                                  Expanded(
+                                  Flexible(
+                                    flex: 2,
                                     child: Align(
                                       alignment: Alignment.centerRight,
                                       child: DropdownButton<int>(
                                         value: safeTrackIdx,
                                         isDense: true,
-                                        isExpanded: true,
                                         underline: const SizedBox(),
                                         iconEnabledColor: isDark
                                             ? Colors.white
@@ -11339,7 +11534,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                         alignment:
                                             AlignmentDirectional.centerEnd,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: 11.5,
                                           fontWeight: FontWeight.bold,
                                           color: isDark
                                               ? Colors.white
@@ -11347,24 +11542,16 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
                                         ),
                                         items: List.generate(
                                           activeTracks.length,
-                                          (i) {
-                                            final name = activeTracks[i]
-                                                .uri
-                                                .pathSegments
-                                                .last
-                                                .replaceAll('.mp3', '')
-                                                .replaceAll('.m4a', '');
-                                            return DropdownMenuItem(
-                                              value: i,
-                                              alignment: AlignmentDirectional
-                                                  .centerEnd,
-                                              child: Text(
-                                                'Track ${i + 1}/${activeTracks.length} ($name)',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            );
-                                          },
+                                          (i) => DropdownMenuItem(
+                                            value: i,
+                                            alignment:
+                                                AlignmentDirectional.centerEnd,
+                                            child: Text(
+                                              'Track ${i + 1}/${activeTracks.length}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
                                         ),
                                         onChanged: (v) {
                                           if (v != null) {
