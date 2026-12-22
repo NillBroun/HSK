@@ -9839,7 +9839,7 @@ class FavoritesScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 12. COURSE DETAIL SCREEN (3D CARDS + LEVEL STUDY TOOLS)
+// 12. COURSE DETAIL SCREEN (3D CARDS + LEVEL STUDY TOOLS + VERBS)
 // ============================================================================
 
 class CourseDetailScreen extends StatefulWidget {
@@ -9902,68 +9902,91 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
     });
   }
 
+  String _normalizeKey(String input) {
+    return input
+        .toLowerCase()
+        .replaceAll('—', '')
+        .replaceAll('-', '')
+        .replaceAll('_', '')
+        .replaceAll('part', '')
+        .replaceAll(' ', '');
+  }
+
   VocabGroup? _findMatchingVocabGroup() {
     final id = widget.course.id.toLowerCase();
     final title = widget.course.title.toLowerCase();
+    final normId = _normalizeKey(id);
+    final normTitle = _normalizeKey(title);
     final hskGroups = VocabRepository.instance.bySection('hsk');
+
+    // ১. সরাসরি বা নরমালাইজড ম্যাচ (hsk4a == hsk4_a, hsk5b == hsk5_b ইত্যাদি)
     for (final g in hskGroups) {
-      final gid = g.id.toLowerCase();
-      final gtitle = g.title.toLowerCase();
-      if (gid == id || gtitle.contains(title)) return g;
+      final normGid = _normalizeKey(g.id);
+      final normGtitle = _normalizeKey(g.title);
+      if (normGid == normId ||
+          normGid == normTitle ||
+          normGtitle.contains(normTitle) ||
+          normTitle.contains(normGid)) {
+        return g;
+      }
     }
-    if (id.contains('4_a') || title.contains('4a') || title.contains('4 a')) {
-      return VocabRepository.instance.byId('hsk4_a');
+
+    // ২. পার্ট A / B অনুযায়ী ফলব্যাক ম্যাচ
+    for (final key in ['4a', '4b', '5a', '5b', '6a', '6b']) {
+      if (normId.contains(key) || normTitle.contains(key)) {
+        final formatted = 'hsk${key[0]}_${key[1]}';
+        final direct = VocabRepository.instance.byId(formatted) ??
+            VocabRepository.instance.byId('hsk$key');
+        if (direct != null) return direct;
+      }
     }
-    if (id.contains('4_b') || title.contains('4b') || title.contains('4 b')) {
-      return VocabRepository.instance.byId('hsk4_b');
-    }
-    if (id.contains('5_a') || title.contains('5a') || title.contains('5 a')) {
-      return VocabRepository.instance.byId('hsk5_a');
-    }
-    if (id.contains('5_b') || title.contains('5b') || title.contains('5 b')) {
-      return VocabRepository.instance.byId('hsk5_b');
-    }
-    if (id.contains('6_a') || title.contains('6a') || title.contains('6 a')) {
-      return VocabRepository.instance.byId('hsk6_a');
-    }
-    if (id.contains('6_b') || title.contains('6b') || title.contains('6 b')) {
-      return VocabRepository.instance.byId('hsk6_b');
-    }
+
+    // ৩. HSK 1, 2, 3 ফলব্যাক ম্যাচ
     for (final level in ['1', '2', '3']) {
-      if (id.contains(level) || title.contains('hsk $level')) {
+      if (normId == 'hsk$level' ||
+          normTitle == 'hsk$level' ||
+          (id.contains(level) && !id.contains('10'))) {
         return VocabRepository.instance.byId('hsk$level');
       }
     }
     return null;
   }
 
+  List<VocabWord> _extractVerbs(VocabGroup group) {
+    return group.words.where((w) {
+      final pos = w.posType.toLowerCase();
+      return pos == 'verb' || pos == 'v' || pos.contains('verb');
+    }).toList();
+  }
+
   List<DialogueChapter> _findMatchingDialogues() {
     final repo = VocabRepository.instance;
-    final id = widget.course.id.toLowerCase();
-    final title = widget.course.title.toLowerCase();
-    if (id.contains('1') && !id.contains('10')) return repo.hsk1DialogueChapters;
-    if (id.contains('2')) return repo.hsk2DialogueChapters;
-    if (id.contains('3')) return repo.hsk3DialogueChapters;
-    if (id.contains('4_a') || title.contains('4a') || title.contains('4 a')) {
+    final normId = _normalizeKey(widget.course.id);
+    final normTitle = _normalizeKey(widget.course.title);
+    if (normId.contains('hsk1') && !normId.contains('10')) {
+      return repo.hsk1DialogueChapters;
+    }
+    if (normId.contains('hsk2')) return repo.hsk2DialogueChapters;
+    if (normId.contains('hsk3')) return repo.hsk3DialogueChapters;
+    if (normId.contains('4a') || normTitle.contains('4a')) {
       return repo.hsk4aDialogueChapters;
     }
-    if (id.contains('4_b') || title.contains('4b') || title.contains('4 b')) {
+    if (normId.contains('4b') || normTitle.contains('4b')) {
       return repo.hsk4bDialogueChapters;
     }
     return [];
   }
 
+  // HSK 1 থেকে HSK 6B — সবগুলো লেভেলেই Hanzi Writing দেখাবে
   bool _supportsHanziWriting() {
-    final id = widget.course.id.toLowerCase();
-    final title = widget.course.title.toLowerCase();
-    return id.contains('1') ||
-        id.contains('2') ||
-        id.contains('3') ||
-        id.contains('4') ||
-        title.contains('hsk 1') ||
-        title.contains('hsk 2') ||
-        title.contains('hsk 3') ||
-        title.contains('hsk 4');
+    final normId = _normalizeKey(widget.course.id);
+    final normTitle = _normalizeKey(widget.course.title);
+    for (final lvl in ['1', '2', '3', '4', '5', '6']) {
+      if (normId.contains('hsk$lvl') || normTitle.contains('hsk$lvl')) {
+        return true;
+      }
+    }
+    return true;
   }
 
   Widget _build3dCard({
@@ -10117,6 +10140,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                     : 'Download native audio pack (ZIP)'));
 
         final vocabGroup = _findMatchingVocabGroup();
+        final verbList =
+            vocabGroup != null ? _extractVerbs(vocabGroup) : <VocabWord>[];
         final dialogues = _findMatchingDialogues();
         final showHanzi = _supportsHanziWriting();
 
@@ -10285,7 +10310,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 ),
               ],
 
-              // 3. Vocabulary Bank 3D Card
+              // 3. Vocabulary Bank 3D Card (HSK 1–6B)
               if (vocabGroup != null) ...[
                 _build3dCard(
                   isDark: isDark,
@@ -10308,7 +10333,32 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 const SizedBox(height: 14),
               ],
 
-              // 4. Dialogues 3D Card (HSK 1–4B)
+              // 4. Verbs (ভার্বসমূহ) 3D Card (HSK 1–6B)
+              if (vocabGroup != null) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.directions_run_rounded,
+                  title: '${widget.course.title} Verbs (ভার্বসমূহ)',
+                  subtitle: verbList.isNotEmpty
+                      ? '${verbList.length} Verbs • শুধু ক্রিয়া তালিকা ও TTS'
+                      : 'View level verbs • Pinyin, বাংলা ও TTS',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => VerbListScreen(
+                          title: '${widget.course.title} Verbs (ভার্বসমূহ)',
+                          verbs: verbList,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 5. Dialogues 3D Card (HSK 1–4B)
               if (dialogues.isNotEmpty) ...[
                 _build3dCard(
                   isDark: isDark,
@@ -10332,7 +10382,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 const SizedBox(height: 14),
               ],
 
-              // 5. Hanzi Writing Course 3D Card (HSK 1–4)
+              // 6. Hanzi Writing Course 3D Card (HSK 1–6B)
               if (showHanzi)
                 _build3dCard(
                   isDark: isDark,
@@ -10363,6 +10413,176 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+// ============================================================================
+// 12A. DEDICATED VERBS LIST SCREEN (HSK 1–6B)
+// ============================================================================
+
+class VerbListScreen extends StatefulWidget {
+  final String title;
+  final List<VocabWord> verbs;
+  final AppState appState;
+
+  const VerbListScreen({
+    super.key,
+    required this.title,
+    required this.verbs,
+    required this.appState,
+  });
+
+  @override
+  State<VerbListScreen> createState() => _VerbListScreenState();
+}
+
+class _VerbListScreenState extends State<VerbListScreen> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+    final filtered = _query.trim().isEmpty
+        ? widget.verbs
+        : VocabRepository.instance.search(_query, pool: widget.verbs);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title)),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: (v) => setState(() => _query = v),
+              decoration: InputDecoration(
+                hintText: 'Search verbs (Hanzi, Pinyin, বাংলা, English)...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          setState(() => _query = '');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: isDark ? kNightCard : const Color(0xFFF6F1E7),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              ),
+            ),
+          ),
+          Expanded(
+            child: filtered.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        widget.verbs.isEmpty
+                            ? 'এই লেভেলের JSON ফাইলে এখনো আলাদা করে কোনো Verb ট্যাগ (posType: "verb") দেওয়া হয়নি।'
+                            : 'কোনো Verb পাওয়া যায়নি।',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: isDark ? Colors.white70 : Colors.black54,
+                        ),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+                    itemCount: filtered.length,
+                    itemBuilder: (_, idx) {
+                      final w = filtered[idx];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        color: isDark ? kNightCard : Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          side: BorderSide(
+                            color: kImperialRed.withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: ListTile(
+                          onTap: () => TtsService.instance.speak(w.hanzi),
+                          leading: Container(
+                            width: 34,
+                            height: 34,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: kImperialRed.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Text(
+                              '${idx + 1}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                                color: kImperialRed,
+                              ),
+                            ),
+                          ),
+                          title: Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                w.hanzi,
+                                style: const TextStyle(
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFB71C1C),
+                                ),
+                              ),
+                              Text(
+                                w.pinyin,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark
+                                      ? Colors.white70
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ],
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              w.en.isNotEmpty ? '${w.bn} • ${w.en}' : w.bn,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: isDark
+                                    ? Colors.white70
+                                    : Colors.black87,
+                              ),
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.volume_up_rounded,
+                                color: kImperialRed),
+                            onPressed: () => TtsService.instance.speak(w.hanzi),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
