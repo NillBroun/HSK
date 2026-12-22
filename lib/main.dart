@@ -10964,7 +10964,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     final levelNum = selectedLevel.replaceAll('HSK ', '').trim();
     HskCourseItem? targetCourse;
 
-    for (final c in kHskLevelCards) {
+    for (final c in kAllCourses) {
       if (c.id.contains(levelNum) || c.title.contains(selectedLevel)) {
         targetCourse = c;
         break;
