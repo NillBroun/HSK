@@ -1794,8 +1794,8 @@ class VocabRepository {
   final Map<String, List<TensePatternItem>> tensePatternsByLevel = {};
 
   // নতুন: ৩০০টি রিয়েল-লাইফ ডায়ালগ ও ১০০টি লিসেনিং প্যারাগ্রাফের ডেটা
-  final List> hsk2RealLifeDialogues = [];
-  final List> hsk2ListeningParagraphs = [];
+  final List hsk2RealLifeDialogues = [];
+  final List hsk2ListeningParagraphs = [];
 
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
@@ -1832,7 +1832,7 @@ class VocabRepository {
     }
   }
 
-  Future<List>> _loadJsonListAsset(String assetPath) async {
+  Future<List> _loadJsonListAsset(String assetPath) async {
     try {
       final raw = await rootBundle.loadString(assetPath);
       final decoded = jsonDecode(raw);
@@ -8128,7 +8128,7 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
   bool _isCorrect = false;
   bool _showHint = false;
 
-  static const List> _sourceOptions = [
+  static const List _sourceOptions = [
     {'id': 'hsk1', 'label': 'HSK 1'},
     {'id': 'hsk2', 'label': 'HSK 2'},
     {'id': 'hsk3', 'label': 'HSK 3'},
@@ -12015,7 +12015,7 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
 // ----------------------------------------------------------------------------
 
 class RealLifeDialoguesScreen extends StatefulWidget {
-  final List> dialogues;
+  final List dialogues;
   final AppState appState;
 
   const RealLifeDialoguesScreen({
@@ -12268,7 +12268,7 @@ class _RealLifeDialoguesScreenState extends State<RealLifeDialoguesScreen> {
 // ----------------------------------------------------------------------------
 
 class ListeningParagraphsScreen extends StatefulWidget {
-  final List> paragraphs;
+  final List paragraphs;
   final AppState appState;
 
   const ListeningParagraphsScreen({
