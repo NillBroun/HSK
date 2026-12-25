@@ -1792,6 +1792,11 @@ class VocabRepository {
   final List<WordWheelCategory> wordWheelCategories = [];
   final Map<String, dynamic> hanziStrokes = {};
   final Map<String, List<TensePatternItem>> tensePatternsByLevel = {};
+
+  // নতুন: ৩০০টি রিয়েল-লাইফ ডায়ালগ ও ১০০টি লিসেনিং প্যারাগ্রাফের ডেটা
+  final List> hsk2RealLifeDialogues = [];
+  final List> hsk2ListeningParagraphs = [];
+
   PinyinChartData? pinyinChart;
   PinyinTonesMasteryData? pinyinTonesMastery;
   bool _loaded = false;
@@ -1827,6 +1832,31 @@ class VocabRepository {
     }
   }
 
+  Future<List>> _loadJsonListAsset(String assetPath) async {
+    try {
+      final raw = await rootBundle.loadString(assetPath);
+      final decoded = jsonDecode(raw);
+      if (decoded is List) {
+        return decoded
+            .whereType()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      } else if (decoded is Map<String, dynamic>) {
+        final list = decoded['dialogues'] ??
+            decoded['paragraphs'] ??
+            decoded['items'] ??
+            [];
+        if (list is List) {
+          return list
+              .whereType()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
+
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     groups.clear();
@@ -1844,6 +1874,8 @@ class VocabRepository {
     wordWheelCategories.clear();
     hanziStrokes.clear();
     tensePatternsByLevel.clear();
+    hsk2RealLifeDialogues.clear();
+    hsk2ListeningParagraphs.clear();
 
     const files = [
       ('assets/vocab/hsk1.json', 'hsk'),
@@ -1913,6 +1945,14 @@ class VocabRepository {
     hsk4bDialogueChapters.addAll(
         await _loadDialogueAsset('assets/vocab/hsk4_b_dialogues.json'));
 
+    // নতুন দুটি JSON ফাইল লোড করা
+    hsk2RealLifeDialogues.addAll(
+      await _loadJsonListAsset('assets/vocab/hsk2_real_life_dialogues.json'),
+    );
+    hsk2ListeningParagraphs.addAll(
+      await _loadJsonListAsset('assets/vocab/hsk2_listening_paragraphs.json'),
+    );
+
     for (final path in [
       'assets/vocab/pinin-chart.json',
       'assets/vocab/pinyin_chart.json',
@@ -1966,6 +2006,69 @@ class VocabRepository {
     } catch (_) {}
 
     _loaded = true;
+  }
+
+  /// Active Recall Typing Quiz-এর জন্য সিলেক্ট করা টপিক/লেভেল অনুযায়ী শব্দ ফিল্টার করা
+  List<VocabWord> getQuizPool({
+    required Set<String> selectedSources,
+    required Set<String> favoriteWordKeys,
+  }) {
+    final result = <VocabWord>[];
+    final seen = <String>{};
+
+    void addWord(VocabWord w) {
+      final key = '${w.hanzi}_${w.pinyin}';
+      if (seen.add(key)) result.add(w);
+    }
+
+    for (final g in groups) {
+      final gid = g.id.toLowerCase();
+      final gTitle = g.title.toLowerCase();
+
+      if (selectedSources.contains('hsk1') &&
+          g.section == 'hsk' &&
+          (gid == 'hsk1' || gTitle.contains('hsk 1'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('hsk2') &&
+          g.section == 'hsk' &&
+          (gid == 'hsk2' || gTitle.contains('hsk 2'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('hsk3') &&
+          g.section == 'hsk' &&
+          (gid == 'hsk3' || gTitle.contains('hsk 3'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('hsk4') &&
+          g.section == 'hsk' &&
+          (gid.startsWith('hsk4') || gTitle.contains('hsk 4'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('hsk5') &&
+          g.section == 'hsk' &&
+          (gid.startsWith('hsk5') || gTitle.contains('hsk 5'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('hsk6') &&
+          g.section == 'hsk' &&
+          (gid.startsWith('hsk6') || gTitle.contains('hsk 6'))) {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('department') &&
+          g.section == 'department') {
+        g.words.forEach(addWord);
+      } else if (selectedSources.contains('daily_nature') &&
+          g.section == 'daily_nature') {
+        g.words.forEach(addWord);
+      }
+    }
+
+    if (selectedSources.contains('favorites')) {
+      for (final w in allWords) {
+        if (favoriteWordKeys.contains(w.hanzi) ||
+            favoriteWordKeys.contains('${w.groupId}::${w.hanzi}') ||
+            favoriteWordKeys.contains('${w.hanzi}_${w.pinyin}')) {
+          addWord(w);
+        }
+      }
+    }
+
+    return result;
   }
 
   Map<String, dynamic>? getStrokeData(String char) {
@@ -2491,10 +2594,14 @@ class AppState extends ChangeNotifier {
 
   // v1.3.0+ States
   double ttsSpeed = 0.9; // 0.6x to 1.2x
-  int strokeAnimSeconds = 2; // নতুন: 1s থেকে 5s পর্যন্ত প্রতি স্ট্রোকের গতি
-  bool dialogueShowPinyin = true; // নতুন: ডায়ালগে পিনইন দেখাবে কিনা
-  bool dialogueShowMeaning = true; // নতুন: ডায়ালগে বাংলা/ইংরেজি অনুবাদ দেখাবে কিনা
-  bool dialogueShowWordByWord = true; // নতুন: ডায়ালগে শব্দে শব্দে দেখাবে কিনা
+  int strokeAnimSeconds = 2; // 1s থেকে 5s পর্যন্ত প্রতি স্ট্রোকের গতি
+  bool dialogueShowPinyin = true;
+  bool dialogueShowMeaning = true;
+  bool dialogueShowWordByWord = true;
+
+  // নতুন: Active Recall Typing Quiz ফিল্টার ও মোড পারসিস্টেন্স
+  Set<String> quizSelectedSources = {'hsk1', 'hsk2'};
+  String quizMode = 'hanzi_to_pinyin'; // hanzi_to_pinyin | pinyin_to_hanzi | bn_to_hanzi
 
   bool showOnboarding = false;
   bool _initialized = false;
@@ -2675,11 +2782,19 @@ class AppState extends ChangeNotifier {
     defaultSpeed = prefs.getDouble('default_speed') ?? 1.0;
     shadowingGapSeconds = prefs.getInt('shadowing_gap') ?? 0;
 
-    // নতুন সেটিংসগুলো লোড করা
     strokeAnimSeconds = (prefs.getInt('stroke_anim_seconds') ?? 2).clamp(1, 5);
     dialogueShowPinyin = prefs.getBool('dialogue_show_pinyin') ?? true;
     dialogueShowMeaning = prefs.getBool('dialogue_show_meaning') ?? true;
     dialogueShowWordByWord = prefs.getBool('dialogue_show_word_by_word') ?? true;
+
+    // কুইজ সেটিংস লোড করা
+    final savedQuizSources = prefs.getStringList('quiz_selected_sources');
+    if (savedQuizSources != null && savedQuizSources.isNotEmpty) {
+      quizSelectedSources = savedQuizSources.toSet();
+    } else {
+      quizSelectedSources = {'hsk1', 'hsk2'};
+    }
+    quizMode = prefs.getString('quiz_mode') ?? 'hanzi_to_pinyin';
 
     cachedPdfReady
       ..clear()
@@ -2730,6 +2845,22 @@ class AppState extends ChangeNotifier {
     await HskHomeWidgetManager.refreshRandomWord(prefs: prefs);
 
     _initialized = true;
+    notifyListeners();
+  }
+
+  Future<void> setQuizSelectedSources(Set<String> sources) async {
+    quizSelectedSources =
+        sources.isEmpty ? {'hsk1', 'hsk2'} : Set<String>.from(sources);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        'quiz_selected_sources', quizSelectedSources.toList());
+    notifyListeners();
+  }
+
+  Future<void> setQuizMode(String mode) async {
+    quizMode = mode;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quiz_mode', mode);
     notifyListeners();
   }
 
@@ -4113,7 +4244,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH HSK 1-4B DIALOGUES, PINYIN, HANZI & WHEELS)
+// 7. HOME SCREEN & DRAWER (WITH ACTIVE RECALL QUIZ, DIALOGUES, PINYIN & WHEELS)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -4363,6 +4494,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 13),
                       _build3dPinyinCard(isDark),
+                      const SizedBox(height: 11),
+                      _build3dActiveRecallQuizCard(isDark),
                       const SizedBox(height: 20),
                       const Text(
                         'Personal Study Space',
@@ -4735,6 +4868,175 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// নতুন: স্লিম 3D কার্ড — Active Recall Typing Quiz (Pinyin কার্ডের ঠিক নিচে)
+  Widget _build3dActiveRecallQuizCard(bool isDark) {
+    void openQuiz() {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ActiveRecallQuizScreen(appState: widget.appState),
+        ),
+      );
+    }
+
+    if (isDark) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: openQuiz,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          decoration: BoxDecoration(
+            color: kNightCard,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: kImperialRed.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  '测验',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFEF5350),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Active Recall Typing Quiz',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFFEF5350),
+                      ),
+                    ),
+                    SizedBox(height: 1),
+                    Text(
+                      'Hanzi ⇄ Pinyin ⇄ বাংলা • Custom Topic Filter',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: Colors.white60),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white60),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: openQuiz,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFFC62828),
+              Color(0xFF9B111E),
+              Color(0xFF7A0C14),
+            ],
+          ),
+          border: Border.all(
+            color: kImperialGold.withValues(alpha: 0.78),
+            width: 1.4,
+          ),
+          boxShadow: [
+            const BoxShadow(
+              color: Color(0xFF5A060B),
+              offset: Offset(0, 3),
+              blurRadius: 0,
+            ),
+            BoxShadow(
+              color: kImperialRed.withValues(alpha: 0.26),
+              offset: const Offset(0, 6),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF6E27A), Color(0xFFD4AF37)],
+                ),
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    offset: const Offset(0, 1.5),
+                    blurRadius: 2,
+                  ),
+                ],
+              ),
+              child: const Text(
+                '测验',
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF5D090E),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Active Recall Typing Quiz',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 1),
+                  Text(
+                    'Hanzi ⇄ Pinyin ⇄ বাংলা • Custom Topic Filter',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.2,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFFFECB3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: kImperialGold.withValues(alpha: 0.95),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _build3dGrammarCard(bool isDark) {
     if (isDark) {
       return InkWell(
@@ -5008,6 +5310,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (_) => FavoritesScreen(appState: widget.appState),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.quiz_rounded, color: kImperialRed),
+            title:
+                const Text('Active Recall Typing Quiz', style: boldDrawerTitle),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ActiveRecallQuizScreen(appState: widget.appState),
                 ),
               );
             },
@@ -7790,6 +8107,497 @@ class WordWheelDetailScreen extends StatelessWidget {
 }
 
 // ============================================================================
+// 7E. ACTIVE RECALL TYPING QUIZ (MULTI-SELECT TOPIC FILTER + SHARED PREFS)
+// ============================================================================
+
+class ActiveRecallQuizScreen extends StatefulWidget {
+  final AppState appState;
+  const ActiveRecallQuizScreen({super.key, required this.appState});
+
+  @override
+  State<ActiveRecallQuizScreen> createState() => _ActiveRecallQuizScreenState();
+}
+
+class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
+  final TextEditingController _answerController = TextEditingController();
+  List<VocabWord> _pool = [];
+  int _currentIndex = 0;
+  int _correctCount = 0;
+  int _attemptedCount = 0;
+  bool _checked = false;
+  bool _isCorrect = false;
+  bool _showHint = false;
+
+  static const List> _sourceOptions = [
+    {'id': 'hsk1', 'label': 'HSK 1'},
+    {'id': 'hsk2', 'label': 'HSK 2'},
+    {'id': 'hsk3', 'label': 'HSK 3'},
+    {'id': 'hsk4', 'label': 'HSK 4 (A+B)'},
+    {'id': 'hsk5', 'label': 'HSK 5 (A+B)'},
+    {'id': 'hsk6', 'label': 'HSK 6 (A+B)'},
+    {'id': 'department', 'label': 'Professions / Garments / Office'},
+    {'id': 'daily_nature', 'label': 'Daily Life & Natural Words'},
+    {'id': 'favorites', 'label': 'Starred / Favorite Words'},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _rebuildPool();
+  }
+
+  @override
+  void dispose() {
+    _answerController.dispose();
+    super.dispose();
+  }
+
+  void _rebuildPool() {
+    final loaded = VocabRepository.instance.getQuizPool(
+      selectedSources: widget.appState.quizSelectedSources,
+      favoriteWordKeys: widget.appState.favoriteWordKeys,
+    );
+    loaded.shuffle();
+    setState(() {
+      _pool = loaded;
+      _currentIndex = 0;
+      _checked = false;
+      _isCorrect = false;
+      _showHint = false;
+      _answerController.clear();
+    });
+  }
+
+  String _activeSummaryLabel() {
+    final s = widget.appState.quizSelectedSources;
+    if (s.isEmpty) return 'HSK 1 + 2';
+    final labels = _sourceOptions
+        .where((o) => s.contains(o['id']))
+        .map((o) => o['label']!.split(' ').first)
+        .toList();
+    if (labels.length <= 3) return labels.join(' + ');
+    return '${labels.take(2).join(' + ')} +${labels.length - 2}';
+  }
+
+  void _checkAnswer() {
+    if (_pool.isEmpty || _checked) return;
+    final word = _pool[_currentIndex];
+    final input = _answerController.text.trim();
+    if (input.isEmpty) return;
+
+    final mode = widget.appState.quizMode;
+    bool ok = false;
+    if (mode == 'hanzi_to_pinyin') {
+      ok = stripPinyinTones(input) == stripPinyinTones(word.pinyin);
+    } else {
+      ok = input.replaceAll(' ', '') == word.hanzi.replaceAll(' ', '');
+    }
+
+    setState(() {
+      _checked = true;
+      _isCorrect = ok;
+      _attemptedCount++;
+      if (ok) _correctCount++;
+    });
+
+    TtsService.instance.speak(word.hanzi);
+  }
+
+  void _nextWord() {
+    if (_pool.isEmpty) return;
+    setState(() {
+      if (_currentIndex + 1 < _pool.length) {
+        _currentIndex++;
+      } else {
+        _pool.shuffle();
+        _currentIndex = 0;
+      }
+      _checked = false;
+      _isCorrect = false;
+      _showHint = false;
+      _answerController.clear();
+    });
+  }
+
+  void _openTopicSettingsSheet() {
+    final tempSelected = Set<String>.from(widget.appState.quizSelectedSources);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Quiz Topics & Level Filter',
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Text(
+                      'Select one or more levels/categories for your test:',
+                      style: TextStyle(fontSize: 12.5, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(ctx).size.height * 0.48,
+                      ),
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: _sourceOptions.map((opt) {
+                          final id = opt['id']!;
+                          final label = opt['label']!;
+                          final checked = tempSelected.contains(id);
+                          return CheckboxListTile(
+                            dense: true,
+                            activeColor: kImperialRed,
+                            title: Text(label,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                            value: checked,
+                            onChanged: (val) {
+                              setSheetState(() {
+                                if (val == true) {
+                                  tempSelected.add(id);
+                                } else {
+                                  tempSelected.remove(id);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: kImperialRed,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                        ),
+                        icon: const Icon(Icons.check_rounded),
+                        label: const Text(
+                          'Apply & Start Quiz',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () async {
+                          await widget.appState
+                              .setQuizSelectedSources(tempSelected);
+                          if (!ctx.mounted) return;
+                          Navigator.pop(ctx);
+                          _rebuildPool();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+    final mode = widget.appState.quizMode;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Active Recall Quiz', style: TextStyle(fontSize: 17)),
+            Text(
+              'Active: ${_activeSummaryLabel()} • ${_pool.length} words',
+              style: const TextStyle(fontSize: 11.5, color: Colors.white70),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Quiz Topics & Level Filter',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: _openTopicSettingsSheet,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Mode Switch Bar
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            color: isDark ? kNightCard : const Color(0xFFFFF5EE),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _modeChip('hanzi_to_pinyin', 'Hanzi → Pinyin', mode),
+                  const SizedBox(width: 8),
+                  _modeChip('pinyin_to_hanzi', 'Pinyin → Hanzi', mode),
+                  const SizedBox(width: 8),
+                  _modeChip('bn_to_hanzi', 'বাংলা → Hanzi', mode),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: _pool.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.filter_list_off_rounded,
+                              size: 48, color: Colors.grey),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'No words found for selected topics.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          const SizedBox(height: 12),
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: kImperialRed),
+                            onPressed: _openTopicSettingsSheet,
+                            icon: const Icon(Icons.settings_rounded),
+                            label: const Text('Select Topics'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : _buildQuizCard(isDark, mode),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _modeChip(String id, String label, String currentMode) {
+    final selected = id == currentMode;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.bold,
+          color: selected ? Colors.white : null,
+        ),
+      ),
+      selected: selected,
+      selectedColor: kImperialRed,
+      onSelected: (_) async {
+        await widget.appState.setQuizMode(id);
+        setState(() {
+          _checked = false;
+          _isCorrect = false;
+          _showHint = false;
+          _answerController.clear();
+        });
+      },
+    );
+  }
+
+  Widget _buildQuizCard(bool isDark, String mode) {
+    final word = _pool[_currentIndex];
+    final promptText = mode == 'hanzi_to_pinyin'
+        ? word.hanzi
+        : (mode == 'pinyin_to_hanzi' ? word.pinyin : word.bn);
+    final answerText =
+        mode == 'hanzi_to_pinyin' ? word.pinyin : word.hanzi;
+    final inputHint = mode == 'hanzi_to_pinyin'
+        ? 'Type pinyin (e.g. nihao)...'
+        : 'Type Hanzi character...';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Card ${_currentIndex + 1} / ${_pool.length}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Score: $_correctCount / $_attemptedCount',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: kImperialRed,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
+            decoration: BoxDecoration(
+              color: isDark ? kNightCard : const Color(0xFFFFFBF2),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: kImperialRed.withValues(alpha: 0.45),
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  promptText,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: mode == 'hanzi_to_pinyin' ? 40 : 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton.filledTonal(
+                      icon: const Icon(Icons.volume_up_rounded),
+                      onPressed: () => TtsService.instance.speak(word.hanzi),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton.icon(
+                      icon: const Icon(Icons.lightbulb_outline_rounded),
+                      label: Text(_showHint ? 'Hide Hint' : 'Show Hint'),
+                      onPressed: () =>
+                          setState(() => _showHint = !_showHint),
+                    ),
+                  ],
+                ),
+                if (_showHint && !_checked)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      mode == 'bn_to_hanzi'
+                          ? word.pinyin
+                          : '${word.bn}${word.en.isNotEmpty ? " • ${word.en}" : ""}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: isDark ? Colors.white70 : Colors.black54,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          TextField(
+            controller: _answerController,
+            enabled: !_checked,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _checkAnswer(),
+            decoration: InputDecoration(
+              hintText: inputHint,
+              filled: true,
+              fillColor: isDark ? kNightCard : Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (!_checked)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: kImperialRed,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _checkAnswer,
+                child: const Text(
+                  'Check Answer',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
+            )
+          else ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _isCorrect
+                    ? Colors.green.withValues(alpha: 0.14)
+                    : Colors.red.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _isCorrect ? Colors.green : Colors.red,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _isCorrect ? '✓ Correct!' : '✗ Not quite right',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: _isCorrect ? Colors.green.shade700 : Colors.red,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text('Answer: $answerText (${word.hanzi} • ${word.pinyin})',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text('${word.bn}${word.en.isNotEmpty ? " • ${word.en}" : ""}'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: kImperialRed,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: const Text(
+                  'Next Word',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+                onPressed: _nextWord,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
 // 8. PART A & PART B SELECTION SCREEN (FOR HSK 4, 5, 6)
 // ============================================================================
 
@@ -10538,7 +11346,7 @@ class FavoritesScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 12. COURSE DETAIL SCREEN (3D CARDS + STUDY TOOLS + VERBS + TENSE PATTERNS)
+// 12. COURSE DETAIL SCREEN (3D CARDS + HSK 2 REAL-LIFE DIALOGUES & PARAGRAPHS)
 // ============================================================================
 
 class CourseDetailScreen extends StatefulWidget {
@@ -10610,6 +11418,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         .replaceAll('part', '')
         .replaceAll(' ', '');
   }
+
+  bool _isHsk2Course() => _normalizeKey(widget.course.id) == 'hsk2';
 
   VocabGroup? _findMatchingVocabGroup() {
     final id = widget.course.id.toLowerCase();
@@ -10851,6 +11661,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
         final dialogues = _findMatchingDialogues();
         final tensePatterns = _findMatchingTensePatterns();
         final showHanzi = _supportsHanziWriting();
+        final repo = VocabRepository.instance;
+        final showHsk2Extra = _isHsk2Course();
 
         return Scaffold(
           appBar: AppBar(title: Text(widget.course.title)),
@@ -11006,7 +11818,8 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
               if (vocabGroup != null ||
                   dialogues.isNotEmpty ||
                   tensePatterns.isNotEmpty ||
-                  showHanzi) ...[
+                  showHanzi ||
+                  showHsk2Extra) ...[
                 const SizedBox(height: 22),
                 Padding(
                   padding: const EdgeInsets.only(left: 4, bottom: 10),
@@ -11092,7 +11905,53 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
                 const SizedBox(height: 14),
               ],
 
-              // 5B. Tense & Grammar Patterns 3D Card (HSK 1–4B)
+              // 5A. নতুন: HSK 2 — ৩০০টি রিয়েল-লাইফ মিনি ডায়ালগ
+              if (showHsk2Extra) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.record_voice_over_rounded,
+                  title: '300 Real-Life Mini Dialogues',
+                  subtitle:
+                      '${repo.hsk2RealLifeDialogues.length} Dialogues • 25 Categories + TTS',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RealLifeDialoguesScreen(
+                          dialogues: repo.hsk2RealLifeDialogues,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 5B. নতুন: HSK 2 — ১০০টি লিসেনিং প্যারাগ্রাফ
+              if (showHsk2Extra) ...[
+                _build3dCard(
+                  isDark: isDark,
+                  icon: Icons.auto_stories_rounded,
+                  title: '100 Listening Paragraphs',
+                  subtitle:
+                      '${repo.hsk2ListeningParagraphs.length} Short Stories • Hide/Show & TTS',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ListeningParagraphsScreen(
+                          paragraphs: repo.hsk2ListeningParagraphs,
+                          appState: widget.appState,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+              ],
+
+              // 5C. Tense & Grammar Patterns 3D Card (HSK 1–4B)
               if (tensePatterns.isNotEmpty) ...[
                 _build3dCard(
                   isDark: isDark,
@@ -11147,6 +12006,483 @@ class _CourseDetailScreenState extends State<CourseDetailScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+// ----------------------------------------------------------------------------
+// নতুন স্ক্রিন ১: ৩০০টি রিয়েল-লাইফ মিনি ডায়ালগ রিডার (ক্যাটাগরি ফিল্টার + টগল + TTS)
+// ----------------------------------------------------------------------------
+
+class RealLifeDialoguesScreen extends StatefulWidget {
+  final List> dialogues;
+  final AppState appState;
+
+  const RealLifeDialoguesScreen({
+    super.key,
+    required this.dialogues,
+    required this.appState,
+  });
+
+  @override
+  State<RealLifeDialoguesScreen> createState() =>
+      _RealLifeDialoguesScreenState();
+}
+
+class _RealLifeDialoguesScreenState extends State<RealLifeDialoguesScreen> {
+  int _selectedCategoryId = 0; // 0 = All
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+    final catMap = <int, String>{0: 'All (সব)'};
+    for (final d in widget.dialogues) {
+      final cid = (d['category_id'] as num?)?.toInt() ?? 0;
+      final cname = (d['category_bn'] ?? d['category_zh'] ?? 'Category').toString();
+      if (cid > 0) catMap[cid] = cname;
+    }
+
+    final filtered = _selectedCategoryId == 0
+        ? widget.dialogues
+        : widget.dialogues
+            .where((d) => (d['category_id'] as num?)?.toInt() == _selectedCategoryId)
+            .toList();
+
+    return AnimatedBuilder(
+      animation: widget.appState,
+      builder: (context, _) {
+        final showPinyin = widget.appState.dialogueShowPinyin;
+        final showMeaning = widget.appState.dialogueShowMeaning;
+        final showWords = widget.appState.dialogueShowWordByWord;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('Real-Life Dialogues (${filtered.length})'),
+            actions: [
+              GlobalAudioToggleIcon(),
+            ],
+          ),
+          body: Column(
+            children: [
+              // Layer Toggles
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                color: isDark ? kNightCard : const Color(0xFFFFF5EE),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      FilterChip(
+                        label: const Text('Pinyin'),
+                        selected: showPinyin,
+                        onSelected: widget.appState.setDialogueShowPinyin,
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: const Text('বাংলা অর্থ'),
+                        selected: showMeaning,
+                        onSelected: widget.appState.setDialogueShowMeaning,
+                      ),
+                      const SizedBox(width: 8),
+                      FilterChip(
+                        label: const Text('Word-by-Word'),
+                        selected: showWords,
+                        onSelected: widget.appState.setDialogueShowWordByWord,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Category Chips
+              if (catMap.length > 1)
+                SizedBox(
+                  height: 46,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    children: catMap.entries.map((e) {
+                      final active = _selectedCategoryId == e.key;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(
+                            e.key == 0 ? e.value : '${e.key}. ${e.value}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: active ? Colors.white : null,
+                            ),
+                          ),
+                          selected: active,
+                          selectedColor: kImperialRed,
+                          onSelected: (_) =>
+                              setState(() => _selectedCategoryId = e.key),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No dialogues loaded.\nCheck assets/vocab/hsk2_real_life_dialogues.json',
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, idx) {
+                          final d = filtered[idx];
+                          final id = d['id'] ?? idx + 1;
+                          final titleZh = (d['title_zh'] ?? '').toString();
+                          final titleBn = (d['title_bn'] ?? '').toString();
+                          final lines = (d['lines'] as List<dynamic>? ?? []);
+
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: ExpansionTile(
+                              title: Text(
+                                '#$id  $titleZh',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: Text(titleBn,
+                                  style: const TextStyle(fontSize: 12.5)),
+                              children: lines.map((rawLine) {
+                                final line = rawLine as Map<String, dynamic>;
+                                final speaker =
+                                    (line['speaker'] ?? '').toString();
+                                final hanzi = (line['hanzi'] ?? '').toString();
+                                final pinyin =
+                                    (line['pinyin'] ?? '').toString();
+                                final bn = (line['bn'] ?? '').toString();
+                                final words =
+                                    (line['words'] as List<dynamic>? ?? []);
+
+                                return Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.fromLTRB(
+                                      14, 8, 10, 10),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      top: BorderSide(
+                                        color: isDark
+                                            ? Colors.white12
+                                            : Colors.black12,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              '$speaker: $hanzi',
+                                              style: const TextStyle(
+                                                fontSize: 16.5,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(
+                                                Icons.volume_up_rounded,
+                                                color: kImperialRed,
+                                                size: 20),
+                                            onPressed: () => TtsService
+                                                .instance
+                                                .speak(hanzi),
+                                          ),
+                                        ],
+                                      ),
+                                      if (showPinyin && pinyin.isNotEmpty)
+                                        Text(
+                                          pinyin,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: isDark
+                                                ? Colors.amber.shade200
+                                                : kImperialRed,
+                                          ),
+                                        ),
+                                      if (showMeaning && bn.isNotEmpty)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 3),
+                                          child: Text(bn,
+                                              style: const TextStyle(
+                                                  fontSize: 13.5)),
+                                        ),
+                                      if (showWords && words.isNotEmpty)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 6),
+                                          child: Wrap(
+                                            spacing: 6,
+                                            runSpacing: 4,
+                                            children: words.map((rw) {
+                                              final w =
+                                                  rw as Map<String, dynamic>;
+                                              return Chip(
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                label: Text(
+                                                  '${w['h'] ?? ''} (${w['p'] ?? ''}): ${w['bn'] ?? ''}',
+                                                  style: const TextStyle(
+                                                      fontSize: 11.2),
+                                                ),
+                                              );
+                                            }).toList(),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ----------------------------------------------------------------------------
+// নতুন স্ক্রিন ২: ১০০টি লিসেনিং প্যারাগ্রাফ রিডার (Hide/Show + TTS)
+// ----------------------------------------------------------------------------
+
+class ListeningParagraphsScreen extends StatefulWidget {
+  final List> paragraphs;
+  final AppState appState;
+
+  const ListeningParagraphsScreen({
+    super.key,
+    required this.paragraphs,
+    required this.appState,
+  });
+
+  @override
+  State<ListeningParagraphsScreen> createState() =>
+      _ListeningParagraphsScreenState();
+}
+
+class _ListeningParagraphsScreenState extends State<ListeningParagraphsScreen> {
+  bool _showHanzi = true;
+  bool _showPinyin = true;
+  bool _showMeaning = true;
+  bool _showWords = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.appState.isDarkMode;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Listening Paragraphs (${widget.paragraphs.length})'),
+        actions: [
+          GlobalAudioToggleIcon(),
+        ],
+      ),
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            color: isDark ? kNightCard : const Color(0xFFFFF5EE),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  FilterChip(
+                    label: const Text('Hanzi'),
+                    selected: _showHanzi,
+                    onSelected: (v) => setState(() => _showHanzi = v),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Pinyin'),
+                    selected: _showPinyin,
+                    onSelected: (v) => setState(() => _showPinyin = v),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('বাংলা অর্থ'),
+                    selected: _showMeaning,
+                    onSelected: (v) => setState(() => _showMeaning = v),
+                  ),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: const Text('Word-by-Word'),
+                    selected: _showWords,
+                    onSelected: (v) => setState(() => _showWords = v),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: widget.paragraphs.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No paragraphs loaded.\nCheck assets/vocab/hsk2_listening_paragraphs.json',
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: widget.paragraphs.length,
+                    itemBuilder: (context, idx) {
+                      final p = widget.paragraphs[idx];
+                      final id = p['id'] ?? idx + 1;
+                      final titleZh =
+                          (p['title_zh'] ?? p['title'] ?? '').toString();
+                      final titleBn = (p['title_bn'] ?? '').toString();
+                      final lines = (p['lines'] as List<dynamic>? ??
+                          p['sentences'] as List<dynamic>? ??
+                          []);
+                      final fullText = lines
+                          .map((l) => (l as Map)['hanzi'] ?? '')
+                          .join(' ');
+
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: ExpansionTile(
+                          title: Text(
+                            '#$id  $titleZh',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: titleBn.isNotEmpty
+                              ? Text(titleBn,
+                                  style: const TextStyle(fontSize: 12.5))
+                              : null,
+                          trailing: IconButton(
+                            tooltip: 'Listen Full Paragraph',
+                            icon: const Icon(Icons.play_circle_fill_rounded,
+                                color: kImperialRed, size: 30),
+                            onPressed: () {
+                              if (fullText.trim().isNotEmpty) {
+                                TtsService.instance.speak(fullText);
+                              }
+                            },
+                          ),
+                          children: lines.map((rawLine) {
+                            final line = rawLine as Map<String, dynamic>;
+                            final hanzi = (line['hanzi'] ?? '').toString();
+                            final pinyin = (line['pinyin'] ?? '').toString();
+                            final bn = (line['bn'] ?? '').toString();
+                            final words =
+                                (line['words'] as List<dynamic>? ?? []);
+
+                            return Container(
+                              width: double.infinity,
+                              padding:
+                                  const EdgeInsets.fromLTRB(14, 8, 10, 10),
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(
+                                    color: isDark
+                                        ? Colors.white12
+                                        : Colors.black12,
+                                  ),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _showHanzi
+                                              ? hanzi
+                                              : '••••• (Hidden for listening)',
+                                          style: TextStyle(
+                                            fontSize: _showHanzi ? 16 : 13,
+                                            fontWeight: _showHanzi
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            color: _showHanzi
+                                                ? null
+                                                : Colors.grey,
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        icon: const Icon(
+                                            Icons.volume_up_rounded,
+                                            color: kImperialRed,
+                                            size: 20),
+                                        onPressed: () =>
+                                            TtsService.instance.speak(hanzi),
+                                      ),
+                                    ],
+                                  ),
+                                  if (_showPinyin && pinyin.isNotEmpty)
+                                    Text(
+                                      pinyin,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: isDark
+                                            ? Colors.amber.shade200
+                                            : kImperialRed,
+                                      ),
+                                    ),
+                                  if (_showMeaning && bn.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 3),
+                                      child: Text(bn,
+                                          style:
+                                              const TextStyle(fontSize: 13.5)),
+                                    ),
+                                  if (_showWords && words.isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        children: words.map((rw) {
+                                          final w = rw as Map<String, dynamic>;
+                                          return Chip(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            label: Text(
+                                              '${w['h'] ?? ''} (${w['p'] ?? ''}): ${w['bn'] ?? ''}',
+                                              style: const TextStyle(
+                                                  fontSize: 11.2),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
