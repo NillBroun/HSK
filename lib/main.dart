@@ -5669,7 +5669,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 // ============================================================================
-// 7B. HSK 1–4B DIALOGUES SCREEN (WITH TTS, POS COLORS & GLOBAL AUDIO TOGGLE)
+// 7B. HSK 1–4B DIALOGUES SCREEN (WITH QUICK LAYER TOGGLE & GLOBAL AUDIO TOGGLE)
 // ============================================================================
 
 class DialogueCourseScreen extends StatefulWidget {
@@ -5717,6 +5717,108 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
     }
   }
 
+  void _openDisplayOptionsSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (ctx) {
+        return AnimatedBuilder(
+          animation: widget.appState,
+          builder: (_, __) {
+            final isDark = widget.appState.isDarkMode;
+            return SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                decoration: BoxDecoration(
+                  color: isDark ? kNightCard : const Color(0xFFFFFBF2),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(22)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.tune_rounded,
+                                color: kImperialRed, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Dialogue Display Options',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF4A070B),
+                              ),
+                            ),
+                          ],
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    SwitchListTile(
+                      dense: true,
+                      activeColor: kImperialRed,
+                      title: const Text(
+                        'Show Pinyin & Pronunciation',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      value: widget.appState.dialogueShowPinyin,
+                      onChanged: widget.appState.setDialogueShowPinyin,
+                    ),
+                    SwitchListTile(
+                      dense: true,
+                      activeColor: kImperialRed,
+                      title: const Text(
+                        'Show Bangla & English Meaning',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      value: widget.appState.dialogueShowMeaning,
+                      onChanged: widget.appState.setDialogueShowMeaning,
+                    ),
+                    SwitchListTile(
+                      dense: true,
+                      activeColor: kImperialRed,
+                      title: const Text(
+                        'Show Word-by-Word (শব্দে শব্দে)',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      value: widget.appState.dialogueShowWordByWord,
+                      onChanged: widget.appState.setDialogueShowWordByWord,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -5751,7 +5853,14 @@ class _DialogueCourseScreenState extends State<DialogueCourseScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(widget.levelTitle),
-            actions: const [GlobalAudioToggleIcon()],
+            actions: [
+              IconButton(
+                tooltip: 'Dialogue Display Options',
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () => _openDisplayOptionsSheet(context),
+              ),
+              const GlobalAudioToggleIcon(),
+            ],
           ),
           body: Column(
             children: [
@@ -13056,7 +13165,7 @@ class TensePatternsScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP + UNIFIED GLOBAL AUDIO)
+// 13. PDF READER (VERTICAL SCALE THUMB + EDGE TAP + QUICK DIALOGUE HELPER)
 // ============================================================================
 
 class FastPdfReaderScreen extends StatefulWidget {
@@ -13093,6 +13202,10 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   bool _isDraggingThumb = false;
   double _dragFraction = 0.0;
 
+  // Quick Helper পপ-আপের শেষ সিলেক্ট করা চ্যাপ্টার ও টেক্সট মনে রাখার জন্য
+  int _lastHelperChapterIdx = 0;
+  int _lastHelperLessonIdx = 0;
+
   bool get _hasAudio => widget.lessonNames.isNotEmpty;
 
   @override
@@ -13100,6 +13213,309 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     super.initState();
     _initPdf();
     _initUnifiedAudio();
+  }
+
+  List<DialogueChapter> _getMatchingDialogues() {
+    final repo = VocabRepository.instance;
+    final normId = widget.courseId
+        .toLowerCase()
+        .replaceAll('—', '')
+        .replaceAll('-', '')
+        .replaceAll('_', '')
+        .replaceAll('part', '')
+        .replaceAll(' ', '');
+    final normTitle = widget.title
+        .toLowerCase()
+        .replaceAll('—', '')
+        .replaceAll('-', '')
+        .replaceAll('_', '')
+        .replaceAll('part', '')
+        .replaceAll(' ', '');
+
+    if (normId.contains('hsk1') && !normId.contains('10')) {
+      return repo.hsk1DialogueChapters;
+    }
+    if (normId.contains('hsk2')) return repo.hsk2DialogueChapters;
+    if (normId.contains('hsk3')) return repo.hsk3DialogueChapters;
+    if (normId.contains('4a') || normTitle.contains('4a')) {
+      return repo.hsk4aDialogueChapters;
+    }
+    if (normId.contains('4b') || normTitle.contains('4b')) {
+      return repo.hsk4bDialogueChapters;
+    }
+    return const [];
+  }
+
+  void _openQuickDialogueHelper(List<DialogueChapter> chapters) {
+    if (chapters.isEmpty) return;
+    int chIdx = _lastHelperChapterIdx.clamp(0, chapters.length - 1);
+    int lsIdx = _lastHelperLessonIdx.clamp(
+      0,
+      chapters[chIdx].lessons.isEmpty ? 0 : chapters[chIdx].lessons.length - 1,
+    );
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final isDark = widget.appState.isDarkMode;
+            final chapter = chapters[chIdx];
+            final lessons = chapter.lessons;
+            final safeLsIdx =
+                lessons.isEmpty ? 0 : lsIdx.clamp(0, lessons.length - 1);
+            final currentLesson = lessons.isEmpty ? null : lessons[safeLsIdx];
+
+            return Container(
+              height: MediaQuery.of(ctx).size.height * 0.58,
+              decoration: BoxDecoration(
+                color: isDark ? kNightCard : const Color(0xFFFFFBF2),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(22)),
+                border: Border.all(
+                  color: kImperialGold.withValues(alpha: 0.7),
+                  width: 1.4,
+                ),
+              ),
+              child: Column(
+                children: [
+                  // Drag Handle
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 4,
+                      margin: const EdgeInsets.only(top: 10, bottom: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  // Header
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.forum_rounded,
+                            color: kImperialRed, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${widget.title} • Quick Helper',
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                              color: isDark
+                                  ? Colors.white
+                                  : const Color(0xFF4A070B),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 8),
+                  // Manual Chapter Dropdown + Text 1/2/3/4 Chips
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.black26 : Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: kImperialRed.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<int>(
+                              value: chIdx,
+                              isDense: true,
+                              items: List.generate(
+                                chapters.length,
+                                (i) => DropdownMenuItem(
+                                  value: i,
+                                  child: Text(
+                                    'অধ্যায় ${chapters[i].chapter}',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              onChanged: (val) {
+                                if (val == null) return;
+                                setSheetState(() {
+                                  chIdx = val;
+                                  lsIdx = 0;
+                                  _lastHelperChapterIdx = chIdx;
+                                  _lastHelperLessonIdx = 0;
+                                });
+                              },
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: List.generate(lessons.length, (i) {
+                                final selected = i == safeLsIdx;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: ChoiceChip(
+                                    label: Text(
+                                      'Text ${i + 1}',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: selected ? Colors.white : null,
+                                      ),
+                                    ),
+                                    selected: selected,
+                                    selectedColor: kImperialRed,
+                                    visualDensity: VisualDensity.compact,
+                                    onSelected: (_) {
+                                      setSheetState(() {
+                                        lsIdx = i;
+                                        _lastHelperLessonIdx = i;
+                                      });
+                                    },
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 6),
+                  // Body: শুধুমাত্র বাংলা অর্থ ও শব্দে শব্দে (Word-by-Word)
+                  Expanded(
+                    child: currentLesson == null
+                        ? const Center(child: Text('No dialogues found.'))
+                        : ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                            itemCount: currentLesson.dialogues.length,
+                            itemBuilder: (_, idx) {
+                              final d = currentLesson.dialogues[idx];
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF242424)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white12
+                                        : kImperialRed.withValues(alpha: 0.2),
+                                  ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: (d.speaker == 'A' ||
+                                                    d.speaker == '小丽' ||
+                                                    d.speaker == '周太太')
+                                                ? kImperialRed
+                                                : const Color(0xFF2E7D32),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            d.speaker,
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        const Text(
+                                          'বাংলা অর্থ:',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      d.bn,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark
+                                            ? Colors.white
+                                            : Colors.black87,
+                                      ),
+                                    ),
+                                    if (d.wordByWord.isNotEmpty) ...[
+                                      const SizedBox(height: 8),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 7),
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? Colors.black26
+                                              : const Color(0xFFFDF8EE),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          border: Border.all(
+                                            color: kImperialGold
+                                                .withValues(alpha: 0.45),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'শব্দে শব্দে: ${d.wordByWord}',
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            height: 1.35,
+                                            color: isDark
+                                                ? Colors.white70
+                                                : Colors.black87,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   Future<void> _initPdf() async {
@@ -13253,6 +13669,7 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
+    final helperDialogues = _getMatchingDialogues();
 
     return Scaffold(
       appBar: AppBar(
@@ -13261,8 +13678,14 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: const [
-          GlobalAudioToggleIcon(),
+        actions: [
+          if (helperDialogues.isNotEmpty)
+            IconButton(
+              tooltip: 'Quick Dialogue Helper (বাংলা + শব্দে শব্দে)',
+              icon: const Icon(Icons.forum_rounded),
+              onPressed: () => _openQuickDialogueHelper(helperDialogues),
+            ),
+          const GlobalAudioToggleIcon(),
         ],
       ),
       body: !_ready
