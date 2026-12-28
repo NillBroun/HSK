@@ -27,6 +27,12 @@ jobs:
           sed -i 's/^Name:/name:/' pubspec.yaml
           flutter config --enable-linux-desktop
 
+      - name: Ensure icon_padded.png Exists
+        run: |
+          if [ ! -f assets/icon_padded.png ] && [ -f assets/icon.png ]; then
+            cp assets/icon.png assets/icon_padded.png
+          fi
+
       - name: Recreate Clean Linux Project Structure
         run: |
           rm -rf linux
