@@ -46,7 +46,8 @@ jobs:
         run: flutter pub get
 
       - name: Build Linux Release
-        run: flutter build linux --release
+        run: |
+          CFLAGS="-march=x86-64 -mtune=generic" CXXFLAGS="-march=x86-64 -mtune=generic" flutter build linux --release
 
       - name: Package Linux App Bundle
         run: |
