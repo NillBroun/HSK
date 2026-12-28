@@ -50,5 +50,4 @@ jobs:
       - name: Upload Linux Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HSK-Study-Linux-x64
-          path: hsk-study-linux-x64.tar.gz
+          name: 
