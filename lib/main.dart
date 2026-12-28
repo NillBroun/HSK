@@ -56,19 +56,21 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
-  } catch (_) {}
-  try {
-    await JustAudioBackground.init(
-      androidNotificationChannelId: 'com.ahm.hsk.channel.audio',
-      androidNotificationChannelName: 'HSK Study Audio',
-      androidNotificationOngoing: false,
-      androidStopForegroundOnPause: true,
-      notificationColor: kImperialRed,
-      androidShowNotificationBadge: true,
-    );
-  } catch (_) {}
+  if (Platform.isAndroid || Platform.isIOS) {
+    try {
+      await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
+    } catch (_) {}
+    try {
+      await JustAudioBackground.init(
+        androidNotificationChannelId: 'com.ahm.hsk.channel.audio',
+        androidNotificationChannelName: 'HSK Study Audio',
+        androidNotificationOngoing: false,
+        androidStopForegroundOnPause: true,
+        notificationColor: kImperialRed,
+        androidShowNotificationBadge: true,
+      );
+    } catch (_) {}
+  }
   runApp(const HskApp());
 }
 
@@ -89,6 +91,7 @@ class TtsService {
     double initialSpeed, {
     String? gender,
   }) async {
+    if (Platform.isLinux) return;
     speed = initialSpeed.clamp(0.6, 1.2);
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -107,6 +110,7 @@ class TtsService {
   }
 
   Future<void> _applyVoiceAndPitch() async {
+    if (Platform.isLinux) return;
     try {
       final isMale = voiceGender == 'male';
       await _tts.setPitch(isMale ? 0.78 : 1.05);
@@ -148,6 +152,7 @@ class TtsService {
   }
 
   Future<void> _applyRate() async {
+    if (Platform.isLinux) return;
     try {
       final mappedRate = (speed * 0.52).clamp(0.25, 0.85);
       await _tts.setSpeechRate(mappedRate);
@@ -169,6 +174,7 @@ class TtsService {
   }
 
   Future<void> speak(String text) async {
+    if (Platform.isLinux) return;
     final clean = text.trim();
     if (clean.isEmpty) return;
     if (!_initialized) {
@@ -687,23 +693,25 @@ class HskHomeWidgetManager {
     await p.setString('widget_ex_meaning', picked['ex_meaning']!);
     await p.setString('widget_word_pool_json', jsonEncode(pool));
 
-    try {
-      await HomeWidget.saveWidgetData('widget_level', picked['level']!);
-      await HomeWidget.saveWidgetData('widget_hanzi', picked['hanzi']!);
-      await HomeWidget.saveWidgetData('widget_pinyin', picked['pinyin']!);
-      await HomeWidget.saveWidgetData('widget_meaning', picked['meaning']!);
-      await HomeWidget.saveWidgetData('widget_ex_hanzi', picked['ex_hanzi']!);
-      await HomeWidget.saveWidgetData('widget_ex_pinyin', picked['ex_pinyin']!);
-      await HomeWidget.saveWidgetData(
-          'widget_ex_meaning', picked['ex_meaning']!);
-      await HomeWidget.updateWidget(
-        name: 'HskWidgetProvider',
-        androidName: 'HskWidgetProvider',
-      );
-    } catch (_) {}
+    if (Platform.isAndroid || Platform.isIOS) {
+      try {
+        await HomeWidget.saveWidgetData('widget_level', picked['level']!);
+        await HomeWidget.saveWidgetData('widget_hanzi', picked['hanzi']!);
+        await HomeWidget.saveWidgetData('widget_pinyin', picked['pinyin']!);
+        await HomeWidget.saveWidgetData('widget_meaning', picked['meaning']!);
+        await HomeWidget.saveWidgetData('widget_ex_hanzi', picked['ex_hanzi']!);
+        await HomeWidget.saveWidgetData('widget_ex_pinyin', picked['ex_pinyin']!);
+        await HomeWidget.saveWidgetData(
+            'widget_ex_meaning', picked['ex_meaning']!);
+        await HomeWidget.updateWidget(
+          name: 'HskWidgetProvider',
+          androidName: 'HskWidgetProvider',
+        );
+      } catch (_) {}
+    }
   }
 }
-    
+
 // ============================================================================
 // 1. DATA MODELS
 // ============================================================================
