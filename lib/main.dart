@@ -3874,9 +3874,68 @@ class GlobalMiniAudioShell extends StatelessWidget {
     }
   }
 
+  Widget _buildSeekBar(GlobalAudioService audio, int totalMs, double progress,
+      {double height = 14}) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final barWidth = constraints.maxWidth;
+        void seekAt(double dx) {
+          if (totalMs <= 0 || barWidth <= 0) return;
+          final ratio = (dx / barWidth).clamp(0.0, 1.0);
+          audio.player.seek(Duration(milliseconds: (totalMs * ratio).toInt()));
+        }
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) => seekAt(d.localPosition.dx),
+          onHorizontalDragUpdate: (d) => seekAt(d.localPosition.dx),
+          child: SizedBox(
+            height: height,
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Container(
+                  height: 3,
+                  width: barWidth,
+                  decoration: BoxDecoration(
+                    color: kImperialRed.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                Container(
+                  height: 3,
+                  width: barWidth * progress,
+                  decoration: BoxDecoration(
+                    color: kImperialRed,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                Positioned(
+                  left: (barWidth * progress - 5)
+                      .clamp(0.0, (barWidth - 10).clamp(0.0, barWidth)),
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: const BoxDecoration(
+                      color: kImperialRed,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final audio = GlobalAudioService.instance;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
     return AnimatedBuilder(
       animation: Listenable.merge([appState, audio]),
       builder: (context, _) {
@@ -3912,7 +3971,10 @@ class GlobalMiniAudioShell extends StatelessWidget {
                 child: SafeArea(
                   top: false,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                    padding: isLandscape
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 3)
+                        : const EdgeInsets.fromLTRB(12, 4, 12, 4),
                     decoration: BoxDecoration(
                       border: Border(
                         top: BorderSide(
@@ -3921,22 +3983,19 @@ class GlobalMiniAudioShell extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // 3-PART HEADER: LESSON | HSK LEVEL | COMPACT TRACK
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // ১. বাম পাশে: LESSON পিকার
-                            Flexible(
-                              flex: 3,
-                              child: InkWell(
+                    child: isLandscape
+                        // ----------------------------------------------------
+                        // LANDSCAPE MODE: ১ লাইনের স্মার্ট ও স্লিম অডিও বার
+                        // ----------------------------------------------------
+                        ? Row(
+                            children: [
+                              // Lesson Picker (Compact)
+                              InkWell(
                                 borderRadius: BorderRadius.circular(6),
                                 onTap: () => _openLessonPicker(audio),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 3, horizontal: 2),
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -3944,17 +4003,19 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                         onTap: _openFullPlayer,
                                         child: const Icon(
                                             Icons.menu_book_rounded,
-                                            size: 15,
+                                            size: 14,
                                             color: kImperialRed),
                                       ),
-                                      const SizedBox(width: 4),
-                                      Flexible(
+                                      const SizedBox(width: 3),
+                                      ConstrainedBox(
+                                        constraints:
+                                            const BoxConstraints(maxWidth: 95),
                                         child: Text(
                                           activeLessonLabel,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            fontSize: 12,
+                                            fontSize: 11.5,
                                             fontWeight: FontWeight.bold,
                                             color: isDark
                                                 ? Colors.white
@@ -3962,85 +4023,178 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        size: 18,
-                                        color: isDark
-                                            ? Colors.white
-                                            : kImperialRed,
-                                      ),
                                     ],
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-
-                            // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার (শুধু অডিও)
-                            Flexible(
-                              flex: 2,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(8),
+                              const SizedBox(width: 4),
+                              // HSK Switcher (Compact)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(6),
                                 onTap: () => _openHskLevelPicker(audio),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 3),
+                                      horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color:
                                         kImperialRed.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color:
-                                          kImperialRed.withValues(alpha: 0.35),
-                                    ),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        _shortLevelLabel(
-                                            audio.courseTitle, audio.courseId),
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.bold,
-                                          color: kImperialRed,
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.arrow_drop_down_rounded,
-                                        size: 16,
-                                        color: kImperialRed,
-                                      ),
-                                    ],
+                                  child: Text(
+                                    _shortLevelLabel(
+                                        audio.courseTitle, audio.courseId),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: kImperialRed,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-
-                            // ৩. ডান পাশে: Track 1/5 পিকার ও Close (×)
-                            Flexible(
-                              flex: 3,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
+                              const SizedBox(width: 4),
+                              // Track Picker (Compact)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(6),
+                                onTap: () => _openTrackPicker(audio),
+                                child: Text(
+                                  activeTracks.isNotEmpty
+                                      ? '${safeTrackIdx + 1}/${activeTracks.length}'
+                                      : '-',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark
+                                        ? Colors.white70
+                                        : kImperialRed,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              // Seek Bar + Time
+                              Text(_fmt(audio.position),
+                                  style: const TextStyle(fontSize: 10)),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: _buildSeekBar(audio, totalMs, progress,
+                                    height: 16),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(_fmt(audio.duration),
+                                  style: const TextStyle(fontSize: 10)),
+                              const SizedBox(width: 6),
+                              // Compact Playback Controls
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(34, 24),
+                                  padding: EdgeInsets.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: audio.cycleSpeed,
+                                child: Text(
+                                  '${audio.speed}x',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                    color: kImperialRed,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 30, minHeight: 30),
+                                icon: const Icon(Icons.skip_previous_rounded,
+                                    size: 20),
+                                onPressed: audio.previousTrack,
+                              ),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(18),
+                                onTap: audio.togglePlayPause,
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: const BoxDecoration(
+                                    color: kImperialRed,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    audio.isPlaying
+                                        ? Icons.pause_rounded
+                                        : Icons.play_arrow_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 30, minHeight: 30),
+                                icon: const Icon(Icons.skip_next_rounded,
+                                    size: 20),
+                                onPressed: audio.nextTrack,
+                              ),
+                              IconButton(
+                                visualDensity: VisualDensity.compact,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                    minWidth: 28, minHeight: 28),
+                                icon: Icon(
+                                  audio.singleTrackLoop
+                                      ? Icons.repeat_one_rounded
+                                      : Icons.repeat_rounded,
+                                  size: 17,
+                                  color: audio.singleTrackLoop
+                                      ? kImperialRed
+                                      : (isDark
+                                          ? Colors.white70
+                                          : Colors.black87),
+                                ),
+                                onPressed: audio.toggleSingleTrackLoop,
+                              ),
+                            ],
+                          )
+                        // ----------------------------------------------------
+                        // PORTRAIT MODE: হালকা স্লিম (ক্রস বাটন ছাড়া)
+                        // ----------------------------------------------------
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // 3-PART HEADER: LESSON | HSK LEVEL | TRACK (× বাদ দেওয়া হয়েছে)
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
+                                  // ১. বাম পাশে: LESSON পিকার
                                   Flexible(
+                                    flex: 3,
                                     child: InkWell(
                                       borderRadius: BorderRadius.circular(6),
-                                      onTap: () => _openTrackPicker(audio),
+                                      onTap: () => _openLessonPicker(audio),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
-                                            vertical: 3, horizontal: 2),
+                                            vertical: 2, horizontal: 2),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
+                                            GestureDetector(
+                                              onTap: _openFullPlayer,
+                                              child: const Icon(
+                                                  Icons.menu_book_rounded,
+                                                  size: 14,
+                                                  color: kImperialRed),
+                                            ),
+                                            const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
-                                                activeTrackLabel,
+                                                activeLessonLabel,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
-                                                  fontSize: 11.5,
+                                                  fontSize: 12,
                                                   fontWeight: FontWeight.bold,
                                                   color: isDark
                                                       ? Colors.white
@@ -4050,7 +4204,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                             ),
                                             Icon(
                                               Icons.arrow_drop_down_rounded,
-                                              size: 18,
+                                              size: 17,
                                               color: isDark
                                                   ? Colors.white
                                                   : kImperialRed,
@@ -4060,179 +4214,206 @@ class GlobalMiniAudioShell extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(12),
-                                    onTap: audio.dismissAndStopMiniPlayer,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(2),
-                                      child: Icon(
-                                        Icons.close_rounded,
-                                        size: 17,
-                                        color: isDark
-                                            ? Colors.white60
-                                            : Colors.black54,
+                                  const SizedBox(width: 6),
+
+                                  // ২. মাঝখানে: HSK বইয়ের লেভেল সুইচার (শুধু অডিও)
+                                  Flexible(
+                                    flex: 2,
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(8),
+                                      onTap: () => _openHskLevelPicker(audio),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: kImperialRed.withValues(
+                                              alpha: 0.10),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: kImperialRed.withValues(
+                                                alpha: 0.35),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              _shortLevelLabel(
+                                                  audio.courseTitle,
+                                                  audio.courseId),
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: kImperialRed,
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_drop_down_rounded,
+                                              size: 16,
+                                              color: kImperialRed,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+
+                                  // ৩. ডান পাশে: শুধু Track 1/5 পিকার
+                                  Flexible(
+                                    flex: 3,
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(6),
+                                        onTap: () => _openTrackPicker(audio),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 2, horizontal: 2),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  activeTrackLabel,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: isDark
+                                                        ? Colors.white
+                                                        : kImperialRed,
+                                                  ),
+                                                ),
+                                              ),
+                                              Icon(
+                                                Icons.arrow_drop_down_rounded,
+                                                size: 17,
+                                                color: isDark
+                                                    ? Colors.white
+                                                    : kImperialRed,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Text(_fmt(audio.position),
-                                style: const TextStyle(fontSize: 10.5)),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final barWidth = constraints.maxWidth;
-                                  void seekAt(double dx) {
-                                    if (totalMs <= 0 || barWidth <= 0) return;
-                                    final ratio =
-                                        (dx / barWidth).clamp(0.0, 1.0);
-                                    audio.player.seek(Duration(
-                                        milliseconds:
-                                            (totalMs * ratio).toInt()));
-                                  }
-
-                                  return GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTapDown: (d) =>
-                                        seekAt(d.localPosition.dx),
-                                    onHorizontalDragUpdate: (d) =>
-                                        seekAt(d.localPosition.dx),
-                                    child: SizedBox(
-                                      height: 18,
-                                      child: Stack(
-                                        alignment: Alignment.centerLeft,
-                                        children: [
-                                          Container(
-                                            height: 3,
-                                            width: barWidth,
-                                            decoration: BoxDecoration(
-                                              color: kImperialRed.withValues(
-                                                  alpha: 0.22),
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ),
-                                          Container(
-                                            height: 3,
-                                            width: barWidth * progress,
-                                            decoration: BoxDecoration(
-                                              color: kImperialRed,
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ),
-                                          Positioned(
-                                            left: (barWidth * progress - 5.5)
-                                                .clamp(
-                                                    0.0,
-                                                    (barWidth - 11)
-                                                        .clamp(0.0, barWidth)),
-                                            child: Container(
-                                              width: 11,
-                                              height: 11,
-                                              decoration: const BoxDecoration(
-                                                color: kImperialRed,
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                              const SizedBox(height: 1),
+                              Row(
+                                children: [
+                                  Text(_fmt(audio.position),
+                                      style: const TextStyle(fontSize: 10)),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: _buildSeekBar(
+                                        audio, totalMs, progress,
+                                        height: 14),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(_fmt(audio.duration),
+                                      style: const TextStyle(fontSize: 10)),
+                                ],
+                              ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      minimumSize: const Size(40, 26),
+                                      padding: EdgeInsets.zero,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    onPressed: audio.cycleSpeed,
+                                    child: Text(
+                                      '${audio.speed}x',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                        color: kImperialRed,
                                       ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                  IconButton(
+                                    tooltip: '-5s Rewind',
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                        minWidth: 34, minHeight: 30),
+                                    icon: const Icon(Icons.replay_5_rounded,
+                                        size: 20),
+                                    onPressed: () => audio.rewindSeconds(5),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                        minWidth: 34, minHeight: 30),
+                                    icon: const Icon(
+                                        Icons.skip_previous_rounded,
+                                        size: 23),
+                                    onPressed: audio.previousTrack,
+                                  ),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(20),
+                                    onTap: audio.togglePlayPause,
+                                    child: Container(
+                                      width: 34,
+                                      height: 34,
+                                      decoration: const BoxDecoration(
+                                        color: kImperialRed,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        audio.isPlaying
+                                            ? Icons.pause_rounded
+                                            : Icons.play_arrow_rounded,
+                                        color: Colors.white,
+                                        size: 21,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                        minWidth: 34, minHeight: 30),
+                                    icon: const Icon(Icons.skip_next_rounded,
+                                        size: 23),
+                                    onPressed: audio.nextTrack,
+                                  ),
+                                  IconButton(
+                                    tooltip: audio.singleTrackLoop
+                                        ? 'Repeat One (Active)'
+                                        : 'Lesson Loop',
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                        minWidth: 34, minHeight: 30),
+                                    icon: Icon(
+                                      audio.singleTrackLoop
+                                          ? Icons.repeat_one_rounded
+                                          : Icons.repeat_rounded,
+                                      size: 20,
+                                      color: audio.singleTrackLoop
+                                          ? kImperialRed
+                                          : (isDark
+                                              ? Colors.white70
+                                              : Colors.black87),
+                                    ),
+                                    onPressed: audio.toggleSingleTrackLoop,
+                                  ),
+                                ],
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(_fmt(audio.duration),
-                                style: const TextStyle(fontSize: 10.5)),
-                          ],
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                minimumSize: const Size(42, 28),
-                                padding: EdgeInsets.zero,
-                              ),
-                              onPressed: audio.cycleSpeed,
-                              child: Text(
-                                '${audio.speed}x',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12.5,
-                                  color: kImperialRed,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: '-5s Rewind',
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.replay_5_rounded, size: 22),
-                              onPressed: () => audio.rewindSeconds(5),
-                            ),
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              icon: const Icon(Icons.skip_previous_rounded,
-                                  size: 25),
-                              onPressed: audio.previousTrack,
-                            ),
-                            InkWell(
-                              borderRadius: BorderRadius.circular(24),
-                              onTap: audio.togglePlayPause,
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                  color: kImperialRed,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  audio.isPlaying
-                                      ? Icons.pause_rounded
-                                      : Icons.play_arrow_rounded,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              icon:
-                                  const Icon(Icons.skip_next_rounded, size: 25),
-                              onPressed: audio.nextTrack,
-                            ),
-                            IconButton(
-                              tooltip: audio.singleTrackLoop
-                                  ? 'Repeat One (Active)'
-                                  : 'Lesson Loop',
-                              visualDensity: VisualDensity.compact,
-                              icon: Icon(
-                                audio.singleTrackLoop
-                                    ? Icons.repeat_one_rounded
-                                    : Icons.repeat_rounded,
-                                size: 21,
-                                color: audio.singleTrackLoop
-                                    ? kImperialRed
-                                    : (isDark
-                                        ? Colors.white70
-                                        : Colors.black87),
-                              ),
-                              onPressed: audio.toggleSingleTrackLoop,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                            ],
+                          ),
                   ),
                 ),
               ),
@@ -8216,7 +8397,7 @@ class WordWheelDetailScreen extends StatelessWidget {
 }
 
 // ============================================================================
-// 7E. ACTIVE RECALL TYPING QUIZ (MULTI-SELECT TOPIC FILTER + SHARED PREFS)
+// 7E. ACTIVE RECALL TYPING QUIZ (SEQUENTIAL + JUMP TO CARD + MULTI-SELECT)
 // ============================================================================
 
 class ActiveRecallQuizScreen extends StatefulWidget {
@@ -8236,8 +8417,9 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
   bool _checked = false;
   bool _isCorrect = false;
   bool _showHint = false;
+  bool _shuffleMode = false; // ডিফল্ট: ধারাবাহিক (Card 1 থেকে শুরু)
 
-  static const List _sourceOptions = [
+  static const List> _sourceOptions = [
     {'id': 'hsk1', 'label': 'HSK 1'},
     {'id': 'hsk2', 'label': 'HSK 2'},
     {'id': 'hsk3', 'label': 'HSK 3'},
@@ -8266,7 +8448,9 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
       selectedSources: widget.appState.quizSelectedSources,
       favoriteWordKeys: widget.appState.favoriteWordKeys,
     );
-    loaded.shuffle();
+    if (_shuffleMode) {
+      loaded.shuffle();
+    }
     setState(() {
       _pool = loaded;
       _currentIndex = 0;
@@ -8279,13 +8463,69 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
 
   String _activeSummaryLabel() {
     final s = widget.appState.quizSelectedSources;
-    if (s.isEmpty) return 'HSK 1 + 2';
-    final labels = _sourceOptions
-        .where((o) => s.contains(o['id']))
-        .map((o) => o['label']!.split(' ').first)
-        .toList();
+    if (s.isEmpty) return 'HSK 1 + HSK 2';
+    final labels = _sourceOptions.where((o) => s.contains(o['id'])).map((o) {
+      final raw = o['label']!;
+      if (raw.startsWith('HSK ')) {
+        return raw.split('(').first.trim(); // "HSK 1", "HSK 2", "HSK 4"
+      }
+      return raw.split(' ').first;
+    }).toList();
     if (labels.length <= 3) return labels.join(' + ');
     return '${labels.take(2).join(' + ')} +${labels.length - 2}';
+  }
+
+  void _openJumpToCardDialog() {
+    if (_pool.isEmpty) return;
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        void submit() {
+          final parsed = int.tryParse(controller.text.trim());
+          if (parsed != null && parsed >= 1 && parsed <= _pool.length) {
+            setState(() {
+              _currentIndex = parsed - 1;
+              _checked = false;
+              _isCorrect = false;
+              _showHint = false;
+              _answerController.clear();
+            });
+            Navigator.pop(ctx);
+          }
+        }
+
+        return AlertDialog(
+          title: Text(
+            'Jump to Card (1–${_pool.length})',
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.go,
+            onSubmitted: (_) => submit(),
+            decoration: const InputDecoration(
+              // কোনো উদাহরণ লেখা থাকবে না, একদম খালি থাকবে
+              border: OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: kImperialRed),
+              onPressed: submit,
+              child: const Text('Go'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void _checkAnswer() {
@@ -8318,7 +8558,9 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
       if (_currentIndex + 1 < _pool.length) {
         _currentIndex++;
       } else {
-        _pool.shuffle();
+        if (_shuffleMode) {
+          _pool.shuffle();
+        }
         _currentIndex = 0;
       }
       _checked = false;
@@ -8330,6 +8572,7 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
 
   void _openTopicSettingsSheet() {
     final tempSelected = Set<String>.from(widget.appState.quizSelectedSources);
+    bool tempShuffle = _shuffleMode;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -8367,7 +8610,7 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
                     const SizedBox(height: 10),
                     ConstrainedBox(
                       constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(ctx).size.height * 0.48,
+                        maxHeight: MediaQuery.of(ctx).size.height * 0.44,
                       ),
                       child: ListView(
                         shrinkWrap: true,
@@ -8395,7 +8638,27 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
                         }).toList(),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const Divider(height: 12),
+                    SwitchListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: kImperialRed,
+                      title: const Text(
+                        'Shuffle / Random Order',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        tempShuffle
+                            ? 'Words appear in random order'
+                            : 'Words start sequentially from Card 1',
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
+                      value: tempShuffle,
+                      onChanged: (val) {
+                        setSheetState(() => tempShuffle = val);
+                      },
+                    ),
+                    const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
@@ -8409,6 +8672,7 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         onPressed: () async {
+                          _shuffleMode = tempShuffle;
                           await widget.appState
                               .setQuizSelectedSources(tempSelected);
                           if (!ctx.mounted) return;
@@ -8550,9 +8814,32 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Card ${_currentIndex + 1} / ${_pool.length}',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+              // ট্যাপ করলে Jump to Card পপ-আপ উঠবে
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: _openJumpToCardDialog,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Card ${_currentIndex + 1} / ${_pool.length}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.open_in_new_rounded,
+                        size: 14,
+                        color: kImperialRed,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               Text(
                 'Score: $_correctCount / $_attemptedCount',
@@ -10421,10 +10708,630 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
     );
   }
 
+  Widget _buildCourseSelector(VocabRepository repo) {
+    return SizedBox(
+      height: 46,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        scrollDirection: Axis.horizontal,
+        children: [
+          ChoiceChip(
+            label: const Text('HSK 1–2 (300)'),
+            selected: _selectedLevelKey == 'hsk12',
+            onSelected: (_) => _switchCourse('hsk12'),
+          ),
+          if (repo.hanziHsk3Chapters.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            ChoiceChip(
+              label: const Text('HSK 3 Hanzi'),
+              selected: _selectedLevelKey == 'hsk3',
+              onSelected: (_) => _switchCourse('hsk3'),
+            ),
+          ],
+          if (repo.hanziHsk4Chapters.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            ChoiceChip(
+              label: const Text('HSK 4 Hanzi'),
+              selected: _selectedLevelKey == 'hsk4',
+              onSelected: (_) => _switchCourse('hsk4'),
+            ),
+          ],
+          if (repo.hanziHsk5Chapters.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            ChoiceChip(
+              label: const Text('HSK 5 Hanzi'),
+              selected: _selectedLevelKey == 'hsk5',
+              onSelected: (_) => _switchCourse('hsk5'),
+            ),
+          ],
+          if (repo.hanziHsk6Chapters.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            ChoiceChip(
+              label: const Text('HSK 6 Hanzi'),
+              selected: _selectedLevelKey == 'hsk6',
+              onSelected: (_) => _switchCourse('hsk6'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChapterSelector() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        scrollDirection: Axis.horizontal,
+        itemCount: _chapters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final selected = i == _chapterIdx;
+          return ChoiceChip(
+            label: Text(_chapters[i].title.split(':').first),
+            selected: selected,
+            onSelected: (_) {
+              _flipController.reset();
+              _stopStrokeAnimation();
+              setState(() {
+                _chapterIdx = i;
+                _charIdx = 0;
+                _activeStep = 0;
+                _strokes.clear();
+                _currentStroke = [];
+                _isSelfTestMode = false;
+                _showColoredCheckChar = false;
+              });
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCharSelector(bool isDark) {
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        scrollDirection: Axis.horizontal,
+        itemCount: _chapter.characters.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final c = _chapter.characters[i];
+          final selected = i == _charIdx;
+          return InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => _selectChar(i),
+            child: Container(
+              width: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected
+                    ? kImperialRed
+                    : (isDark ? kNightCard : Colors.white),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: selected ? kImperialRed : Colors.black12,
+                ),
+              ),
+              child: Text(
+                c.char,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: selected
+                      ? Colors.white
+                      : (isDark ? Colors.white : Colors.black87),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCharInfoCard(HanziCourseChar currentChar, bool isDark) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: isDark ? kNightCard : kWarmCream,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => TtsService.instance.speak(currentChar.char),
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: kImperialRed.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: kImperialRed.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    currentChar.char,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: kImperialRed,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      currentChar.pron.isNotEmpty
+                          ? '${currentChar.pinyin} (${currentChar.pron}) • ${currentChar.bn}'
+                          : '${currentChar.pinyin} • ${currentChar.bn}',
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'মোট স্ট্রোক: ${currentChar.strokes}টি • আপনার টান: ${_strokes.length}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Listen Pronunciation',
+                icon:
+                    const Icon(Icons.volume_up_rounded, color: kImperialRed),
+                onPressed: () => TtsService.instance.speak(currentChar.char),
+              ),
+            ],
+          ),
+          if (currentChar.steps.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 50,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: currentChar.steps.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 7),
+                itemBuilder: (_, sIdx) {
+                  final active = sIdx == _activeStep;
+                  final done = sIdx < _strokes.length;
+                  final sColor = _colorForStep(sIdx);
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => _previewSingleStroke(sIdx),
+                    child: Container(
+                      width: 46,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: active
+                            ? sColor
+                            : (done
+                                ? sColor.withValues(alpha: 0.16)
+                                : (isDark ? Colors.black26 : Colors.white)),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: sColor,
+                          width: active ? 2.2 : 1.3,
+                        ),
+                      ),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned(
+                            top: 2,
+                            left: 4,
+                            child: Text(
+                              '${sIdx + 1}',
+                              style: TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.bold,
+                                color: active ? Colors.white : sColor,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              currentChar.steps[sIdx],
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.bold,
+                                color: active
+                                    ? Colors.white
+                                    : (isDark ? Colors.white : Colors.black87),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildToolbarRow(List<dynamic>? currentMedians, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Text(
+              'কলম:',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+            const SizedBox(width: 5),
+            _buildBrushChip('চিকন', 7.0, isDark),
+            const SizedBox(width: 4),
+            _buildBrushChip('মাঝারি', 13.0, isDark),
+            const SizedBox(width: 4),
+            _buildBrushChip('মোটা', 20.0, isDark),
+            const SizedBox(width: 10),
+            if (currentMedians != null) ...[
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: _toggleStrokeAnimation,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color:
+                        (_isAnimatingStrokes && _highlightStrokeIdx == null)
+                            ? kImperialRed
+                            : kImperialRed.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: kImperialRed),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        (_isAnimatingStrokes && _highlightStrokeIdx == null)
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 15,
+                        color: (_isAnimatingStrokes &&
+                                _highlightStrokeIdx == null)
+                            ? Colors.white
+                            : kImperialRed,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        (_isAnimatingStrokes && _highlightStrokeIdx == null)
+                            ? 'থামান'
+                            : 'অ্যানিমেশন',
+                        style: TextStyle(
+                          fontSize: 11.2,
+                          fontWeight: FontWeight.bold,
+                          color: (_isAnimatingStrokes &&
+                                  _highlightStrokeIdx == null)
+                              ? Colors.white
+                              : kImperialRed,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () =>
+                  setState(() => _colorByStrokeOrder = !_colorByStrokeOrder),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _colorByStrokeOrder
+                      ? _colorForStep(_activeStep).withValues(alpha: 0.16)
+                      : (isDark ? kNightCard : Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _colorByStrokeOrder
+                        ? _colorForStep(_activeStep)
+                        : Colors.transparent,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.palette_rounded,
+                      size: 14,
+                      color: _colorByStrokeOrder
+                          ? _colorForStep(_activeStep)
+                          : (isDark ? Colors.white60 : Colors.black54),
+                    ),
+                    const SizedBox(width: 3),
+                    Text(
+                      _colorByStrokeOrder ? 'রঙিন' : 'কালো',
+                      style: TextStyle(
+                        fontSize: 11.2,
+                        fontWeight: FontWeight.bold,
+                        color: _colorByStrokeOrder
+                            ? _colorForStep(_activeStep)
+                            : (isDark ? Colors.white60 : Colors.black54),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawingCanvas(
+    HanziCourseChar currentChar,
+    int stepCount,
+    List<dynamic>? currentMedians,
+    bool isDark,
+  ) {
+    return Center(
+      child: AnimatedBuilder(
+        animation: _flipAnimation,
+        builder: (context, child) {
+          final angle = _flipAnimation.value * math.pi;
+          final isBack = angle > math.pi / 2;
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.001)
+              ..rotateY(angle),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.identity()..rotateY(isBack ? math.pi : 0.0),
+              child: child,
+            ),
+          );
+        },
+        child: AspectRatio(
+          aspectRatio: 1.0,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF191919) : Colors.white,
+              border: Border.all(
+                color:
+                    _isSelfTestMode ? const Color(0xFF2E7D32) : kImperialRed,
+                width: 2.2,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: GestureDetector(
+                onPanStart: (details) {
+                  if (_isAnimatingStrokes || _highlightStrokeIdx != null) {
+                    _stopStrokeAnimation();
+                  }
+                  setState(() {
+                    _currentStroke = [details.localPosition];
+                    _strokes.add(_currentStroke);
+                  });
+                },
+                onPanUpdate: (details) {
+                  setState(() {
+                    _currentStroke.add(details.localPosition);
+                  });
+                },
+                onPanEnd: (_) {
+                  setState(() {
+                    _currentStroke = [];
+                    if (stepCount > 0) {
+                      _activeStep = _strokes.length.clamp(0, stepCount - 1);
+                    }
+                  });
+                },
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final boxSize =
+                        math.min(constraints.maxWidth, constraints.maxHeight);
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (!_isSelfTestMode && !_showColoredCheckChar)
+                          IgnorePointer(
+                            child: Text(
+                              currentChar.char,
+                              style: TextStyle(
+                                fontSize: boxSize * 0.72,
+                                height: 1.0,
+                                fontWeight: FontWeight.w500,
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.14)
+                                    : Colors.black.withValues(alpha: 0.13),
+                              ),
+                            ),
+                          ),
+                        if (_showColoredCheckChar)
+                          IgnorePointer(
+                            child: Text(
+                              currentChar.char,
+                              style: TextStyle(
+                                fontSize: boxSize * 0.72,
+                                height: 1.0,
+                                fontWeight: FontWeight.bold,
+                                color: kImperialRed.withValues(
+                                    alpha: isDark ? 0.55 : 0.42),
+                              ),
+                            ),
+                          ),
+                        AnimatedBuilder(
+                          animation: _strokeAnimController,
+                          builder: (_, __) => CustomPaint(
+                            painter: _HanziPadPainter(
+                              strokes: _strokes,
+                              strokeColor:
+                                  isDark ? Colors.white : Colors.black87,
+                              strokeWidth: _brushWidth,
+                              colorByStrokeOrder: _colorByStrokeOrder,
+                              showDiagonalGuides: true,
+                              guideMedians:
+                                  _isAnimatingStrokes ? currentMedians : null,
+                              guideProgress: _strokeAnimController.value,
+                              highlightStrokeIdx: _highlightStrokeIdx,
+                            ),
+                            size: Size.infinite,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomActionBar(int stepCount) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Undo',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.undo_rounded),
+            onPressed: _strokes.isEmpty
+                ? null
+                : () => setState(() {
+                      _strokes.removeLast();
+                      if (stepCount > 0) {
+                        _activeStep = _strokes.length.clamp(0, stepCount - 1);
+                      }
+                    }),
+          ),
+          IconButton(
+            tooltip: 'Clear',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: (_strokes.isEmpty &&
+                    !_showColoredCheckChar &&
+                    !_isAnimatingStrokes)
+                ? null
+                : () => setState(() {
+                      _strokes.clear();
+                      _currentStroke = [];
+                      _activeStep = 0;
+                      _showColoredCheckChar = false;
+                      _stopStrokeAnimation();
+                    }),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            flex: 3,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _isSelfTestMode
+                    ? kImperialRed
+                    : const Color(0xFF2E7D32),
+                side: BorderSide(
+                  color: _isSelfTestMode
+                      ? kImperialRed
+                      : const Color(0xFF2E7D32),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              ),
+              onPressed: _toggleFlipSelfTest,
+              icon: const Icon(Icons.flip_rounded, size: 17),
+              label: Text(
+                _isSelfTestMode ? 'দেখে লিখুন' : 'নিজে লিখুন',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            flex: 2,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: _showColoredCheckChar
+                    ? const Color(0xFF2E7D32)
+                    : kImperialRed,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+              ),
+              onPressed: _revealColoredReference,
+              icon: const Icon(Icons.visibility_rounded, size: 16),
+              label: const Text('Check', style: TextStyle(fontSize: 12)),
+            ),
+          ),
+          const SizedBox(width: 6),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            ),
+            onPressed: _charIdx < _chapter.characters.length - 1
+                ? () => _selectChar(_charIdx + 1)
+                : (_chapterIdx < _chapters.length - 1
+                    ? () {
+                        _flipController.reset();
+                        setState(() {
+                          _chapterIdx++;
+                          _selectChar(0);
+                        });
+                      }
+                    : null),
+            child: const Text('Next', style: TextStyle(fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
     final repo = VocabRepository.instance;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     if (_chapters.isEmpty) {
       return Scaffold(
@@ -10447,627 +11354,75 @@ class _HanziWritingCourseScreenState extends State<HanziWritingCourseScreen>
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: isLandscape ? 42 : null,
         title: Text(
           'Hanzi Writing (${_charIdx + 1}/${_chapter.characters.length})',
+          style: isLandscape ? const TextStyle(fontSize: 16) : null,
         ),
       ),
-      body: Column(
-        children: [
-          // Course Selector Bar (Scrollable: HSK 1-2, 3, 4, 5, 6)
-          SizedBox(
-            height: 46,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              scrollDirection: Axis.horizontal,
+      body: isLandscape
+          // ------------------------------------------------------------------
+          // LANDSCAPE MODE: Split View (বামপাশে তথ্য, ডানপাশে বড় গ্রিড ও বাটন)
+          // ------------------------------------------------------------------
+          ? Row(
               children: [
-                ChoiceChip(
-                  label: const Text('HSK 1–2 (300)'),
-                  selected: _selectedLevelKey == 'hsk12',
-                  onSelected: (_) => _switchCourse('hsk12'),
-                ),
-                if (repo.hanziHsk3Chapters.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  ChoiceChip(
-                    label: const Text('HSK 3 Hanzi'),
-                    selected: _selectedLevelKey == 'hsk3',
-                    onSelected: (_) => _switchCourse('hsk3'),
-                  ),
-                ],
-                if (repo.hanziHsk4Chapters.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  ChoiceChip(
-                    label: const Text('HSK 4 Hanzi'),
-                    selected: _selectedLevelKey == 'hsk4',
-                    onSelected: (_) => _switchCourse('hsk4'),
-                  ),
-                ],
-                if (repo.hanziHsk5Chapters.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  ChoiceChip(
-                    label: const Text('HSK 5 Hanzi'),
-                    selected: _selectedLevelKey == 'hsk5',
-                    onSelected: (_) => _switchCourse('hsk5'),
-                  ),
-                ],
-                if (repo.hanziHsk6Chapters.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  ChoiceChip(
-                    label: const Text('HSK 6 Hanzi'),
-                    selected: _selectedLevelKey == 'hsk6',
-                    onSelected: (_) => _switchCourse('hsk6'),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              scrollDirection: Axis.horizontal,
-              itemCount: _chapters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final selected = i == _chapterIdx;
-                return ChoiceChip(
-                  label: Text(_chapters[i].title.split(':').first),
-                  selected: selected,
-                  onSelected: (_) {
-                    _flipController.reset();
-                    _stopStrokeAnimation();
-                    setState(() {
-                      _chapterIdx = i;
-                      _charIdx = 0;
-                      _activeStep = 0;
-                      _strokes.clear();
-                      _currentStroke = [];
-                      _isSelfTestMode = false;
-                      _showColoredCheckChar = false;
-                    });
-                  },
-                );
-              },
-            ),
-          ),
-          SizedBox(
-            height: 52,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              scrollDirection: Axis.horizontal,
-              itemCount: _chapter.characters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final c = _chapter.characters[i];
-                final selected = i == _charIdx;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => _selectChar(i),
-                  child: Container(
-                    width: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? kImperialRed
-                          : (isDark ? kNightCard : Colors.white),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: selected ? kImperialRed : Colors.black12,
-                      ),
-                    ),
-                    child: Text(
-                      c.char,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: selected
-                            ? Colors.white
-                            : (isDark ? Colors.white : Colors.black87),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.fromLTRB(12, 6, 12, 4),
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: isDark ? kNightCard : kWarmCream,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark ? Colors.white12 : const Color(0xFFE5DCCB),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => TtsService.instance.speak(currentChar.char),
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: kImperialRed.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: kImperialRed.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Text(
-                          currentChar.char,
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: kImperialRed,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            currentChar.pron.isNotEmpty
-                                ? '${currentChar.pinyin} (${currentChar.pron}) • ${currentChar.bn}'
-                                : '${currentChar.pinyin} • ${currentChar.bn}',
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'মোট স্ট্রোক: ${currentChar.strokes}টি • আপনার টান: ${_strokes.length}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white70 : Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Listen Pronunciation',
-                      icon: const Icon(Icons.volume_up_rounded,
-                          color: kImperialRed),
-                      onPressed: () =>
-                          TtsService.instance.speak(currentChar.char),
-                    ),
-                  ],
-                ),
-                if (currentChar.steps.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 50,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: currentChar.steps.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 7),
-                      itemBuilder: (_, sIdx) {
-                        final active = sIdx == _activeStep;
-                        final done = sIdx < _strokes.length;
-                        final sColor = _colorForStep(sIdx);
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(10),
-                          onTap: () => _previewSingleStroke(sIdx),
-                          child: Container(
-                            width: 46,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? sColor
-                                  : (done
-                                      ? sColor.withValues(alpha: 0.16)
-                                      : (isDark
-                                          ? Colors.black26
-                                          : Colors.white)),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: sColor,
-                                width: active ? 2.2 : 1.3,
-                              ),
-                            ),
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Positioned(
-                                  top: 2,
-                                  left: 4,
-                                  child: Text(
-                                    '${sIdx + 1}',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: active ? Colors.white : sColor,
-                                    ),
-                                  ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: Text(
-                                    currentChar.steps[sIdx],
-                                    style: TextStyle(
-                                      fontSize: 21,
-                                      fontWeight: FontWeight.bold,
-                                      color: active
-                                          ? Colors.white
-                                          : (isDark
-                                              ? Colors.white
-                                              : Colors.black87),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            child: Row(
-              children: [
-                Text(
-                  'কলম:',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
-                ),
-                const SizedBox(width: 5),
-                _buildBrushChip('চিকন', 7.0, isDark),
-                const SizedBox(width: 4),
-                _buildBrushChip('মাঝারি', 13.0, isDark),
-                const SizedBox(width: 4),
-                _buildBrushChip('মোটা', 20.0, isDark),
-                const Spacer(),
-                if (currentMedians != null) ...[
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: _toggleStrokeAnimation,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: (_isAnimatingStrokes &&
-                                _highlightStrokeIdx == null)
-                            ? kImperialRed
-                            : kImperialRed.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: kImperialRed),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            (_isAnimatingStrokes &&
-                                    _highlightStrokeIdx == null)
-                                ? Icons.stop_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 15,
-                            color: (_isAnimatingStrokes &&
-                                    _highlightStrokeIdx == null)
-                                ? Colors.white
-                                : kImperialRed,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            (_isAnimatingStrokes &&
-                                    _highlightStrokeIdx == null)
-                                ? 'থামান'
-                                : 'অ্যানিমেশন',
-                            style: TextStyle(
-                              fontSize: 11.2,
-                              fontWeight: FontWeight.bold,
-                              color: (_isAnimatingStrokes &&
-                                      _highlightStrokeIdx == null)
-                                  ? Colors.white
-                                  : kImperialRed,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => setState(
-                      () => _colorByStrokeOrder = !_colorByStrokeOrder),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _colorByStrokeOrder
-                          ? _colorForStep(_activeStep).withValues(alpha: 0.16)
-                          : (isDark ? kNightCard : Colors.grey.shade200),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _colorByStrokeOrder
-                            ? _colorForStep(_activeStep)
-                            : Colors.transparent,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                Expanded(
+                  flex: 5,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.palette_rounded,
-                          size: 14,
-                          color: _colorByStrokeOrder
-                              ? _colorForStep(_activeStep)
-                              : (isDark ? Colors.white60 : Colors.black54),
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          _colorByStrokeOrder ? 'রঙিন' : 'কালো',
-                          style: TextStyle(
-                            fontSize: 11.2,
-                            fontWeight: FontWeight.bold,
-                            color: _colorByStrokeOrder
-                                ? _colorForStep(_activeStep)
-                                : (isDark ? Colors.white60 : Colors.black54),
-                          ),
-                        ),
+                        _buildCourseSelector(repo),
+                        _buildChapterSelector(),
+                        _buildCharSelector(isDark),
+                        _buildCharInfoCard(currentChar, isDark),
+                        const SizedBox(height: 4),
+                        _buildToolbarRow(currentMedians, isDark),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: AnimatedBuilder(
-                animation: _flipAnimation,
-                builder: (context, child) {
-                  final angle = _flipAnimation.value * math.pi;
-                  final isBack = angle > math.pi / 2;
-                  return Transform(
-                    alignment: Alignment.center,
-                    transform: Matrix4.identity()
-                      ..setEntry(3, 2, 0.001)
-                      ..rotateY(angle),
-                    child: Transform(
-                      alignment: Alignment.center,
-                      transform: Matrix4.identity()
-                        ..rotateY(isBack ? math.pi : 0.0),
-                      child: child,
-                    ),
-                  );
-                },
-                child: AspectRatio(
-                  aspectRatio: 1.0,
-                  child: Container(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF191919) : Colors.white,
-                      border: Border.all(
-                        color: _isSelfTestMode
-                            ? const Color(0xFF2E7D32)
-                            : kImperialRed,
-                        width: 2.2,
-                      ),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: GestureDetector(
-                        onPanStart: (details) {
-                          if (_isAnimatingStrokes ||
-                              _highlightStrokeIdx != null) {
-                            _stopStrokeAnimation();
-                          }
-                          setState(() {
-                            _currentStroke = [details.localPosition];
-                            _strokes.add(_currentStroke);
-                          });
-                        },
-                        onPanUpdate: (details) {
-                          setState(() {
-                            _currentStroke.add(details.localPosition);
-                          });
-                        },
-                        onPanEnd: (_) {
-                          setState(() {
-                            _currentStroke = [];
-                            if (stepCount > 0) {
-                              _activeStep =
-                                  _strokes.length.clamp(0, stepCount - 1);
-                            }
-                          });
-                        },
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final boxSize = math.min(
-                                constraints.maxWidth, constraints.maxHeight);
-                            return Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                if (!_isSelfTestMode && !_showColoredCheckChar)
-                                  IgnorePointer(
-                                    child: Text(
-                                      currentChar.char,
-                                      style: TextStyle(
-                                        fontSize: boxSize * 0.72,
-                                        height: 1.0,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark
-                                            ? Colors.white
-                                                .withValues(alpha: 0.14)
-                                            : Colors.black
-                                                .withValues(alpha: 0.13),
-                                      ),
-                                    ),
-                                  ),
-                                if (_showColoredCheckChar)
-                                  IgnorePointer(
-                                    child: Text(
-                                      currentChar.char,
-                                      style: TextStyle(
-                                        fontSize: boxSize * 0.72,
-                                        height: 1.0,
-                                        fontWeight: FontWeight.bold,
-                                        color: kImperialRed.withValues(
-                                            alpha: isDark ? 0.55 : 0.42),
-                                      ),
-                                    ),
-                                  ),
-                                AnimatedBuilder(
-                                  animation: _strokeAnimController,
-                                  builder: (_, __) => CustomPaint(
-                                    painter: _HanziPadPainter(
-                                      strokes: _strokes,
-                                      strokeColor: isDark
-                                          ? Colors.white
-                                          : Colors.black87,
-                                      strokeWidth: _brushWidth,
-                                      colorByStrokeOrder: _colorByStrokeOrder,
-                                      showDiagonalGuides: true,
-                                      guideMedians: _isAnimatingStrokes
-                                          ? currentMedians
-                                          : null,
-                                      guideProgress:
-                                          _strokeAnimController.value,
-                                      highlightStrokeIdx: _highlightStrokeIdx,
-                                    ),
-                                    size: Size.infinite,
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                const VerticalDivider(width: 1),
+                Expanded(
+                  flex: 6,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: _buildDrawingCanvas(
+                          currentChar,
+                          stepCount,
+                          currentMedians,
+                          isDark,
                         ),
                       ),
-                    ),
+                      _buildBottomActionBar(stepCount),
+                    ],
                   ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: 'Undo',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.undo_rounded),
-                  onPressed: _strokes.isEmpty
-                      ? null
-                      : () => setState(() {
-                            _strokes.removeLast();
-                            if (stepCount > 0) {
-                              _activeStep =
-                                  _strokes.length.clamp(0, stepCount - 1);
-                            }
-                          }),
-                ),
-                IconButton(
-                  tooltip: 'Clear',
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: (_strokes.isEmpty &&
-                          !_showColoredCheckChar &&
-                          !_isAnimatingStrokes)
-                      ? null
-                      : () => setState(() {
-                            _strokes.clear();
-                            _currentStroke = [];
-                            _activeStep = 0;
-                            _showColoredCheckChar = false;
-                            _stopStrokeAnimation();
-                          }),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  flex: 3,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: _isSelfTestMode
-                          ? kImperialRed
-                          : const Color(0xFF2E7D32),
-                      side: BorderSide(
-                        color: _isSelfTestMode
-                            ? kImperialRed
-                            : const Color(0xFF2E7D32),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 11),
-                    ),
-                    onPressed: _toggleFlipSelfTest,
-                    icon: const Icon(Icons.flip_rounded, size: 18),
-                    label: Text(
-                      _isSelfTestMode ? 'দেখে লিখুন' : 'নিজে লিখুন',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _showColoredCheckChar
-                          ? const Color(0xFF2E7D32)
-                          : kImperialRed,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 11),
-                    ),
-                    onPressed: _revealColoredReference,
-                    icon: const Icon(Icons.visibility_rounded, size: 17),
-                    label: const Text(
-                      'Check',
-                      style: TextStyle(fontSize: 12.5),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 11),
-                  ),
-                  onPressed: _charIdx < _chapter.characters.length - 1
-                      ? () => _selectChar(_charIdx + 1)
-                      : (_chapterIdx < _chapters.length - 1
-                          ? () {
-                              _flipController.reset();
-                              setState(() {
-                                _chapterIdx++;
-                                _selectChar(0);
-                              });
-                            }
-                          : null),
-                  child: const Text('Next', style: TextStyle(fontSize: 12.5)),
                 ),
               ],
+            )
+          // ------------------------------------------------------------------
+          // PORTRAIT MODE: আগের মতোই স্বাভাবিক লম্বালম্বি লেআউট
+          // ------------------------------------------------------------------
+          : Column(
+              children: [
+                _buildCourseSelector(repo),
+                _buildChapterSelector(),
+                _buildCharSelector(isDark),
+                _buildCharInfoCard(currentChar, isDark),
+                _buildToolbarRow(currentMedians, isDark),
+                Expanded(
+                  child: _buildDrawingCanvas(
+                    currentChar,
+                    stepCount,
+                    currentMedians,
+                    isDark,
+                  ),
+                ),
+                _buildBottomActionBar(stepCount),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -13202,6 +13557,10 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   bool _isDraggingThumb = false;
   double _dragFraction = 0.0;
 
+  // ফুল-স্ক্রিন টগলের জন্য (পিডিএফ-এ ট্যাপ করলে AppBar ও Audio Bar লুকাবে/ফিরবে)
+  bool _isFullScreen = false;
+  bool _audioWasVisibleBeforeFullScreen = false;
+
   // Quick Helper পপ-আপের শেষ সিলেক্ট করা চ্যাপ্টার ও টেক্সট মনে রাখার জন্য
   int _lastHelperChapterIdx = 0;
   int _lastHelperLessonIdx = 0;
@@ -13213,6 +13572,33 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
     super.initState();
     _initPdf();
     _initUnifiedAudio();
+  }
+
+  @override
+  void dispose() {
+    if (_isFullScreen &&
+        _audioWasVisibleBeforeFullScreen &&
+        _audio.isMiniPlayerDismissed) {
+      _audio.toggleGlobalMiniPlayerVisibility();
+    }
+    super.dispose();
+  }
+
+  void _toggleFullScreen() {
+    final nextFullScreen = !_isFullScreen;
+    if (nextFullScreen) {
+      _audioWasVisibleBeforeFullScreen = !_audio.isMiniPlayerDismissed;
+      if (_audio.hasLoadedLesson && !_audio.isMiniPlayerDismissed) {
+        _audio.toggleGlobalMiniPlayerVisibility();
+      }
+    } else {
+      if (_audioWasVisibleBeforeFullScreen &&
+          _audio.hasLoadedLesson &&
+          _audio.isMiniPlayerDismissed) {
+        _audio.toggleGlobalMiniPlayerVisibility();
+      }
+    }
+    setState(() => _isFullScreen = nextFullScreen);
   }
 
   List<DialogueChapter> _getMatchingDialogues() {
@@ -13259,258 +13645,275 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setSheetState) {
-            final isDark = widget.appState.isDarkMode;
-            final chapter = chapters[chIdx];
-            final lessons = chapter.lessons;
-            final safeLsIdx =
-                lessons.isEmpty ? 0 : lsIdx.clamp(0, lessons.length - 1);
-            final currentLesson = lessons.isEmpty ? null : lessons[safeLsIdx];
+        return DraggableScrollableSheet(
+          initialChildSize: 0.55, // শুরুতে ৫৫% উচ্চতায় খুলবে
+          minChildSize: 0.28, // টেনে ২৮% পর্যন্ত ছোট করা যাবে
+          maxChildSize: 0.88, // টেনে ৮৮% পর্যন্ত বড় করা যাবে
+          expand: false,
+          builder: (ctx, scrollController) {
+            return StatefulBuilder(
+              builder: (ctx, setSheetState) {
+                final isDark = widget.appState.isDarkMode;
+                final chapter = chapters[chIdx];
+                final lessons = chapter.lessons;
+                final safeLsIdx =
+                    lessons.isEmpty ? 0 : lsIdx.clamp(0, lessons.length - 1);
+                final currentLesson =
+                    lessons.isEmpty ? null : lessons[safeLsIdx];
 
-            return Container(
-              height: MediaQuery.of(ctx).size.height * 0.58,
-              decoration: BoxDecoration(
-                color: isDark ? kNightCard : const Color(0xFFFFFBF2),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(22)),
-                border: Border.all(
-                  color: kImperialGold.withValues(alpha: 0.7),
-                  width: 1.4,
-                ),
-              ),
-              child: Column(
-                children: [
-                  // Drag Handle
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      margin: const EdgeInsets.only(top: 10, bottom: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                return Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? kNightCard : const Color(0xFFFFFBF2),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(22)),
+                    border: Border.all(
+                      color: kImperialGold.withValues(alpha: 0.7),
+                      width: 1.4,
                     ),
                   ),
-                  // Header
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.forum_rounded,
-                            color: kImperialRed, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${widget.title} • Quick Helper',
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? Colors.white
-                                  : const Color(0xFF4A070B),
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 8),
-                  // Manual Chapter Dropdown + Text 1/2/3/4 Chips
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Column(
+                    children: [
+                      // Drag Handle
+                      Center(
+                        child: Container(
+                          width: 46,
+                          height: 5,
+                          margin: const EdgeInsets.only(top: 10, bottom: 8),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.black26 : Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: kImperialRed.withValues(alpha: 0.4),
-                            ),
+                            color: Colors.grey.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<int>(
-                              value: chIdx,
-                              isDense: true,
-                              items: List.generate(
-                                chapters.length,
-                                (i) => DropdownMenuItem(
-                                  value: i,
-                                  child: Text(
-                                    'অধ্যায় ${chapters[i].chapter}',
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                        ),
+                      ),
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.forum_rounded,
+                                color: kImperialRed, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${widget.title} • Quick Helper',
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF4A070B),
                                 ),
                               ),
-                              onChanged: (val) {
-                                if (val == null) return;
-                                setSheetState(() {
-                                  chIdx = val;
-                                  lsIdx = 0;
-                                  _lastHelperChapterIdx = chIdx;
-                                  _lastHelperLessonIdx = 0;
-                                });
-                              },
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: List.generate(lessons.length, (i) {
-                                final selected = i == safeLsIdx;
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 6),
-                                  child: ChoiceChip(
-                                    label: Text(
-                                      'Text ${i + 1}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: selected ? Colors.white : null,
-                                      ),
-                                    ),
-                                    selected: selected,
-                                    selectedColor: kImperialRed,
-                                    visualDensity: VisualDensity.compact,
-                                    onSelected: (_) {
-                                      setSheetState(() {
-                                        lsIdx = i;
-                                        _lastHelperLessonIdx = i;
-                                      });
-                                    },
-                                  ),
-                                );
-                              }),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () => Navigator.pop(ctx),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 6),
-                  // Body: শুধুমাত্র বাংলা অর্থ ও শব্দে শব্দে (Word-by-Word)
-                  Expanded(
-                    child: currentLesson == null
-                        ? const Center(child: Text('No dialogues found.'))
-                        : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-                            itemCount: currentLesson.dialogues.length,
-                            itemBuilder: (_, idx) {
-                              final d = currentLesson.dialogues[idx];
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 10),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0xFF242424)
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? Colors.white12
-                                        : kImperialRed.withValues(alpha: 0.2),
-                                  ),
+                      ),
+                      const Divider(height: 8),
+                      // Manual Chapter Dropdown + Text 1/2/3/4 Chips
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.black26 : Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: kImperialRed.withValues(alpha: 0.4),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: (d.speaker == 'A' ||
-                                                    d.speaker == '小丽' ||
-                                                    d.speaker == '周太太')
-                                                ? kImperialRed
-                                                : const Color(0xFF2E7D32),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                          child: Text(
-                                            d.speaker,
-                                            style: const TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
+                              ),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<int>(
+                                  value: chIdx,
+                                  isDense: true,
+                                  items: List.generate(
+                                    chapters.length,
+                                    (i) => DropdownMenuItem(
+                                      value: i,
+                                      child: Text(
+                                        'অধ্যায় ${chapters[i].chapter}',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'বাংলা অর্থ:',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      d.bn,
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                        color: isDark
-                                            ? Colors.white
-                                            : Colors.black87,
                                       ),
                                     ),
-                                    if (d.wordByWord.isNotEmpty) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 7),
-                                        decoration: BoxDecoration(
-                                          color: isDark
-                                              ? Colors.black26
-                                              : const Color(0xFFFDF8EE),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: kImperialGold
-                                                .withValues(alpha: 0.45),
+                                  ),
+                                  onChanged: (val) {
+                                    if (val == null) return;
+                                    setSheetState(() {
+                                      chIdx = val;
+                                      lsIdx = 0;
+                                      _lastHelperChapterIdx = chIdx;
+                                      _lastHelperLessonIdx = 0;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children:
+                                      List.generate(lessons.length, (i) {
+                                    final selected = i == safeLsIdx;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(right: 6),
+                                      child: ChoiceChip(
+                                        label: Text(
+                                          'Text ${i + 1}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color:
+                                                selected ? Colors.white : null,
                                           ),
                                         ),
-                                        child: Text(
-                                          'শব্দে শব্দে: ${d.wordByWord}',
+                                        selected: selected,
+                                        selectedColor: kImperialRed,
+                                        visualDensity: VisualDensity.compact,
+                                        onSelected: (_) {
+                                          setSheetState(() {
+                                            lsIdx = i;
+                                            _lastHelperLessonIdx = i;
+                                          });
+                                        },
+                                      ),
+                                    );
+                                  }),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 6),
+                      // Body: শুধুমাত্র বাংলা অর্থ ও শব্দে শব্দে (Scroll + Drag যুক্ত)
+                      Expanded(
+                        child: currentLesson == null
+                            ? const Center(child: Text('No dialogues found.'))
+                            : ListView.builder(
+                                controller: scrollController,
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                                itemCount: currentLesson.dialogues.length,
+                                itemBuilder: (_, idx) {
+                                  final d = currentLesson.dialogues[idx];
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 10),
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? const Color(0xFF242424)
+                                          : Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? Colors.white12
+                                            : kImperialRed
+                                                .withValues(alpha: 0.2),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 2),
+                                              decoration: BoxDecoration(
+                                                color: (d.speaker == 'A' ||
+                                                        d.speaker == '小丽' ||
+                                                        d.speaker == '周太太')
+                                                    ? kImperialRed
+                                                    : const Color(0xFF2E7D32),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                d.speaker,
+                                                style: const TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              'বাংলা অর্থ:',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.grey,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          d.bn,
                                           style: TextStyle(
-                                            fontSize: 12.5,
-                                            height: 1.35,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.bold,
                                             color: isDark
-                                                ? Colors.white70
+                                                ? Colors.white
                                                 : Colors.black87,
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
+                                        if (d.wordByWord.isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          Container(
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 7),
+                                            decoration: BoxDecoration(
+                                              color: isDark
+                                                  ? Colors.black26
+                                                  : const Color(0xFFFDF8EE),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: kImperialGold
+                                                    .withValues(alpha: 0.45),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              'শব্দে শব্দে: ${d.wordByWord}',
+                                              style: TextStyle(
+                                                fontSize: 12.5,
+                                                height: 1.35,
+                                                color: isDark
+                                                    ? Colors.white70
+                                                    : Colors.black87,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             );
           },
         );
@@ -13670,24 +14073,32 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
     final helperDialogues = _getMatchingDialogues();
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (helperDialogues.isNotEmpty)
-            IconButton(
-              tooltip: 'Quick Dialogue Helper (বাংলা + শব্দে শব্দে)',
-              icon: const Icon(Icons.forum_rounded),
-              onPressed: () => _openQuickDialogueHelper(helperDialogues),
+      // ফুল-স্ক্রিন মোডে AppBar লুকানো থাকবে, আর Landscape-এ স্লিম (40px) হবে
+      appBar: _isFullScreen
+          ? null
+          : AppBar(
+              toolbarHeight: isLandscape ? 40 : null,
+              title: Text(
+                widget.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: isLandscape ? const TextStyle(fontSize: 16) : null,
+              ),
+              actions: [
+                if (helperDialogues.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Quick Dialogue Helper (বাংলা + শব্দে শব্দে)',
+                    icon: const Icon(Icons.forum_rounded),
+                    onPressed: () =>
+                        _openQuickDialogueHelper(helperDialogues),
+                  ),
+                const GlobalAudioToggleIcon(),
+              ],
             ),
-          const GlobalAudioToggleIcon(),
-        ],
-      ),
       body: !_ready
           ? const Center(child: CircularProgressIndicator())
           : LayoutBuilder(
@@ -13712,43 +14123,48 @@ class _FastPdfReaderScreenState extends State<FastPdfReaderScreen> {
 
                 return Stack(
                   children: [
-                    Container(
-                      color: isDark ? kNightDark : Colors.white,
-                      child: PdfViewer.file(
-                        widget.filePath,
-                        controller: _pdfController,
-                        initialPageNumber: _initialPage,
-                        params: PdfViewerParams(
-                          backgroundColor: isDark ? kNightDark : Colors.white,
-                          pageDropShadow: null,
-                          maxScale: 5.0,
-                          minScale: 1.0,
-                          onViewerReady: (document, controller) {
-                            if (!mounted) return;
-                            final safe = _initialPage.clamp(
-                              1,
-                              document.pages.length,
-                            );
-                            setState(() {
-                              _totalPages = document.pages.length;
-                              _currentPage = safe;
-                            });
-                            if (safe > 1) {
-                              controller.goToPage(
-                                pageNumber: safe,
-                                duration: Duration.zero,
+                    // PDF-এর মাঝখানে হালকা ট্যাপ করলে Full-Screen টগল হবে
+                    GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _toggleFullScreen,
+                      child: Container(
+                        color: isDark ? kNightDark : Colors.white,
+                        child: PdfViewer.file(
+                          widget.filePath,
+                          controller: _pdfController,
+                          initialPageNumber: _initialPage,
+                          params: PdfViewerParams(
+                            backgroundColor: isDark ? kNightDark : Colors.white,
+                            pageDropShadow: null,
+                            maxScale: 5.0,
+                            minScale: 1.0,
+                            onViewerReady: (document, controller) {
+                              if (!mounted) return;
+                              final safe = _initialPage.clamp(
+                                1,
+                                document.pages.length,
                               );
-                            }
-                            _savePage(safe);
-                          },
-                          onPageChanged: (page) {
-                            if (page != null &&
-                                page != _currentPage &&
-                                !_isDraggingThumb) {
-                              setState(() => _currentPage = page);
-                              _savePage(page);
-                            }
-                          },
+                              setState(() {
+                                _totalPages = document.pages.length;
+                                _currentPage = safe;
+                              });
+                              if (safe > 1) {
+                                controller.goToPage(
+                                  pageNumber: safe,
+                                  duration: Duration.zero,
+                                );
+                              }
+                              _savePage(safe);
+                            },
+                            onPageChanged: (page) {
+                              if (page != null &&
+                                  page != _currentPage &&
+                                  !_isDraggingThumb) {
+                                setState(() => _currentPage = page);
+                                _savePage(page);
+                              }
+                            },
+                          ),
                         ),
                       ),
                     ),
