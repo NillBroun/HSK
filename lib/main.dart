@@ -8419,7 +8419,7 @@ class _ActiveRecallQuizScreenState extends State<ActiveRecallQuizScreen> {
   bool _showHint = false;
   bool _shuffleMode = false; // ডিফল্ট: ধারাবাহিক (Card 1 থেকে শুরু)
 
-  static const List> _sourceOptions = [
+  static const List _sourceOptions = [
     {'id': 'hsk1', 'label': 'HSK 1'},
     {'id': 'hsk2', 'label': 'HSK 2'},
     {'id': 'hsk3', 'label': 'HSK 3'},
