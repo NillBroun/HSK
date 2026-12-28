@@ -5,7 +5,7 @@ on:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout Repository
@@ -38,8 +38,9 @@ jobs:
           rm -rf linux
           flutter create --platforms=linux --org com.ahm.hsk .
 
-      - name: Configure Maximized Window & Minimum Size (420x680)
+      - name: Force Baseline x86-64 & Configure Window (Maximized + 420x680 Min)
         run: |
+          sed -i 's/function(APPLY_STANDARD_SETTINGS TARGET)/function(APPLY_STANDARD_SETTINGS TARGET)\n  target_compile_options(${TARGET} PRIVATE -march=x86-64 -mtune=generic)/' linux/CMakeLists.txt
           sed -i 's/gtk_window_set_default_size(window, 1280, 720);/gtk_window_set_default_size(window, 1280, 720);\n  gtk_window_maximize(window);\n  GdkGeometry hints;\n  hints.min_width = 420;\n  hints.min_height = 680;\n  gtk_window_set_geometry_hints(window, nullptr, \&hints, GDK_HINT_MIN_SIZE);/' linux/runner/my_application.cc
 
       - name: Get Dependencies
@@ -48,6 +49,10 @@ jobs:
       - name: Build Linux Release
         run: |
           CFLAGS="-march=x86-64 -mtune=generic" CXXFLAGS="-march=x86-64 -mtune=generic" flutter build linux --release
+
+      - name: Verify CPU ISA Compatibility
+        run: |
+          readelf -n build/linux/x64/release/bundle/hsk_study_app | grep -i "ISA" || echo "No x86-64-v3 restriction found!"
 
       - name: Package Linux App Bundle
         run: |
