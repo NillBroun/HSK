@@ -4433,7 +4433,7 @@ class GlobalMiniAudioShell extends StatelessWidget {
 }
 
 // ============================================================================
-// 7. HOME SCREEN & DRAWER (WITH ACTIVE RECALL QUIZ, DIALOGUES, PINYIN & WHEELS)
+// 7. HOME SCREEN & DRAWER (RESPONSIVE PORTRAIT + LANDSCAPE/DESKTOP ONE-VIEW)
 // ============================================================================
 
 class HomeScreen extends StatefulWidget {
@@ -4588,15 +4588,57 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildSearchBarField(bool isDark, {bool isCompact = false}) {
+    return TextField(
+      controller: _searchController,
+      onChanged: _onSearchChanged,
+      style: TextStyle(
+        color: isDark ? Colors.white : Colors.black87,
+        fontSize: isCompact ? 13 : 14.5,
+      ),
+      decoration: InputDecoration(
+        hintText: 'Search words (English / Pinyin / Hanzi / Bangla)...',
+        hintStyle: TextStyle(
+          fontSize: isCompact ? 12.5 : 13.5,
+          color: isDark ? Colors.white60 : Colors.black45,
+        ),
+        prefixIcon: const Icon(Icons.search_rounded),
+        suffixIcon: _searchController.text.isNotEmpty
+            ? IconButton(
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  _searchController.clear();
+                  _onSearchChanged('');
+                },
+              )
+            : null,
+        filled: true,
+        fillColor: isDark ? kNightCard : Colors.white,
+        contentPadding: EdgeInsets.symmetric(vertical: isCompact ? 8 : 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = widget.appState.isDarkMode;
+    final media = MediaQuery.of(context);
+    final isLandscape =
+        media.orientation == Orientation.landscape || media.size.width >= 650;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        toolbarHeight: isLandscape ? 46 : null,
+        title: Text(
           '汉语 HSK',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: isLandscape ? 18 : 20,
+          ),
         ),
         actions: [
           IconButton(
@@ -4614,102 +4656,183 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       drawer: _buildDrawer(context),
-      body: Column(
-        children: [
-          Container(
-            color: isDark ? const Color(0xFF8E0000) : kImperialRed,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-              decoration: InputDecoration(
-                hintText: 'Search words (English / Pinyin / Hanzi / Bangla)...',
-                hintStyle: TextStyle(
-                  fontSize: 13.5,
-                  color: isDark ? Colors.white60 : Colors.black45,
+      body: isLandscape
+          ? _buildLandscapeBody(isDark)
+          : _buildPortraitBody(isDark),
+    );
+  }
+
+  /// পোর্ট্রেট মোড (মোবাইল সোজা) — আগের ডিজাইন সম্পূর্ণ অপরিবর্তিত
+  Widget _buildPortraitBody(bool isDark) {
+    return Column(
+      children: [
+        Container(
+          color: isDark ? const Color(0xFF8E0000) : kImperialRed,
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+          child: _buildSearchBarField(isDark),
+        ),
+        Expanded(
+          child: _searchController.text.trim().isNotEmpty
+              ? _buildSearchResultsList()
+              : ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    if (widget.appState.lastStudiedLabel.isNotEmpty)
+                      _buildSmartResumeBanner(isDark),
+                    const Text(
+                      'Select HSK Level',
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: kHskLevelCards.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 13,
+                        crossAxisSpacing: 13,
+                        childAspectRatio: 1.36,
+                      ),
+                      itemBuilder: (context, index) {
+                        final level = kHskLevelCards[index];
+                        return _build3dHskLevelCard(level, isDark);
+                      },
+                    ),
+                    const SizedBox(height: 13),
+                    _build3dPinyinCard(isDark),
+                    const SizedBox(height: 11),
+                    _build3dActiveRecallQuizCard(isDark),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Personal Study Space',
+                      style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _build3dGrammarCard(isDark),
+                  ],
                 ),
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _searchController.clear();
-                          _onSearchChanged('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: isDark ? kNightCard : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
+        ),
+      ],
+    );
+  }
+
+  /// ল্যান্ডস্কেপ মোবাইল / ট্যাবলেট / ল্যাপটপ (Linux Mint) — এক-স্ক্রিন কমপ্যাক্ট ভিউ
+  Widget _buildLandscapeBody(bool isDark) {
+    final hasResume = widget.appState.lastStudiedLabel.isNotEmpty;
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: _searchController.text.trim().isNotEmpty
+            ? Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                    child: _buildSearchBarField(isDark, isCompact: true),
+                  ),
+                  Expanded(child: _buildSearchResultsList()),
+                ],
+              )
+            : SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ১. সার্চ বার এবং Continue Reading ব্যানার পাশাপাশি
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white12
+                                    : kImperialRed.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: _buildSearchBarField(isDark, isCompact: true),
+                          ),
+                        ),
+                        if (hasResume) ...[
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: _buildSmartResumeBanner(
+                              isDark,
+                              isCompact: true,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    // ২. HSK 1 থেকে 6 — ৩ কলামে ২ লাইনে আরও কমপ্যাক্ট গ্রিড
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: kHskLevelCards.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 2.75,
+                      ),
+                      itemBuilder: (context, index) {
+                        final level = kHskLevelCards[index];
+                        return _build3dHskLevelCard(
+                          level,
+                          isDark,
+                          isCompact: true,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    // ৩. Pinyin, Tones & Pitch Mastery এবং My Grammar & Notes পাশাপাশি
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _build3dPinyinCard(isDark, isCompact: true),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _build3dGrammarCard(isDark, isCompact: true),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    // ৪. Active Recall Typing Quiz (কমপ্যাক্ট)
+                    _build3dActiveRecallQuizCard(isDark, isCompact: true),
+                  ],
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: _searchController.text.trim().isNotEmpty
-                ? _buildSearchResultsList()
-                : ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      if (widget.appState.lastStudiedLabel.isNotEmpty)
-                        _buildSmartResumeBanner(isDark),
-                      const Text(
-                        'Select HSK Level',
-                        style: TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: kHskLevelCards.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 13,
-                          crossAxisSpacing: 13,
-                          childAspectRatio: 1.36,
-                        ),
-                        itemBuilder: (context, index) {
-                          final level = kHskLevelCards[index];
-                          return _build3dHskLevelCard(level, isDark);
-                        },
-                      ),
-                      const SizedBox(height: 13),
-                      _build3dPinyinCard(isDark),
-                      const SizedBox(height: 11),
-                      _build3dActiveRecallQuizCard(isDark),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Personal Study Space',
-                        style: TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      _build3dGrammarCard(isDark),
-                    ],
-                  ),
-          ),
-        ],
       ),
     );
   }
 
-  Widget _build3dHskLevelCard(HskLevelCard level, bool isDark) {
+  Widget _build3dHskLevelCard(
+    HskLevelCard level,
+    bool isDark, {
+    bool isCompact = false,
+  }) {
     if (isDark) {
       return InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () => _onLevelTap(level),
         child: Container(
-          padding: const EdgeInsets.all(15),
+          padding: EdgeInsets.all(isCompact ? 10 : 15),
           decoration: BoxDecoration(
             color: kNightCard,
             borderRadius: BorderRadius.circular(16),
@@ -4722,27 +4845,33 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    level.title,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFEF5350),
+                  Flexible(
+                    child: Text(
+                      level.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: isCompact ? 15 : 17,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFFEF5350),
+                      ),
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 6 : 8,
+                      vertical: isCompact ? 2 : 3,
+                    ),
                     decoration: BoxDecoration(
                       color: kImperialRed.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
                       level.chineseBadge,
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: isCompact ? 11 : 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFEF5350),
+                        color: const Color(0xFFEF5350),
                       ),
                     ),
                   ),
@@ -4750,7 +4879,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Text(
                 level.subtitle,
-                style: const TextStyle(fontSize: 13, color: Colors.white70),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: isCompact ? 11.5 : 13,
+                  color: Colors.white70,
+                ),
               ),
             ],
           ),
@@ -4762,7 +4896,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: () => _onLevelTap(level),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(isCompact ? 14 : 18),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -4774,18 +4908,18 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           border: Border.all(
             color: kImperialGold.withValues(alpha: 0.78),
-            width: 1.5,
+            width: isCompact ? 1.2 : 1.5,
           ),
           boxShadow: [
-            const BoxShadow(
-              color: Color(0xFF5A060B),
-              offset: Offset(0, 4),
+            BoxShadow(
+              color: const Color(0xFF5A060B),
+              offset: Offset(0, isCompact ? 2.5 : 4),
               blurRadius: 0,
             ),
             BoxShadow(
               color: kImperialRed.withValues(alpha: 0.28),
-              offset: const Offset(0, 7),
-              blurRadius: 12,
+              offset: Offset(0, isCompact ? 4 : 7),
+              blurRadius: isCompact ? 8 : 12,
             ),
           ],
         ),
@@ -4795,11 +4929,12 @@ class _HomeScreenState extends State<HomeScreen> {
               top: 0,
               left: 0,
               right: 0,
-              height: 36,
+              height: isCompact ? 26 : 36,
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(isCompact ? 13 : 16),
+                  ),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -4812,7 +4947,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(15),
+              padding: EdgeInsets.all(isCompact ? 10 : 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -4820,23 +4955,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        level.title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 0.4,
+                      Flexible(
+                        child: Text(
+                          level.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isCompact ? 15.5 : 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            letterSpacing: 0.4,
+                          ),
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 9, vertical: 3.5),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isCompact ? 6.5 : 9,
+                          vertical: isCompact ? 2 : 3.5,
+                        ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             colors: [Color(0xFFF6E27A), Color(0xFFD4AF37)],
                           ),
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius:
+                              BorderRadius.circular(isCompact ? 7 : 9),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.25),
@@ -4847,10 +4989,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Text(
                           level.chineseBadge,
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style: TextStyle(
+                            fontSize: isCompact ? 11 : 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF5D090E),
+                            color: const Color(0xFF5D090E),
                           ),
                         ),
                       ),
@@ -4859,17 +5001,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        level.subtitle,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFFFFECB3),
+                      Flexible(
+                        child: Text(
+                          level.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isCompact ? 11.5 : 13,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFFFFECB3),
+                          ),
                         ),
                       ),
                       Icon(
                         Icons.arrow_forward_ios_rounded,
-                        size: 13,
+                        size: isCompact ? 11 : 13,
                         color: kImperialGold.withValues(alpha: 0.9),
                       ),
                     ],
@@ -4883,7 +5029,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _build3dPinyinCard(bool isDark) {
+  Widget _build3dPinyinCard(bool isDark, {bool isCompact = false}) {
     final repo = VocabRepository.instance;
 
     void openPinyin() {
@@ -4904,7 +5050,10 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(14),
         onTap: openPinyin,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 12 : 14,
+            vertical: isCompact ? 9 : 11,
+          ),
           decoration: BoxDecoration(
             color: kNightCard,
             borderRadius: BorderRadius.circular(14),
@@ -4928,26 +5077,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
+              const SizedBox(width: 10),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Pinyin, Tones & Pitch Mastery',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: isCompact ? 13.5 : 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFEF5350),
+                        color: const Color(0xFFEF5350),
                       ),
                     ),
-                    SizedBox(height: 1),
-                    Text(
+                    const SizedBox(height: 1),
+                    const Text(
                       'Initials, Finals, Combinations & Minimal Pairs',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: Colors.white60),
+                      style: TextStyle(fontSize: 11, color: Colors.white60),
                     ),
                   ],
                 ),
@@ -4963,7 +5114,10 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: openPinyin,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 12 : 14,
+          vertical: isCompact ? 9 : 11,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: const LinearGradient(
@@ -5018,27 +5172,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            const Expanded(
+            const SizedBox(width: 10),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Pinyin, Tones & Pitch Mastery',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: isCompact ? 13.5 : 14.5,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  SizedBox(height: 1),
-                  Text(
+                  const SizedBox(height: 1),
+                  const Text(
                     'Initials, Finals, Combinations & Minimal Pairs',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.2,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFFFFECB3),
                     ),
@@ -5057,8 +5213,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// নতুন: স্লিম 3D কার্ড — Active Recall Typing Quiz (Pinyin কার্ডের ঠিক নিচে)
-  Widget _build3dActiveRecallQuizCard(bool isDark) {
+  /// স্লিম 3D কার্ড — Active Recall Typing Quiz
+  Widget _build3dActiveRecallQuizCard(bool isDark, {bool isCompact = false}) {
     void openQuiz() {
       Navigator.push(
         context,
@@ -5073,7 +5229,10 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(14),
         onTap: openQuiz,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 12 : 14,
+            vertical: isCompact ? 9 : 11,
+          ),
           decoration: BoxDecoration(
             color: kNightCard,
             borderRadius: BorderRadius.circular(14),
@@ -5098,7 +5257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -5106,17 +5265,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       'Active Recall Typing Quiz',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: isCompact ? 13.5 : 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFFEF5350),
+                        color: const Color(0xFFEF5350),
                       ),
                     ),
-                    SizedBox(height: 1),
-                    Text(
+                    const SizedBox(height: 1),
+                    const Text(
                       'Hanzi ⇄ Pinyin ⇄ বাংলা • Custom Topic Filter',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: Colors.white60),
+                      style: TextStyle(fontSize: 11, color: Colors.white60),
                     ),
                   ],
                 ),
@@ -5132,7 +5291,10 @@ class _HomeScreenState extends State<HomeScreen> {
       onTap: openQuiz,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 12 : 14,
+          vertical: isCompact ? 9 : 11,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: const LinearGradient(
@@ -5188,7 +5350,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -5196,18 +5358,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     'Active Recall Typing Quiz',
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: isCompact ? 13.5 : 14.5,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
                   ),
-                  SizedBox(height: 1),
-                  Text(
+                  const SizedBox(height: 1),
+                  const Text(
                     'Hanzi ⇄ Pinyin ⇄ বাংলা • Custom Topic Filter',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.2,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFFFFECB3),
                     ),
@@ -5226,7 +5388,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _build3dGrammarCard(bool isDark) {
+  Widget _build3dGrammarCard(bool isDark, {bool isCompact = false}) {
     if (isDark) {
       return InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -5240,7 +5402,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(isCompact ? 10 : 16),
           decoration: BoxDecoration(
             color: kNightCard,
             borderRadius: BorderRadius.circular(16),
@@ -5249,32 +5411,41 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(isCompact ? 8 : 10),
                 decoration: BoxDecoration(
                   color: kImperialRed.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.picture_as_pdf_rounded,
                   color: kImperialRed,
+                  size: isCompact ? 20 : 24,
                 ),
               ),
-              const SizedBox(width: 14),
-              const Expanded(
+              SizedBox(width: isCompact ? 10 : 14),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'My Grammar & Notes',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 15.5,
+                        fontSize: isCompact ? 13.5 : 15.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
                       'Import & read your own PDF notes from phone/SD card',
-                      style: TextStyle(fontSize: 12.5, color: Colors.white60),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: isCompact ? 11 : 12.5,
+                        color: Colors.white60,
+                      ),
                     ),
                   ],
                 ),
@@ -5296,9 +5467,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(isCompact ? 10 : 16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(isCompact ? 16 : 18),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -5314,20 +5485,20 @@ class _HomeScreenState extends State<HomeScreen> {
           boxShadow: [
             BoxShadow(
               color: kImperialRed.withValues(alpha: 0.22),
-              offset: const Offset(0, 4),
+              offset: Offset(0, isCompact ? 3 : 4),
               blurRadius: 0,
             ),
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.08),
-              offset: const Offset(0, 7),
-              blurRadius: 12,
+              offset: Offset(0, isCompact ? 5 : 7),
+              blurRadius: isCompact ? 9 : 12,
             ),
           ],
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(11),
+              padding: EdgeInsets.all(isCompact ? 8 : 11),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [kImperialRed, kImperialDeepRed],
@@ -5335,39 +5506,45 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(13),
                 border: Border.all(color: kImperialGold, width: 1),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.picture_as_pdf_rounded,
                 color: Colors.white,
+                size: isCompact ? 20 : 24,
               ),
             ),
-            const SizedBox(width: 14),
-            const Expanded(
+            SizedBox(width: isCompact ? 10 : 14),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'My Grammar & Notes',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 15.5,
+                      fontSize: isCompact ? 13.5 : 15.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF4A070B),
+                      color: const Color(0xFF4A070B),
                     ),
                   ),
-                  SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     'Import & read your own PDF notes from phone/SD card',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: isCompact ? 11 : 12.5,
                       color: Colors.black87,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: kImperialRed,
-              size: 26,
+              size: isCompact ? 22 : 26,
             ),
           ],
         ),
@@ -5375,15 +5552,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSmartResumeBanner(bool isDark) {
+  Widget _buildSmartResumeBanner(bool isDark, {bool isCompact = false}) {
     final isAudio = widget.appState.lastStudiedType == 'audio';
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: EdgeInsets.only(bottom: isCompact ? 0 : 14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: _handleSmartDirectResume,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: isCompact ? 10 : 14,
+            vertical: isCompact ? 7 : 12,
+          ),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF2B1919) : const Color(0xFFFFEFEF),
             borderRadius: BorderRadius.circular(14),
@@ -5396,35 +5576,39 @@ class _HomeScreenState extends State<HomeScreen> {
               Icon(
                 isAudio ? Icons.headphones_rounded : Icons.history_rounded,
                 color: kImperialRed,
+                size: isCompact ? 20 : 24,
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: isCompact ? 8 : 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       isAudio ? 'Continue Listening' : 'Continue Reading',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: isCompact ? 10 : 11,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white60 : Colors.black54,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       widget.appState.lastStudiedLabel,
-                      style: const TextStyle(
-                        fontSize: 13.5,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: isCompact ? 12 : 13.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.play_circle_fill_rounded,
                 color: kImperialRed,
-                size: 32,
+                size: isCompact ? 26 : 32,
               ),
             ],
           ),
