@@ -75,7 +75,7 @@ Future<void> main() async {
 }
 
 // ============================================================================
-// 0. GOOGLE TTS SERVICE, POS COLOR & WIDGET MANAGER
+// 0. GOOGLE TTS SERVICE, POS COLOR & WIDGET MANAGER (ANDROID + LINUX TTS)
 // ============================================================================
 
 class TtsService {
@@ -83,6 +83,7 @@ class TtsService {
   TtsService._();
 
   final FlutterTts _tts = FlutterTts();
+  Process? _linuxTtsProc;
   bool _initialized = false;
   double speed = 0.9; // Range: 0.6x to 1.2x
   String voiceGender = 'female'; // 'female' or 'male'
@@ -91,13 +92,17 @@ class TtsService {
     double initialSpeed, {
     String? gender,
   }) async {
-    if (Platform.isLinux) return;
     speed = initialSpeed.clamp(0.6, 1.2);
     try {
       final prefs = await SharedPreferences.getInstance();
       voiceGender = gender ?? (prefs.getString('tts_voice_gender') ?? 'female');
     } catch (_) {
       if (gender != null) voiceGender = gender;
+    }
+
+    if (Platform.isLinux) {
+      _initialized = true;
+      return;
     }
 
     try {
@@ -174,11 +179,28 @@ class TtsService {
   }
 
   Future<void> speak(String text) async {
-    if (Platform.isLinux) return;
     final clean = text.trim();
     if (clean.isEmpty) return;
     if (!_initialized) {
       await init(speed);
+    }
+
+    if (Platform.isLinux) {
+      try {
+        _linuxTtsProc?.kill();
+        final wpm = (speed * 145).round().clamp(85, 185);
+        final pitch = voiceGender == 'male' ? '38' : '62';
+        _linuxTtsProc = await Process.start('espeak-ng', [
+          '-v',
+          'cmn',
+          '-s',
+          '$wpm',
+          '-p',
+          pitch,
+          clean,
+        ]);
+      } catch (_) {}
+      return;
     }
 
     await _tts.stop();
@@ -2241,7 +2263,7 @@ Future<bool> showConfirmDeleteDialog(
 }
 
 // ============================================================================
-// 4. GLOBAL BACKGROUND AUDIO SERVICE (ANDROID: JUST_AUDIO | LINUX: FFPLAY)
+// 4. GLOBAL BACKGROUND AUDIO SERVICE (ANDROID: JUST_AUDIO | LINUX: FFPLAY + TIMER)
 // ============================================================================
 
 class GlobalAudioService extends ChangeNotifier {
@@ -2252,8 +2274,9 @@ class GlobalAudioService extends ChangeNotifier {
 
   final AudioPlayer player = AudioPlayer();
 
-  // লিনাক্সের জন্য আলাদা ব্যাকগ্রাউন্ড অডিও প্রসেস
+  // লিনাক্সের জন্য আলাদা ব্যাকগ্রাউন্ড অডিও প্রসেস ও টাইমার
   Process? _linuxAudioProc;
+  Timer? _linuxPositionTimer;
   bool _linuxStoppedManually = false;
 
   String courseId = '';
@@ -2335,7 +2358,6 @@ class GlobalAudioService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // সার্বজনীন হেডফোন টগল: যেকোনো স্ক্রিন থেকে মিনি অডিও বার দেখানো/লুকানো
   void toggleGlobalMiniPlayerVisibility() {
     if (!hasLoadedLesson) return;
     isMiniPlayerDismissed = !isMiniPlayerDismissed;
@@ -2347,10 +2369,33 @@ class GlobalAudioService extends ChangeNotifier {
 
   Future<void> _stopLinuxProcess() async {
     _linuxStoppedManually = true;
+    _linuxPositionTimer?.cancel();
+    _linuxPositionTimer = null;
     if (_linuxAudioProc != null) {
       _linuxAudioProc!.kill();
       _linuxAudioProc = null;
     }
+  }
+
+  /// ffprobe দিয়ে অডিও ফাইলের মোট দৈর্ঘ্য (Duration) বের করা
+  Future<Duration> _probeLinuxDuration(String path) async {
+    try {
+      final res = await Process.run('ffprobe', [
+        '-v',
+        'error',
+        '-show_entries',
+        'format=duration',
+        '-of',
+        'default=noprint_wrappers=1:nokey=1',
+        path,
+      ]);
+      final raw = res.stdout.toString().trim();
+      final sec = double.tryParse(raw);
+      if (sec != null && sec > 0) {
+        return Duration(milliseconds: (sec * 1000).round());
+      }
+    } catch (_) {}
+    return Duration.zero;
   }
 
   Future<void> _playLinuxFile(File file) async {
@@ -2359,6 +2404,7 @@ class GlobalAudioService extends ChangeNotifier {
     isPlaying = true;
     isMiniPlayerDismissed = false;
     position = Duration.zero;
+    duration = await _probeLinuxDuration(file.path);
     notifyListeners();
 
     try {
@@ -2373,8 +2419,29 @@ class GlobalAudioService extends ChangeNotifier {
       final proc = await Process.start('ffplay', args);
       _linuxAudioProc = proc;
 
+      // প্রতি ২৫০ মিলিসেকেন্ড পরপর টাইমার ও স্লাইডার আপডেট
+      _linuxPositionTimer = Timer.periodic(
+        const Duration(milliseconds: 250),
+        (t) {
+          if (!isPlaying || _linuxAudioProc != proc) {
+            t.cancel();
+            return;
+          }
+          final stepMs = (250 * speed).round();
+          final next = position + Duration(milliseconds: stepMs);
+          if (duration > Duration.zero && next >= duration) {
+            position = duration;
+          } else {
+            position = next;
+          }
+          notifyListeners();
+        },
+      );
+
       proc.exitCode.then((_) {
         if (_linuxAudioProc == proc) {
+          _linuxPositionTimer?.cancel();
+          _linuxPositionTimer = null;
           _linuxAudioProc = null;
           isPlaying = false;
           notifyListeners();
@@ -2411,8 +2478,6 @@ class GlobalAudioService extends ChangeNotifier {
 
     player.positionStream.listen((p) {
       position = p;
-      // Repeat One চালু থাকলে ট্র্যাক শেষ হওয়ার মুহূর্তে একই ট্র্যাকে ফিরিয়ে নেয়
-      // কিন্তু LoopMode.off থাকায় নোটিফিকেশন বারের Next/Previous সবসময় কাজ করবে!
       if (singleTrackLoop &&
           duration > Duration.zero &&
           p >= duration - const Duration(milliseconds: 250)) {
