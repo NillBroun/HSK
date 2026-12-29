@@ -4778,7 +4778,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    // ২. HSK 1 থেকে 6 — ৩ কলামে ২ লাইনে আরও কমপ্যাক্ট গ্রিড
+                    // ২. HSK 1 থেকে 6 — ৩ কলামে ২ লাইনে কমপ্যাক্ট গ্রিড
                     GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -4800,7 +4800,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     ),
                     const SizedBox(height: 8),
-                    // ৩. Pinyin, Tones & Pitch Mastery এবং My Grammar & Notes পাশাপাশি
+                    // ৩. দুটি লাল কার্ড পাশাপাশি (Pinyin & Active Recall Quiz)
                     Row(
                       children: [
                         Expanded(
@@ -4808,13 +4808,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: _build3dGrammarCard(isDark, isCompact: true),
+                          child: _build3dActiveRecallQuizCard(
+                            isDark,
+                            isCompact: true,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 8),
-                    // ৪. Active Recall Typing Quiz (কমপ্যাক্ট)
-                    _build3dActiveRecallQuizCard(isDark, isCompact: true),
+                    // ৪. সাদা কার্ড (My Grammar & Notes) নিচে পুরো প্রস্থ জুড়ে
+                    _build3dGrammarCard(isDark, isCompact: true),
                   ],
                 ),
               ),
