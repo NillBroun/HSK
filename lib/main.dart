@@ -2241,7 +2241,7 @@ Future<bool> showConfirmDeleteDialog(
 }
 
 // ============================================================================
-// 4. GLOBAL BACKGROUND AUDIO SERVICE (LOCK-SCREEN & FULL PERSISTENT PLAYER)
+// 4. GLOBAL BACKGROUND AUDIO SERVICE (ANDROID: JUST_AUDIO | LINUX: FFPLAY)
 // ============================================================================
 
 class GlobalAudioService extends ChangeNotifier {
@@ -2251,6 +2251,10 @@ class GlobalAudioService extends ChangeNotifier {
   }
 
   final AudioPlayer player = AudioPlayer();
+
+  // লিনাক্সের জন্য আলাদা ব্যাকগ্রাউন্ড অডিও প্রসেস
+  Process? _linuxAudioProc;
+  bool _linuxStoppedManually = false;
 
   String courseId = '';
   String courseTitle = '';
@@ -2341,15 +2345,65 @@ class GlobalAudioService extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _stopLinuxProcess() async {
+    _linuxStoppedManually = true;
+    if (_linuxAudioProc != null) {
+      _linuxAudioProc!.kill();
+      _linuxAudioProc = null;
+    }
+  }
+
+  Future<void> _playLinuxFile(File file) async {
+    await _stopLinuxProcess();
+    _linuxStoppedManually = false;
+    isPlaying = true;
+    isMiniPlayerDismissed = false;
+    position = Duration.zero;
+    notifyListeners();
+
+    try {
+      final args = <String>[
+        '-nodisp',
+        '-autoexit',
+        '-loglevel',
+        'quiet',
+        if (speed != 1.0) ...['-af', 'atempo=$speed'],
+        file.path,
+      ];
+      final proc = await Process.start('ffplay', args);
+      _linuxAudioProc = proc;
+
+      proc.exitCode.then((_) {
+        if (_linuxAudioProc == proc) {
+          _linuxAudioProc = null;
+          isPlaying = false;
+          notifyListeners();
+          if (!_linuxStoppedManually) {
+            _handlePlaylistCompleted();
+          }
+        }
+      });
+    } catch (_) {
+      isPlaying = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> dismissAndStopMiniPlayer() async {
     isMiniPlayerDismissed = true;
-    await player.stop();
+    if (Platform.isLinux) {
+      await _stopLinuxProcess();
+    } else {
+      await player.stop();
+    }
     isPlaying = false;
     position = Duration.zero;
     notifyListeners();
   }
 
   Future<void> _init() async {
+    if (Platform.isLinux) return;
+
     try {
       final session = await AudioSession.instance;
       await session.configure(const AudioSessionConfiguration.music());
@@ -2357,8 +2411,8 @@ class GlobalAudioService extends ChangeNotifier {
 
     player.positionStream.listen((p) {
       position = p;
-      // Repeat One চালু থাকলে ট্র্যাক শেষ হওয়ার মুহূর্তে একই ট্র্যাকে ফিরিয়ে নেয়
-      // কিন্তু LoopMode.off থাকায় নোটিফিকেশন বারের Next/Previous সবসময় কাজ করবে!
+      // Repeat One চালু থাকলে ট্র্যাক শেষ হওয়ার মুহূর্তে একই ট্র্যাকে ফিরিয়ে নেয়
+      // কিন্তু LoopMode.off থাকায় নোটিফিকেশন বারের Next/Previous সবসময় কাজ করবে!
       if (singleTrackLoop &&
           duration > Duration.zero &&
           p >= duration - const Duration(milliseconds: 250)) {
@@ -2403,11 +2457,19 @@ class GlobalAudioService extends ChangeNotifier {
     _isRepeating = true;
     try {
       if (shadowingGapSeconds > 0) {
-        await player.pause();
+        if (!Platform.isLinux) await player.pause();
         await Future.delayed(Duration(seconds: shadowingGapSeconds));
       }
-      await player.seek(Duration.zero, index: trackIndex);
-      await player.play();
+      if (Platform.isLinux) {
+        if (currentTracks.isNotEmpty) {
+          await _playLinuxFile(
+            currentTracks[trackIndex.clamp(0, currentTracks.length - 1)],
+          );
+        }
+      } else {
+        await player.seek(Duration.zero, index: trackIndex);
+        await player.play();
+      }
     } finally {
       await Future.delayed(const Duration(milliseconds: 400));
       _isRepeating = false;
@@ -2433,6 +2495,16 @@ class GlobalAudioService extends ChangeNotifier {
 
     final tracks = currentTracks;
     if (tracks.isEmpty) return;
+
+    if (Platform.isLinux) {
+      if (autoPlay) {
+        await _playLinuxFile(tracks[trackIndex.clamp(0, tracks.length - 1)]);
+        _notifyProgressSaved();
+      } else {
+        notifyListeners();
+      }
+      return;
+    }
 
     final artUri = await _getAppArtUri();
 
@@ -2463,7 +2535,6 @@ class GlobalAudioService extends ChangeNotifier {
         playlist,
         initialIndex: trackIndex.clamp(0, tracks.length - 1),
       );
-      // LoopMode সবসময় off রাখলে নোটিফিকেশন বারের Next/Previous কখনোই আটকায় না
       await player.setLoopMode(LoopMode.off);
       await player.setSpeed(speed);
       if (autoPlay) {
@@ -2496,6 +2567,11 @@ class GlobalAudioService extends ChangeNotifier {
       _waitingGap = false;
     }
 
+    if (Platform.isLinux) {
+      await nextTrack();
+      return;
+    }
+
     if (allLessonsContinuous && allLessonNames.length > 1) {
       final nextLesson = (lessonIndex + 1) % allLessonNames.length;
       await loadLessonAndPlay(
@@ -2518,13 +2594,30 @@ class GlobalAudioService extends ChangeNotifier {
     final safe = idx.clamp(0, currentTracks.length - 1);
     trackIndex = safe;
     isMiniPlayerDismissed = false;
-    await player.seek(Duration.zero, index: safe);
-    await player.play();
+    if (Platform.isLinux) {
+      await _playLinuxFile(currentTracks[safe]);
+    } else {
+      await player.seek(Duration.zero, index: safe);
+      await player.play();
+    }
     _notifyProgressSaved();
     notifyListeners();
   }
 
   Future<void> togglePlayPause() async {
+    if (Platform.isLinux) {
+      if (isPlaying) {
+        await _stopLinuxProcess();
+        isPlaying = false;
+      } else if (currentTracks.isNotEmpty) {
+        await _playLinuxFile(
+          currentTracks[trackIndex.clamp(0, currentTracks.length - 1)],
+        );
+      }
+      notifyListeners();
+      return;
+    }
+
     if (isPlaying) {
       await player.pause();
     } else {
@@ -2568,6 +2661,7 @@ class GlobalAudioService extends ChangeNotifier {
   }
 
   Future<void> rewindSeconds(int sec) async {
+    if (Platform.isLinux) return;
     final target = position - Duration(seconds: sec);
     await player.seek(target < Duration.zero ? Duration.zero : target);
   }
@@ -2576,14 +2670,23 @@ class GlobalAudioService extends ChangeNotifier {
     const speeds = [0.75, 1.0, 1.25];
     final nextIdx = (speeds.indexOf(speed) + 1) % speeds.length;
     speed = speeds[nextIdx];
-    await player.setSpeed(speed);
+    if (Platform.isLinux) {
+      if (isPlaying && currentTracks.isNotEmpty) {
+        await _playLinuxFile(
+          currentTracks[trackIndex.clamp(0, currentTracks.length - 1)],
+        );
+      }
+    } else {
+      await player.setSpeed(speed);
+    }
     notifyListeners();
   }
 
   Future<void> toggleSingleTrackLoop() async {
     singleTrackLoop = !singleTrackLoop;
-    // LoopMode.off রেখেই সফট-লুপ করা হচ্ছে, যাতে নোটিফিকেশন Next/Previous সচল থাকে
-    await player.setLoopMode(LoopMode.off);
+    if (!Platform.isLinux) {
+      await player.setLoopMode(LoopMode.off);
+    }
     notifyListeners();
   }
 }
@@ -14858,8 +14961,12 @@ class _LessonAudioPlayerScreenState extends State<LessonAudioPlayerScreen> {
                                             1),
                                 max: _audio.duration.inMilliseconds.toDouble() +
                                     1,
-                                onChanged: (v) => _audio.player
-                                    .seek(Duration(milliseconds: v.toInt())),
+                                onChanged: (v) {
+                                  if (!Platform.isLinux) {
+                                    _audio.player.seek(
+                                        Duration(milliseconds: v.toInt()));
+                                  }
+                                },
                               ),
                             ),
                           ),
