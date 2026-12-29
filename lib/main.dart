@@ -75,7 +75,7 @@ Future<void> main() async {
 }
 
 // ============================================================================
-// 0. GOOGLE TTS SERVICE, POS COLOR & WIDGET MANAGER (ANDROID + LINUX TTS)
+// 0. GOOGLE TTS SERVICE, POS COLOR & WIDGET MANAGER (ANDROID + LINUX EDGE-TTS)
 // ============================================================================
 
 class TtsService {
@@ -188,17 +188,32 @@ class TtsService {
     if (Platform.isLinux) {
       try {
         _linuxTtsProc?.kill();
-        final wpm = (speed * 145).round().clamp(85, 185);
-        final pitch = voiceGender == 'male' ? '38' : '62';
-        _linuxTtsProc = await Process.start('espeak-ng', [
-          '-v',
-          'cmn',
-          '-s',
-          '$wpm',
-          '-p',
-          pitch,
+        final voice = voiceGender == 'male'
+            ? 'zh-CN-YunxiNeural'
+            : 'zh-CN-XiaoxiaoNeural';
+        final ratePct = ((speed - 1.0) * 100).round().clamp(-40, 30);
+        final rateArg = ratePct >= 0 ? '+$ratePct%' : '$ratePct%';
+        final tmpFile = '/tmp/hsk_tts.mp3';
+
+        final gen = await Process.run('edge-tts', [
+          '--voice',
+          voice,
+          '--rate=$rateArg',
+          '--text',
           clean,
+          '--write-media',
+          tmpFile,
         ]);
+
+        if (gen.exitCode == 0) {
+          _linuxTtsProc = await Process.start('ffplay', [
+            '-nodisp',
+            '-autoexit',
+            '-loglevel',
+            'quiet',
+            tmpFile,
+          ]);
+        }
       } catch (_) {}
       return;
     }
